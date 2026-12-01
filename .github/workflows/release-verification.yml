@@ -1,0 +1,56 @@
+name: Release verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgres]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ifinsure
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: ifinsure
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ifinsure"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CI_DATABASE: ${{ matrix.database }}
+      DB_HOST: 127.0.0.1
+      DB_NAME: ifinsure
+      DB_USER: ifinsure
+      DB_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements/development.txt -r requirements/production.txt
+      - run: python manage.py check --settings=config.settings.ci
+      - run: python manage.py test --settings=config.settings.ci --verbosity=2
+  provisioning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: bash -n provisioning/deploy.sh provisioning/test-deploy.sh
+      - name: Compose configuration
+        run: |
+          cp provisioning/.env.production.template .env.production
+          DB_PASSWORD=ci-only-password docker compose --env-file .env.production -f provisioning/docker-compose.yml config --quiet
+      - name: Production image build
+        run: docker build -f provisioning/Dockerfile -t ifinsure:ci .
