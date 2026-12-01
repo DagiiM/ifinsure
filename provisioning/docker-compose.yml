@@ -57,7 +57,7 @@ services:
     image: redis:7-alpine
     container_name: ifinsure_redis
     restart: unless-stopped
-    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    command: redis-server --save "" --appendonly no --maxmemory 256mb --maxmemory-policy allkeys-lru
     volumes:
       - redis_data:/data
     healthcheck:
@@ -72,6 +72,23 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  # ===========================================================================
+  # Durable task broker, separate from evictable UI cache
+  # ===========================================================================
+  broker:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+    volumes:
+      - broker_data:/data
+    networks:
+      - ifinsure_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # ===========================================================================
   # Django Application (Gunicorn)
@@ -89,7 +106,7 @@ services:
       - DJANGO_SETTINGS_MODULE=config.settings.production
       - DB_HOST=db
       - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_BROKER_URL=redis://broker:6379/0
     volumes:
       - ../staticfiles:/app/staticfiles
       - ../media:/app/media
@@ -111,8 +128,7 @@ services:
       --keep-alive 5
       --max-requests 10000
       --max-requests-jitter 1000
-      --access-logfile -
-      --error-logfile -
+            --error-logfile -
       --capture-output
       --enable-stdio-inheritance
     healthcheck:
@@ -140,13 +156,14 @@ services:
       - DJANGO_SETTINGS_MODULE=config.settings.production
       - DB_HOST=db
       - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_BROKER_URL=redis://broker:6379/0
     volumes:
       - ../media:/app/media
       - ../logs:/app/logs
     depends_on:
       - app
       - redis
+      - broker
     networks:
       - ifinsure_network
     command: celery -A config worker -l info --concurrency=2
@@ -169,12 +186,13 @@ services:
       - DJANGO_SETTINGS_MODULE=config.settings.production
       - DB_HOST=db
       - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_BROKER_URL=redis://broker:6379/0
     volumes:
       - ../logs:/app/logs
     depends_on:
       - app
       - redis
+      - broker
     networks:
       - ifinsure_network
     command: celery -A config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
@@ -237,6 +255,8 @@ volumes:
     name: ifinsure_postgres_data
   redis_data:
     name: ifinsure_redis_data
+  broker_data:
+    name: ifinsure_broker_data
 
 # =============================================================================
 # Networks

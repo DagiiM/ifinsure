@@ -503,7 +503,7 @@ DB_PORT=5432
 
 # Redis (Cache & Celery)
 REDIS_URL=redis://redis:6379/0
-CELERY_BROKER_URL=redis://redis:6379/1
+CELERY_BROKER_URL=redis://broker:6379/0
 
 # Email Configuration (Update with your SMTP settings)
 EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend

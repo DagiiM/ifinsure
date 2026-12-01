@@ -38,7 +38,7 @@ class QueryBudgetTests(TestCase):
             response = self.client.get("/customer/")
             self.assertEqual(response.status_code, 200)
         print("PERF_QUERY dashboard", len(queries))
-        self.assertLessEqual(len(queries), 10)
+        self.assertLessEqual(len(queries), 8)
         self.assertEqual(response.context["total_due"], Decimal("600"))
         self.assertEqual(response.context["policy_count"], 6)
         self.assertEqual(response.context["total_coverage"], Decimal("6000"))
@@ -52,7 +52,10 @@ class QueryBudgetTests(TestCase):
         self.assertEqual(response.context["total_due"], Decimal("600"))
 
     def test_compact_api_is_private_and_fresh(self):
-        response = self.client.get("/api/v1/customer/summary/")
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get("/api/v1/customer/summary/")
+        print("PERF_QUERY api_summary", len(queries))
+        self.assertLessEqual(len(queries), 3)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["total_due"], "600.00")
         self.assertIn("no-store", response["Cache-Control"])

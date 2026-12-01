@@ -6,7 +6,7 @@ Use existing session authentication; unsafe methods are not supported.
 from decimal import Decimal
 from django.db.models import Q, Count, Sum, F
 from django.http import JsonResponse
-from django.utils import timezone
+from .read_model import customer_summary
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from apps.policies.models import Policy
@@ -25,18 +25,12 @@ def customer_read(request, resource):
     claims = Claim.objects.filter(claimant_id=user.pk, is_active=True)
     invoices = Invoice.objects.filter(customer_id=user.pk, is_active=True)
     if resource == "summary":
-        today = timezone.localdate()
-        active = policies.filter(status="active").aggregate(
-            policy_count=Count("pk"),
-            total_coverage=Sum("coverage_amount"),
-            expiring_soon=Count("pk", filter=Q(end_date__range=(today, today+timezone.timedelta(days=30)))))
-        bill = invoices.aggregate(
-            total_due=Sum(F("amount") - F("paid_amount"), filter=Q(status__in=("pending","partial","overdue"))),
-            overdue_count=Count("pk", filter=Q(status="overdue")))
-        active["total_coverage"] = format(active["total_coverage"] or Decimal("0"), ".2f")
-        bill["total_due"] = format(bill["total_due"] or Decimal("0"), ".2f")
-        pending_claims = claims.filter(status__in=("submitted","under_review","investigating")).count()
-        return JsonResponse({"resource": "summary", **active, **bill, "pending_claims": pending_claims})
+        summary = customer_summary(user.pk)
+        if summary is None:
+            return JsonResponse({"error": "forbidden"}, status=403)
+        for field in ("total_due", "total_coverage"):
+            summary[field] = format(summary[field], ".2f")
+        return JsonResponse({"resource": "summary", **summary})
     try:
         cursor = int(request.GET.get("before", str(2**63-1)))
         if not 1 <= cursor <= 2**63-1:

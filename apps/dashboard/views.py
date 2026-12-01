@@ -1,6 +1,7 @@
 from django.shortcuts import redirect, render
 from django.db.models import Sum, Q, Count
 from django.utils import timezone
+from .read_model import customer_summary
 
 from apps.core.views.base import (
     BaseView, BaseTemplateView, LoginRequiredMixin,
@@ -92,14 +93,11 @@ class CustomerDashboardView(LoginRequiredMixin, BaseTemplateView):
         ).select_related('product')
         
         context['active_policies'] = policies.filter(status='active')[:5]
-        today = timezone.localdate()
-        active = policies.filter(status='active')
-        context.update(active.aggregate(
-            policy_count=Count('pk'),
-            expiring_soon=Count('pk', filter=Q(end_date__range=(today, today + timezone.timedelta(days=30)))),
-            total_coverage=Sum('coverage_amount'),
-        ))
-        context['total_coverage'] = context['total_coverage'] or 0
+        summary = customer_summary(user.pk)
+        if summary is None:
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+        context.update(summary)
 
         # Claims
         claims = Claim.objects.filter(
@@ -107,10 +105,6 @@ class CustomerDashboardView(LoginRequiredMixin, BaseTemplateView):
             is_active=True
         )
         context['recent_claims'] = claims.select_related('claimant', 'policy').order_by('-created_at')[:5]
-        context['pending_claims'] = claims.filter(
-            status__in=['submitted', 'under_review', 'investigating']
-        ).count()
-        
         # Invoices
         invoices = Invoice.objects.filter(
             customer=user,
@@ -119,14 +113,6 @@ class CustomerDashboardView(LoginRequiredMixin, BaseTemplateView):
         context['pending_invoices'] = invoices.select_related('policy').filter(
             status__in=['pending', 'partial', 'overdue']
         )[:5]
-        due = Q(status__in=['pending', 'partial', 'overdue'])
-        summary = invoices.aggregate(
-            total_due=Sum('amount', filter=due) - Sum('paid_amount', filter=due),
-            overdue_count=Count('pk', filter=Q(status='overdue')),
-        )
-        context.update(summary)
-        context['total_due'] = context['total_due'] or 0
-
         return context
 
 
