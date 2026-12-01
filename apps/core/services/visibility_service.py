@@ -93,7 +93,10 @@ class VisibilityService:
         
         # Check if manager has visible_to method
         if hasattr(model.objects, 'visible_to'):
-            return model.objects.visible_to(self.user)
+            # Intersect with the caller's scope instead of restarting the query.
+            # Clear subquery ordering; preserve the outer query's filters and order.
+            visible_ids = model.objects.visible_to(self.user).order_by().values('pk')
+            return queryset.filter(pk__in=visible_ids)
         
         # Manual filtering
         return self._apply_visibility_filter(queryset)
