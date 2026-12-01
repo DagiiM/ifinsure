@@ -90,14 +90,10 @@ RUN mkdir -p ${APP_HOME}/staticfiles \
              ${APP_HOME}/logs \
     && chown -R appuser:appgroup ${APP_HOME}
 
-# Create health check endpoint
-RUN echo 'from django.http import JsonResponse; health_check = lambda r: JsonResponse({"status": "healthy"})' > ${APP_HOME}/apps/core/health.py
-
 # Switch to non-root user
 USER appuser
 
-# Collect static files (will be overwritten during deployment)
-RUN python manage.py collectstatic --noinput || true
+# Collect static files at deployment with the real settings and mounted volume.
 
 # Expose application port
 EXPOSE 8000

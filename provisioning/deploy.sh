@@ -407,11 +407,11 @@ check_dependencies() {
 # =============================================================================
 
 generate_secret_key() {
-    openssl rand -base64 50 | tr -dc 'a-zA-Z0-9!@#$%^&*(-_=+)' | head -c 50
+    openssl rand -hex 32
 }
 
 generate_db_password() {
-    openssl rand -base64 32 | tr -dc 'a-zA-Z0-9' | head -c 24
+    openssl rand -hex 24
 }
 
 setup_environment() {
@@ -431,6 +431,8 @@ setup_environment() {
         # Generate secrets
         local secret_key=$(generate_secret_key)
         local db_password=$(generate_db_password)
+        local integration_key=$(openssl rand -base64 32 | tr '+/' '-_')
+        umask 077
         
         # Get public IP (used for both ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS)
         local public_ip=$(get_public_ip || echo "")
@@ -481,6 +483,7 @@ setup_environment() {
 
 # Django Settings
 DJANGO_SECRET_KEY=${secret_key}
+INTEGRATION_ENCRYPTION_KEYS=${integration_key}
 DJANGO_DEBUG=False
 DJANGO_ALLOWED_HOSTS=${allowed_hosts}
 DJANGO_SETTINGS_MODULE=config.settings.production
@@ -526,7 +529,7 @@ SENTRY_DSN=
 # =============================================================================
 
 # M-Pesa
-MPESA_ENVIRONMENT=production
+MPESA_ENVIRONMENT=sandbox
 MPESA_CONSUMER_KEY=
 MPESA_CONSUMER_SECRET=
 MPESA_SHORTCODE=
@@ -534,7 +537,7 @@ MPESA_PASSKEY=
 MPESA_CALLBACK_URL=https://${DOMAIN:-localhost}/api/webhooks/mpesa/
 
 # Stripe
-STRIPE_ENVIRONMENT=live
+STRIPE_ENVIRONMENT=test
 STRIPE_PUBLIC_KEY=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
@@ -670,7 +673,13 @@ backup_database() {
     
     log_step "Backing up database to $backup_file..."
     
-    docker exec "${DB_CONTAINER_NAME}" pg_dump -U ifinsure ifinsure_db | gzip > "$backup_file"
+    umask 077
+    if ! docker exec "${DB_CONTAINER_NAME}" pg_dump -U "${DB_USER:-ifinsure}" "${DB_NAME:-ifinsure_db}" | gzip > "$backup_file.tmp"; then
+        rm -f "$backup_file.tmp"
+        return 1
+    fi
+    gzip -t "$backup_file.tmp"
+    mv "$backup_file.tmp" "$backup_file"
     
     if [[ -f "$backup_file" ]]; then
         log_success "Database backup created: $backup_file ($(du -h "$backup_file" | cut -f1))"
@@ -827,6 +836,10 @@ start_services() {
         sleep 1
     done
     
+    if [[ $attempt -eq 15 ]]; then
+        log_error "Redis failed readiness check"
+        return 1
+    fi
     log_success "Core services started"
 }
 
@@ -843,12 +856,20 @@ run_migrations() {
         return 0
     fi
     
+    log_step "Validating deployment configuration..."
+    local preflight_args=()
+    if [[ "$ENABLE_SSL" != true ]]; then
+        log_warning "HTTP deployment is a test environment only; do not expose customer data."
+        preflight_args+=(--allow-http-test)
+    fi
+    dc_cmd run --rm app python manage.py release_preflight --before-migrate "${preflight_args[@]}"
     log_step "Running Django migrations..."
     dc_cmd run --rm app python manage.py migrate --noinput
     
     log_step "Collecting static files..."
     dc_cmd run --rm app python manage.py collectstatic --noinput
     
+    dc_cmd run --rm app python manage.py release_preflight "${preflight_args[@]}"
     log_success "Migrations completed"
 }
 
@@ -891,6 +912,7 @@ start_application() {
     if [[ $attempt -eq $max_attempts ]]; then
         log_warning "Application health check timed out. Checking logs..."
         docker logs "${APP_CONTAINER_NAME}" --tail 20
+        return 1
     fi
     
     log_success "Application started"
@@ -930,7 +952,7 @@ setup_ssl() {
     mkdir -p "${PROJECT_ROOT}/certbot/www/.well-known/acme-challenge"
     
     # Ensure correct permissions
-    chmod -R 755 "${PROJECT_ROOT}/certbot"
+    chmod 755 "${PROJECT_ROOT}/certbot/www"
     
     log_step "Starting Nginx for SSL certificate request..."
     # Force recreate nginx to ensure it picks up fresh default.conf and no stale state
@@ -950,7 +972,7 @@ setup_ssl() {
         --email "$EMAIL" \
         --agree-tos \
         --no-eff-email \
-        --force-renewal \
+        --keep-until-expiring \
         -d "$DOMAIN" \
         -d "www.$DOMAIN" || ssl_result=$?
     
@@ -996,25 +1018,15 @@ setup_ssl() {
                 log_warning "Restored previous SSL configuration."
             else
                 rm -f "$ssl_conf"
-                log_warning "SSL configuration removed. Using HTTP only."
+                log_warning "Invalid TLS configuration removed; HTTPS remains required by Django."
             fi
+            return 1
         fi
     else
         log_error "Failed to obtain SSL certificate (exit code: $ssl_result)"
         
-        # CRITICAL FIX: Disable SSL redirect in environment file to prevent loops
-        if [[ -f "${PROJECT_ROOT}/.env.production" ]]; then
-            log_warning "Disabling SECURE_SSL_REDIRECT in .env.production to allow HTTP access..."
-            # Use sed to replace True with False for SSL redirect
-            # We use a temp file to avoid issues with sed in-place on some systems
-            sed 's/SECURE_SSL_REDIRECT=True/SECURE_SSL_REDIRECT=False/' "${PROJECT_ROOT}/.env.production" > "${PROJECT_ROOT}/.env.production.tmp" && mv "${PROJECT_ROOT}/.env.production.tmp" "${PROJECT_ROOT}/.env.production"
-            
-            # Restart app to pick up the change
-            log_info "Restarting application to apply security changes..."
-            dc_cmd restart app
-        fi
-        
-        log_warning "Continuing without SSL. Check your domain DNS settings."
+        log_error "TLS setup failed; secure cookies and HTTPS redirect are preserved."
+        return 1
     fi
 }
 

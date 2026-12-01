@@ -57,3 +57,7 @@ tests/
 test_*.py
 *_test.py
 conftest.py
+certbot/
+**/*.pem
+**/*.key
+**/.env.production

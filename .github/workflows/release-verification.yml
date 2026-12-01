@@ -53,4 +53,19 @@ jobs:
           cp provisioning/.env.production.template .env.production
           DB_PASSWORD=ci-only-password docker compose --env-file .env.production -f provisioning/docker-compose.yml config --quiet
       - name: Production image build
-        run: docker build -f provisioning/Dockerfile -t ifinsure:ci .
+        run: docker build -f provisioning/Dockerfile -t ifinsure:latest .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install browser test runtime
+        run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Disposable Compose and browser smoke
+        run: bash provisioning/ci_smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: ci-browser-evidence/
+          if-no-files-found: ignore
