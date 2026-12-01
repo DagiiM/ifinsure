@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from django.shortcuts import get_object_or_404, redirect
 from django.http import JsonResponse
 from django.urls import reverse_lazy, reverse
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.contrib import messages
 
 from apps.core.views.base import (
@@ -34,7 +34,7 @@ class PublicProductListView(BaseListView):
     page_title = 'Insurance Marketplace'
     
     def get_queryset(self):
-        qs = InsuranceProduct.objects.filter(is_active=True)
+        qs = InsuranceProduct.objects.filter(is_active=True).select_related('provider', 'category')
         
         # Filter by category
         category = self.request.GET.get('category')
@@ -84,7 +84,7 @@ class PublicProductDetailView(BaseDetailView):
     context_object_name = 'product'
     
     def get_queryset(self):
-        return InsuranceProduct.objects.filter(is_active=True)
+        return InsuranceProduct.objects.filter(is_active=True).select_related('provider', 'category')
     
     def get_page_title(self):
         return f"Product: {self.object.name}"
@@ -320,11 +320,11 @@ class PolicyListView(CustomerRequiredMixin, BaseListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['filter_form'] = PolicyFilterForm(self.request.GET)
-        context['status_counts'] = {
-            'active': self.get_queryset().filter(status='active').count(),
-            'pending': self.get_queryset().filter(status='pending').count(),
-            'expired': self.get_queryset().filter(status='expired').count(),
-        }
+        context['status_counts'] = self.get_queryset().aggregate(
+            active=Count('pk', filter=Q(status='active')),
+            pending=Count('pk', filter=Q(status='pending')),
+            expired=Count('pk', filter=Q(status='expired')),
+        )
         return context
 
 

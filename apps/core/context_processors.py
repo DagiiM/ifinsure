@@ -68,13 +68,15 @@ def trash_context(request):
     }
     
     if request.user.is_authenticated:
-        try:
-            from apps.trash.services import TrashService
-            service = TrashService(request.user)
-            stats = service.get_statistics()
-            context['trash_count'] = stats['total']
-            context['trash_expiring_soon'] = stats['expiring_soon']
-        except Exception:
-            pass
+        # The shared header only needs two counts, not the full trash report.
+        from django.db.models import Count, Q
+        from django.utils import timezone
+        from apps.trash.services import TrashService
+        now = timezone.now()
+        counts = TrashService(request.user).get_all_trashed().aggregate(
+            trash_count=Count('pk'),
+            trash_expiring_soon=Count('pk', filter=Q(expires_at__gt=now, expires_at__lte=now + timezone.timedelta(days=7))),
+        )
+        context.update(counts)
     
     return context

@@ -1,5 +1,5 @@
 from django.shortcuts import redirect, render
-from django.db.models import Sum, Q
+from django.db.models import Sum, Q, Count
 from django.utils import timezone
 
 from apps.core.views.base import (
@@ -92,19 +92,21 @@ class CustomerDashboardView(LoginRequiredMixin, BaseTemplateView):
         ).select_related('product')
         
         context['active_policies'] = policies.filter(status='active')[:5]
-        context['policy_count'] = policies.filter(status='active').count()
-        context['expiring_soon'] = policies.filter(
-            status='active',
-            end_date__lte=timezone.now().date() + timezone.timedelta(days=30),
-            end_date__gte=timezone.now().date()
-        ).count()
-        
+        today = timezone.localdate()
+        active = policies.filter(status='active')
+        context.update(active.aggregate(
+            policy_count=Count('pk'),
+            expiring_soon=Count('pk', filter=Q(end_date__range=(today, today + timezone.timedelta(days=30)))),
+            total_coverage=Sum('coverage_amount'),
+        ))
+        context['total_coverage'] = context['total_coverage'] or 0
+
         # Claims
         claims = Claim.objects.filter(
             claimant=user,
             is_active=True
         )
-        context['recent_claims'] = claims.order_by('-created_at')[:5]
+        context['recent_claims'] = claims.select_related('claimant', 'policy').order_by('-created_at')[:5]
         context['pending_claims'] = claims.filter(
             status__in=['submitted', 'under_review', 'investigating']
         ).count()
@@ -114,21 +116,17 @@ class CustomerDashboardView(LoginRequiredMixin, BaseTemplateView):
             customer=user,
             is_active=True
         )
-        context['pending_invoices'] = invoices.filter(
+        context['pending_invoices'] = invoices.select_related('policy').filter(
             status__in=['pending', 'partial', 'overdue']
         )[:5]
-        context['total_due'] = invoices.filter(
-            status__in=['pending', 'partial', 'overdue']
-        ).aggregate(
-            total=Sum('amount') - Sum('paid_amount')
-        )['total'] or 0
-        context['overdue_count'] = invoices.filter(status='overdue').count()
-        
-        # Total coverage
-        context['total_coverage'] = policies.filter(
-            status='active'
-        ).aggregate(total=Sum('coverage_amount'))['total'] or 0
-        
+        due = Q(status__in=['pending', 'partial', 'overdue'])
+        summary = invoices.aggregate(
+            total_due=Sum('amount', filter=due) - Sum('paid_amount', filter=due),
+            overdue_count=Count('pk', filter=Q(status='overdue')),
+        )
+        context.update(summary)
+        context['total_due'] = context['total_due'] or 0
+
         return context
 
 
@@ -171,19 +169,19 @@ class AgentDashboardView(LoginRequiredMixin, BaseTemplateView):
         ).aggregate(total=Sum('premium_amount'))['total'] or 0
         
         # Pending applications
-        context['pending_applications'] = applications.filter(
+        context['pending_applications'] = applications.select_related('applicant', 'product').filter(
             status__in=['submitted', 'under_review']
         ).order_by('-created_at')[:10]
-        context['pending_app_count'] = context['pending_applications'].count()
+        context['pending_app_count'] = applications.filter(status__in=['submitted', 'under_review']).count()
         
         # Claims requiring attention
-        context['pending_claims'] = claims.filter(
+        context['pending_claims'] = claims.select_related('claimant', 'policy', 'policy__product').filter(
             status__in=['submitted', 'under_review', 'investigating']
         ).order_by('-created_at')[:10]
-        context['pending_claim_count'] = context['pending_claims'].count()
+        context['pending_claim_count'] = claims.filter(status__in=['submitted', 'under_review', 'investigating']).count()
         
         # Recent policies
-        context['recent_policies'] = policies.order_by('-created_at')[:5]
+        context['recent_policies'] = policies.select_related('product', 'customer').order_by('-created_at')[:5]
         
         # Expiring policies
         context['expiring_policies'] = policies.filter(
@@ -214,7 +212,7 @@ class StaffDashboardView(StaffRequiredMixin, BaseTemplateView):
         ).count()
         
         # Recent claims
-        context['recent_claims'] = claims.filter(
+        context['recent_claims'] = claims.select_related('claimant', 'policy', 'policy__product').filter(
             status__in=['submitted', 'under_review', 'investigating']
         ).order_by('-created_at')[:10]
         
@@ -272,7 +270,7 @@ class AdminDashboardView(AdminRequiredMixin, BaseTemplateView):
         )['total'] or 0
         
         # Recent activity
-        context['recent_policies'] = policies.order_by('-created_at')[:5]
+        context['recent_policies'] = policies.select_related('product', 'customer').order_by('-created_at')[:5]
         context['recent_claims'] = claims.order_by('-created_at')[:5]
         
         # Applications needing review

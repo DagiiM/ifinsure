@@ -2,7 +2,7 @@ from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
 from apps.payments.models.checkout import InvoiceCheckout
 from apps.payments.services.ifinpay_service import enabled, start_checkout, reconcile_invoice
-from django.db.models import Q
+from django.db.models import Q, Sum, Count
 
 from apps.core.views.base import (
     BaseView, BaseTemplateView, BaseListView, BaseDetailView, BaseCreateView
@@ -39,8 +39,12 @@ class InvoiceListView(CustomerRequiredMixin, BaseListView):
         
         # Summary stats
         qs = Invoice.objects.filter(customer=self.request.user, is_active=True)
-        context['total_due'] = sum(i.balance for i in qs.filter(status__in=['pending', 'partial', 'overdue']))
-        context['overdue_count'] = qs.filter(status='overdue').count()
+        due = Q(status__in=['pending', 'partial', 'overdue'])
+        context.update(qs.aggregate(
+            total_due=Sum('amount', filter=due) - Sum('paid_amount', filter=due),
+            overdue_count=Count('pk', filter=Q(status='overdue')),
+        ))
+        context['total_due'] = context['total_due'] or 0
         return context
 
 
@@ -52,7 +56,7 @@ class InvoiceDetailView(CustomerRequiredMixin, BaseDetailView):
     
     def get_queryset(self):
         return Invoice.objects.filter(
-            customer=self.request.user
+            customer=self.request.user, is_active=True
         ).select_related('policy')
     
     def get_page_title(self):

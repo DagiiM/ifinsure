@@ -70,18 +70,17 @@ class TrashService:
         queryset = self.get_all_trashed()
         now = timezone.now()
         
-        total = queryset.count()
-        expiring_soon = queryset.filter(
-            expires_at__lte=now + timedelta(days=7),
-            expires_at__gt=now
-        ).count()
-        expired = queryset.filter(expires_at__lte=now).count()
+        from django.db.models import Count, Q
+        counts = queryset.aggregate(total=Count('pk'),
+            expiring_soon=Count('pk', filter=Q(expires_at__lte=now + timedelta(days=7), expires_at__gt=now)),
+            expired=Count('pk', filter=Q(expires_at__lte=now)))
+        total, expiring_soon, expired = (counts[k] for k in ('total', 'expiring_soon', 'expired'))
         
         # Group by model type
         by_type = {}
-        for entry in queryset.values('model_name', 'model_verbose_name').distinct():
-            count = queryset.filter(model_name=entry['model_name']).count()
-            by_type[entry['model_verbose_name'] or entry['model_name']] = count
+        for entry in queryset.order_by().values('model_name', 'model_verbose_name').annotate(count=Count('pk')):
+            label = entry['model_verbose_name'] or entry['model_name']
+            by_type[label] = by_type.get(label, 0) + entry['count']
         
         return {
             'total': total,
