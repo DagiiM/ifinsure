@@ -95,6 +95,7 @@ class Policy(BaseModel):
         verbose_name_plural = 'Policies'
         ordering = ['-created_at']
         indexes = [
+            models.Index(fields=['customer', '-id'], condition=models.Q(is_active=True, trashed_at__isnull=True), name='perf_policy_owner_id'),
             models.Index(fields=['customer', 'status']),
             models.Index(fields=['policy_number']),
             models.Index(fields=['agent', 'status']),
@@ -276,6 +277,7 @@ class PolicyApplication(BaseModel):
         verbose_name = 'Policy Application'
         verbose_name_plural = 'Policy Applications'
         indexes = [
+            models.Index(fields=['applicant', '-id'], condition=models.Q(is_active=True, trashed_at__isnull=True), name='perf_app_owner_id'),
             models.Index(fields=['applicant', 'status']),
             models.Index(fields=['application_number']),
         ]

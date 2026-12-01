@@ -51,6 +51,20 @@ class QueryBudgetTests(TestCase):
         self.assertLessEqual(len(queries), 8)
         self.assertEqual(response.context["total_due"], Decimal("600"))
 
+    def test_compact_api_is_private_and_fresh(self):
+        response = self.client.get("/api/v1/customer/summary/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["total_due"], "600.00")
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertEqual(len(self.client.get("/api/v1/customer/invoices/").json()["items"]), 6)
+        other = get_user_model().objects.get(email="perf-other@example.test")
+        self.client.force_login(other)
+        self.assertEqual(self.client.get("/api/v1/customer/summary/").json()["total_due"], "99999.00")
+        self.assertEqual(len(self.client.get("/api/v1/customer/invoices/").json()["items"]), 1)
+        self.assertEqual(self.client.get("/api/v1/customer/policies/?before=invalid").status_code, 400)
+        self.client.logout()
+        self.assertEqual(self.client.get("/api/v1/customer/summary/").status_code, 401)
+
     @override_settings(UI_BADGE_CACHE_SECONDS=5)
     def test_badge_cache_isolated_by_recipient(self):
         cache.clear()

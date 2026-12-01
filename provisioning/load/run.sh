@@ -28,7 +28,7 @@ dc run --rm -T app python manage.py shell < provisioning/performance_seed.py
 dc up -d --wait app nginx
 curl -fsS http://127.0.0.1/health/
 docker pull grafana/k6:1.0.0
-for profile in dynamic:100 mixed:250 mixed:1000 dynamic:1000; do
+for profile in dynamic:100 mixed:250 mixed:1000 dynamic:1000 api:1000; do
   workload=${profile%:*}; rate=${profile#*:}
   mkdir -p "perf-results/$workload-$rate"
   docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' > "perf-results/$workload-$rate/resources-before.txt"

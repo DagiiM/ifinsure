@@ -72,6 +72,7 @@ class Invoice(BaseModel):
         verbose_name = 'Invoice'
         verbose_name_plural = 'Invoices'
         indexes = [
+            models.Index(fields=['customer', '-id'], condition=models.Q(is_active=True, trashed_at__isnull=True), name='perf_invoice_owner_id'),
             models.Index(fields=['customer', 'status']),
             models.Index(fields=['invoice_number']),
             models.Index(fields=['due_date', 'status']),

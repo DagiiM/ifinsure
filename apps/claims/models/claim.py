@@ -112,6 +112,7 @@ class Claim(BaseModel):
         verbose_name = 'Claim'
         verbose_name_plural = 'Claims'
         indexes = [
+            models.Index(fields=['claimant', '-id'], condition=models.Q(is_active=True, trashed_at__isnull=True), name='perf_claim_owner_id'),
             models.Index(fields=['policy', 'status']),
             models.Index(fields=['claim_number']),
             models.Index(fields=['claimant', 'status']),
