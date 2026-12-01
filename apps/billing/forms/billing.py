@@ -13,20 +13,20 @@ class InvoiceCreateForm(forms.ModelForm):
         model = Invoice
         fields = ['customer', 'policy', 'amount', 'due_date', 'description']
         widgets = {
-            'customer': forms.Select(attrs={'class': 'form-select'}),
-            'policy': forms.Select(attrs={'class': 'form-select'}),
+            'customer': forms.Select(attrs={'class': 'c-select'}),
+            'policy': forms.Select(attrs={'class': 'c-select'}),
             'amount': forms.NumberInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Invoice amount',
                 'min': '0.01',
                 'step': '0.01'
             }),
             'due_date': forms.DateInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'type': 'date'
             }),
             'description': forms.Textarea(attrs={
-                'class': 'form-input',
+                'class': 'c-textarea',
                 'rows': 3,
                 'placeholder': 'Invoice description...'
             }),
@@ -47,18 +47,18 @@ class PaymentRecordForm(forms.ModelForm):
         fields = ['amount', 'payment_method', 'transaction_id', 'notes']
         widgets = {
             'amount': forms.NumberInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Payment amount',
                 'min': '0.01',
                 'step': '0.01'
             }),
-            'payment_method': forms.Select(attrs={'class': 'form-select'}),
+            'payment_method': forms.Select(attrs={'class': 'c-select'}),
             'transaction_id': forms.TextInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Transaction reference (optional)'
             }),
             'notes': forms.Textarea(attrs={
-                'class': 'form-input',
+                'class': 'c-textarea',
                 'rows': 2,
                 'placeholder': 'Payment notes...'
             }),
@@ -87,16 +87,16 @@ class InvoiceFilterForm(forms.Form):
     status = forms.ChoiceField(
         choices=STATUS_CHOICES,
         required=False,
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.Select(attrs={'class': 'c-select'})
     )
     search = forms.CharField(
         required=False,
         widget=forms.TextInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Search by invoice number...'
         })
     )
     overdue_only = forms.BooleanField(
         required=False,
-        widget=forms.CheckboxInput(attrs={'class': 'form-checkbox'})
+        widget=forms.CheckboxInput(attrs={'class': 'c-check__input'})
     )

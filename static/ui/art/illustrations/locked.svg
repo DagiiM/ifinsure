@@ -1,0 +1,10 @@
+<svg class="c-illo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+  <!-- Locked / permission: a shield with a keyhole. -->
+  <ellipse class="c-illo__ground" cx="80" cy="106" rx="44" ry="7"/>
+  <path class="c-illo__paper" d="M80 12 46 24v26c0 22 14 38 34 46 20-8 34-24 34-46V24z"/>
+  <path class="c-illo__line" d="M80 12 46 24v26c0 22 14 38 34 46 20-8 34-24 34-46V24z"/>
+  <path class="c-illo__faint" d="M80 22 56 31v19c0 16 10 28 24 34"/>
+  <circle class="c-illo__tint" cx="80" cy="50" r="9"/>
+  <path class="c-illo__accent" d="M80 47v12"/>
+  <circle class="c-illo__accent" cx="80" cy="47" r="5"/>
+</svg>

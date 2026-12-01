@@ -1,0 +1,128 @@
+/* objects.css — layout primitives (o-*). Structure only: no colour, no
+   borders, no type. Each one is configured through its own custom
+   properties, so a page composes layout instead of writing it. */
+@layer objects {
+  /* Container: a bounded, centred column with fluid gutters. */
+  .o-container {
+    --container-size: var(--size-container);
+    inline-size: 100%;
+    max-inline-size: calc(var(--container-size) + 2 * var(--space-gutter));
+    margin-inline: auto;
+    padding-inline: var(--space-gutter);
+  }
+  .o-container--narrow { --container-size: var(--size-container-narrow); }
+  .o-container--column { --container-size: var(--size-column); }
+  .o-container--wide { --container-size: 90rem; }
+
+  /* Stack: vertical rhythm between siblings. */
+  .o-stack { --stack-gap: var(--space-4); display: flex; flex-direction: column; gap: var(--stack-gap); }
+  .o-stack--2xs { --stack-gap: var(--space-1); }
+  .o-stack--xs { --stack-gap: var(--space-2); }
+  .o-stack--sm { --stack-gap: var(--space-3); }
+  .o-stack--lg { --stack-gap: var(--space-6); }
+  .o-stack--xl { --stack-gap: var(--space-10); }
+  .o-stack--section { --stack-gap: var(--space-section); }
+
+  /* Cluster: a wrapping row (toolbars, tags, button groups). */
+  .o-cluster {
+    --cluster-gap: var(--space-2);
+    --cluster-justify: flex-start;
+    --cluster-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cluster-gap);
+    justify-content: var(--cluster-justify);
+    align-items: var(--cluster-align);
+  }
+  .o-cluster--lg { --cluster-gap: var(--space-4); }
+  .o-cluster--between { --cluster-justify: space-between; }
+  .o-cluster--end { --cluster-justify: flex-end; }
+  .o-cluster--center { --cluster-justify: center; }
+  .o-cluster--baseline { --cluster-align: baseline; }
+
+  /* Grid: as many columns of at least --grid-min as fit. No breakpoints. */
+  .o-grid {
+    --grid-min: 16rem;
+    --grid-gap: var(--space-4);
+    display: grid;
+    gap: var(--grid-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-min), 100%), 1fr));
+  }
+  .o-grid > * { min-inline-size: 0; } /* wide content (tables) scrolls inside, never stretches the track */
+  .o-grid--sm { --grid-min: 11rem; }
+  .o-grid--lg { --grid-min: 22rem; }
+  .o-grid--gap-lg { --grid-gap: var(--space-6); }
+  /* Balanced column caps: prevent orphan rows (e.g. 6 items rendering as 4 + 2). */
+  .o-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .o-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 63.99rem) {
+    .o-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 47.99rem) {
+    .o-grid--2, .o-grid--3 { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Split: a sidebar and a main column that stack when the main column
+     would fall under --split-main-min. No media query needed. */
+  .o-split {
+    --split-side: 16rem;
+    --split-main-min: 55%;
+    --split-gap: var(--space-6);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--split-gap);
+  }
+  /* Layout objects own their children's sizing; components never set
+     min-inline-size on themselves, so these rules are not overridden. */
+  .o-split > :first-child { flex-basis: var(--split-side); flex-grow: 1; }
+  .o-split > :last-child { flex-basis: 0; flex-grow: 999; min-inline-size: var(--split-main-min); }
+  .o-split--end > :first-child { flex-basis: 0; flex-grow: 999; min-inline-size: var(--split-main-min); }
+  .o-split--end > :last-child { flex-basis: var(--split-side); flex-grow: 1; min-inline-size: 0; }
+
+  /* Switcher: a row that becomes a column below a threshold width. */
+  .o-switcher {
+    --switcher-threshold: 40rem;
+    --switcher-gap: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--switcher-gap);
+  }
+  .o-switcher > * { flex-grow: 1; flex-basis: calc((var(--switcher-threshold) - 100%) * 999); }
+
+  /* Center: horizontally centred content with an optional measure. */
+  .o-center { max-inline-size: var(--measure); margin-inline: auto; }
+  .o-center--text { text-align: center; }
+
+  /* Cover: vertically centres a principal element in a min-height box. */
+  .o-cover {
+    --cover-min: 80dvh;
+    display: flex;
+    flex-direction: column;
+    min-block-size: var(--cover-min);
+    padding-block: var(--space-8);
+  }
+  .o-cover > .o-cover__center { margin-block: auto; }
+
+  /* Frame: fixed aspect ratio media. */
+  .o-frame { --frame-ratio: 16 / 9; aspect-ratio: var(--frame-ratio); overflow: hidden; }
+  .o-frame > img, .o-frame > video, .o-frame > canvas { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .o-frame--square { --frame-ratio: 1; }
+  .o-frame--wide { --frame-ratio: 21 / 9; }
+
+  /* Reel: a horizontal scroller (cards, tabs on phones). */
+  .o-reel {
+    display: flex;
+    gap: var(--space-3);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    scrollbar-width: thin;
+  }
+  .o-reel > * { flex: 0 0 auto; scroll-snap-align: start; }
+
+  /* Bleed: lets one child escape the container to the viewport edges. */
+  .o-bleed { margin-inline: calc(-1 * var(--space-gutter)); }
+
+  /* Query: makes an element a size container for container queries. */
+  .o-query { container-type: inline-size; }
+}

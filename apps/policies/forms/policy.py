@@ -18,9 +18,9 @@ class PolicyApplicationForm(forms.ModelForm):
             'beneficiary_phone', 'notes'
         ]
         widgets = {
-            'product': forms.Select(attrs={'class': 'form-select'}),
+            'product': forms.Select(attrs={'class': 'c-select'}),
             'requested_coverage': forms.NumberInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Enter coverage amount',
                 'min': '10000',
                 'step': '1000',
@@ -28,23 +28,23 @@ class PolicyApplicationForm(forms.ModelForm):
             'requested_term_months': forms.Select(
                 choices=[(12, '1 Year'), (24, '2 Years'), (36, '3 Years'), 
                          (48, '4 Years'), (60, '5 Years')],
-                attrs={'class': 'form-select'}
+                attrs={'class': 'c-select'}
             ),
-            'payment_frequency': forms.Select(attrs={'class': 'form-select'}),
+            'payment_frequency': forms.Select(attrs={'class': 'c-select'}),
             'beneficiary_name': forms.TextInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Beneficiary full name'
             }),
             'beneficiary_relationship': forms.TextInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'e.g., Spouse, Child, Parent'
             }),
             'beneficiary_phone': forms.TextInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Beneficiary phone number'
             }),
             'notes': forms.Textarea(attrs={
-                'class': 'form-input',
+                'class': 'c-textarea',
                 'rows': 3,
                 'placeholder': 'Any additional information...'
             }),
@@ -87,12 +87,12 @@ class ApplicationReviewForm(forms.Form):
     
     action = forms.ChoiceField(
         choices=ACTION_CHOICES,
-        widget=forms.RadioSelect(attrs={'class': 'form-radio'})
+        widget=forms.RadioSelect(attrs={'class': 'c-check__input'})
     )
     notes = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={
-            'class': 'form-input',
+            'class': 'c-textarea',
             'rows': 3,
             'placeholder': 'Review notes or rejection reason...'
         })
@@ -119,17 +119,17 @@ class PolicyFilterForm(forms.Form):
     status = forms.ChoiceField(
         choices=STATUS_CHOICES,
         required=False,
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.Select(attrs={'class': 'c-select'})
     )
     category = forms.ChoiceField(
         choices=CATEGORY_CHOICES,
         required=False,
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.Select(attrs={'class': 'c-select'})
     )
     search = forms.CharField(
         required=False,
         widget=forms.TextInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Search by policy number or customer...'
         })
     )

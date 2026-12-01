@@ -15,7 +15,7 @@ class LoginForm(AuthenticationForm):
     username = forms.EmailField(
         label='Email',
         widget=forms.EmailInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Enter your email',
             'autofocus': True,
         })
@@ -23,14 +23,14 @@ class LoginForm(AuthenticationForm):
     password = forms.CharField(
         label='Password',
         widget=forms.PasswordInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Enter your password',
         })
     )
     remember_me = forms.BooleanField(
         required=False,
         initial=True,
-        widget=forms.CheckboxInput(attrs={'class': 'form-checkbox'})
+        widget=forms.CheckboxInput(attrs={'class': 'c-check__input'})
     )
     
     error_messages = {
@@ -43,21 +43,21 @@ class RegistrationForm(UserCreationForm):
     """User registration form."""
     email = forms.EmailField(
         widget=forms.EmailInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Enter your email',
         })
     )
     first_name = forms.CharField(
         max_length=150,
         widget=forms.TextInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'First name',
         })
     )
     last_name = forms.CharField(
         max_length=150,
         widget=forms.TextInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Last name',
         })
     )
@@ -65,27 +65,27 @@ class RegistrationForm(UserCreationForm):
         max_length=20,
         required=False,
         widget=forms.TextInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Phone number',
         })
     )
     password1 = forms.CharField(
         label='Password',
         widget=forms.PasswordInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Create a password',
         })
     )
     password2 = forms.CharField(
         label='Confirm Password',
         widget=forms.PasswordInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Confirm your password',
         })
     )
     terms_accepted = forms.BooleanField(
         required=True,
-        widget=forms.CheckboxInput(attrs={'class': 'form-checkbox'}),
+        widget=forms.CheckboxInput(attrs={'class': 'c-check__input'}),
         error_messages={'required': 'You must accept the terms and conditions.'}
     )
     
@@ -108,18 +108,18 @@ class UserUpdateForm(forms.ModelForm):
         model = User
         fields = ['first_name', 'last_name', 'phone', 'date_of_birth', 'address', 'city']
         widgets = {
-            'first_name': forms.TextInput(attrs={'class': 'form-input'}),
-            'last_name': forms.TextInput(attrs={'class': 'form-input'}),
-            'phone': forms.TextInput(attrs={'class': 'form-input'}),
+            'first_name': forms.TextInput(attrs={'class': 'c-input'}),
+            'last_name': forms.TextInput(attrs={'class': 'c-input'}),
+            'phone': forms.TextInput(attrs={'class': 'c-input'}),
             'date_of_birth': forms.DateInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'type': 'date'
             }),
             'address': forms.Textarea(attrs={
-                'class': 'form-input',
+                'class': 'c-textarea',
                 'rows': 3
             }),
-            'city': forms.TextInput(attrs={'class': 'form-input'}),
+            'city': forms.TextInput(attrs={'class': 'c-input'}),
         }
 
 
@@ -134,13 +134,13 @@ class ProfileUpdateForm(forms.ModelForm):
             'emergency_contact_relationship'
         ]
         widgets = {
-            'id_type': forms.Select(attrs={'class': 'form-select'}),
-            'id_number': forms.TextInput(attrs={'class': 'form-input'}),
-            'occupation': forms.TextInput(attrs={'class': 'form-input'}),
-            'employer': forms.TextInput(attrs={'class': 'form-input'}),
-            'emergency_contact_name': forms.TextInput(attrs={'class': 'form-input'}),
-            'emergency_contact_phone': forms.TextInput(attrs={'class': 'form-input'}),
-            'emergency_contact_relationship': forms.TextInput(attrs={'class': 'form-input'}),
+            'id_type': forms.Select(attrs={'class': 'c-select'}),
+            'id_number': forms.TextInput(attrs={'class': 'c-input'}),
+            'occupation': forms.TextInput(attrs={'class': 'c-input'}),
+            'employer': forms.TextInput(attrs={'class': 'c-input'}),
+            'emergency_contact_name': forms.TextInput(attrs={'class': 'c-input'}),
+            'emergency_contact_phone': forms.TextInput(attrs={'class': 'c-input'}),
+            'emergency_contact_relationship': forms.TextInput(attrs={'class': 'c-input'}),
         }
 
 
@@ -148,19 +148,19 @@ class CustomPasswordChangeForm(PasswordChangeForm):
     """Custom password change form with styled widgets."""
     old_password = forms.CharField(
         widget=forms.PasswordInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Current password',
         })
     )
     new_password1 = forms.CharField(
         widget=forms.PasswordInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'New password',
         })
     )
     new_password2 = forms.CharField(
         widget=forms.PasswordInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Confirm new password',
         })
     )

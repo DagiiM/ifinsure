@@ -10,7 +10,7 @@ class TrashFilterForm(forms.Form):
     q = forms.CharField(
         required=False,
         widget=forms.TextInput(attrs={
-            'class': 'form-control',
+            'class': 'c-input',
             'placeholder': 'Search trash...',
         })
     )
@@ -18,7 +18,7 @@ class TrashFilterForm(forms.Form):
     type = forms.MultipleChoiceField(
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={
-            'class': 'form-check-input'
+            'class': 'c-check__input'
         })
     )
     
@@ -38,7 +38,7 @@ class ConfirmActionForm(forms.Form):
     confirm = forms.BooleanField(
         required=True,
         widget=forms.CheckboxInput(attrs={
-            'class': 'form-check-input'
+            'class': 'c-check__input'
         }),
         label='I understand this action cannot be undone'
     )

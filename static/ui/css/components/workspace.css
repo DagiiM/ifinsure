@@ -1,0 +1,117 @@
+/* Workspace: parts for data-dense tools (consoles, admin, back office,
+   monitoring, trading). Use with data-density="compact".
+   c-toolbar   > __group, __sep, __spacer           a single dense row of controls
+   c-search    > __icon + input.__input + kbd.__key a search field with its shortcut
+   c-score     --1 .. --5                           a five-step bar (risk, health, confidence)
+   c-bulkbar   > __count + actions                  appears when rows are selected
+   c-workspace > __main + __detail                  master/detail: list beside its record
+   c-detail    > __head, __section, __title         the detail pane
+   Rules  Density comes from tokens, never from smaller hard-coded sizes.
+          Keep 24 px targets, 4.5:1 text and visible focus at every density.  */
+@layer components {
+  /* ---- Toolbar ---- */
+  .c-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--density-gap-sm);
+    min-block-size: calc(var(--density-control) + var(--space-2));
+  }
+  .c-toolbar__group { display: inline-flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+  .c-toolbar__sep { inline-size: 0; block-size: calc(var(--density-control) * 0.7); border-inline-start: var(--border-width) solid var(--color-border-default); }
+  .c-toolbar__spacer { flex: 1; }
+
+  /* ---- Search with shortcut ---- */
+  .c-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    inline-size: min(22rem, 100%);
+    min-block-size: var(--density-control);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-surface);
+  }
+  .c-search:focus-within { outline: var(--focus-width) solid var(--color-focus); outline-offset: -1px; box-shadow: var(--focus-halo); }
+  .c-search__icon { inline-size: var(--density-icon); block-size: var(--density-icon); margin-inline: var(--space-2) 0; color: var(--color-fg-faint); flex-shrink: 0; }
+  .c-search__input {
+    flex: 1;
+    min-inline-size: 0;
+    align-self: stretch;
+    padding-inline: var(--space-2);
+    border: 0;
+    background: transparent;
+    color: var(--color-fg-default);
+    font-size: max(var(--density-text), 1rem);
+    outline: none; /* literal: the field draws the focus ring */
+  }
+  @media (pointer: fine) { .c-search__input { font-size: var(--density-text); } }
+  .c-search__key { margin-inline-end: var(--space-1-5); }
+
+  /* ---- Score: five steps, the number is always also in text ---- */
+  .c-score { --score-on: var(--color-fg-muted); display: inline-flex; gap: 2px; align-items: flex-end; vertical-align: middle; }
+  .c-score > span { inline-size: 4px; block-size: 10px; border-radius: 1px; background-color: var(--color-border-default); } /* literal: tiny bar corner */
+  .c-score > span:nth-child(2) { block-size: 11px; }
+  .c-score > span:nth-child(3) { block-size: 12px; }
+  .c-score > span:nth-child(4) { block-size: 13px; }
+  .c-score > span:nth-child(5) { block-size: 14px; }
+  .c-score--1 > span:nth-child(-n + 1), .c-score--2 > span:nth-child(-n + 2), .c-score--3 > span:nth-child(-n + 3),
+  .c-score--4 > span:nth-child(-n + 4), .c-score--5 > span:nth-child(-n + 5) { background-color: var(--score-on); }
+  .c-score--1, .c-score--2 { --score-on: var(--color-fg-ok); }
+  .c-score--3 { --score-on: var(--color-fg-warn); }
+  .c-score--4, .c-score--5 { --score-on: var(--color-fg-bad); }
+  @media (forced-colors: active) {
+    .c-score > span { border: 1px solid CanvasText; }
+    .c-score--1 > span:nth-child(-n + 1), .c-score--2 > span:nth-child(-n + 2), .c-score--3 > span:nth-child(-n + 3),
+    .c-score--4 > span:nth-child(-n + 4), .c-score--5 > span:nth-child(-n + 5) { background-color: CanvasText; }
+  }
+
+  /* ---- Bulk action bar ---- */
+  .c-bulkbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--density-gap-sm);
+    padding: calc(var(--density-row) * 0.75) var(--density-pad);
+    border-block-end: var(--border-width) solid var(--color-border-default);
+    background-color: var(--color-bg-selected);
+    font-size: var(--density-text);
+  }
+  .c-bulkbar__count { font-weight: var(--weight-semibold); color: var(--color-fg-accent); margin-inline-end: auto; }
+
+  /* ---- Master / detail ---- */
+  .c-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+    gap: var(--density-gap-sm);
+    align-items: start;
+  }
+  .c-workspace__main { min-inline-size: 0; }
+  .c-workspace__detail { position: sticky; inset-block-start: var(--density-gap); min-inline-size: 0; }
+  @media (max-width: 71.99rem) {
+    .c-workspace { grid-template-columns: minmax(0, 1fr); }
+    .c-workspace__detail { position: static; }
+  }
+
+  /* Fill the screen: on large viewports the queue and the record fill the
+     remaining height and scroll inside, so the page itself never scrolls. */
+  @media (min-width: 72rem) and (min-height: 40rem) {
+    .c-shell__content--fill { block-size: calc(100dvh - 2 * var(--density-gap)); }
+    .c-shell__content--fill > .c-workspace { flex: 1; min-block-size: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+    .c-workspace > .c-workspace__main, .c-workspace > .c-workspace__detail { display: flex; flex-direction: column; min-block-size: 0; max-block-size: 100%; }
+    .c-workspace__detail { overflow-y: auto; scrollbar-width: thin; }
+    .c-workspace__main > .c-table-wrap { flex: 1; min-block-size: 0; max-block-size: none; overflow: auto; }
+  }
+  .c-shell__main:has(> .c-shell__content--fill) { padding-block-end: var(--density-gap); }
+
+  .c-detail__head { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--density-pad); border-block-end: var(--border-width) solid var(--color-border-default); }
+  .c-detail__title { font-size: var(--density-text); font-weight: var(--weight-semibold); }
+  .c-detail__section { padding: var(--density-row) var(--density-pad) var(--density-pad); border-block-end: var(--border-width) solid var(--color-border-default); }
+  .c-detail__section:last-child { border-block-end: 0; }
+  .c-detail__label { padding-block: var(--density-row); font-size: var(--density-text-sm); font-weight: var(--weight-medium); color: var(--color-fg-faint); }
+
+  /* Dense tables: the selected row is marked by an accent edge as well as a tint. */
+  .c-table tbody tr[aria-selected="true"] > :first-child { box-shadow: inset 2px 0 0 var(--color-bg-accent); }
+  .c-table__check { inline-size: 1%; }
+  .c-table__check > input { inline-size: 0.875rem; block-size: 0.875rem; accent-color: var(--color-bg-accent); vertical-align: middle; }
+}

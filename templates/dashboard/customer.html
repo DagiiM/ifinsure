@@ -1,175 +1,99 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
 {% block title %}Dashboard - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Welcome back, {{ user.get_short_name }}</h1>
-    <p>Here's an overview of your insurance portfolio</p>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Overview</p>
+        <h1 class="c-page-head__title">Welcome back, {{ user.get_short_name }}</h1>
+        <p class="c-page-head__aside">Here is where your cover, claims and bills stand.</p>
+    </div>
+</header>
+{% if overdue_count > 0 %}
+<div class="c-alert c-alert--bad" role="alert">
+    {% include 'includes/icon.html' with name='alert-circle' class='c-alert__icon' %}
+    <p class="c-alert__title">Payment required</p>
+    <p class="c-alert__body">You have {{ overdue_count }} overdue invoice{{ overdue_count|pluralize }}. <a href="{% url 'billing:invoices' %}?status=overdue">Pay now</a></p>
 </div>
-
-<!-- Stats Grid -->
-<div class="grid grid-4 gap-4 mb-6">
-    <div class="stat-card">
-        <div class="stat-card-label">Active Policies</div>
-        <div class="stat-card-value">{{ policy_count }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Total Coverage</div>
-        <div class="stat-card-value">KES {{ total_coverage|intcomma }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Pending Claims</div>
-        <div class="stat-card-value">{{ pending_claims }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Amount Due</div>
-        <div class="stat-card-value {% if total_due > 0 %}text-danger{% endif %}">KES {{ total_due|intcomma }}</div>
-    </div>
+{% endif %}
+{% if expiring_soon > 0 %}
+<div class="c-alert c-alert--warn" role="status">
+    {% include 'includes/icon.html' with name='alert-triangle' class='c-alert__icon' %}
+    <p class="c-alert__title">Cover ending soon</p>
+    <p class="c-alert__body">{{ expiring_soon }} polic{{ expiring_soon|pluralize:"y,ies" }} {{ expiring_soon|pluralize:"ends,end" }} within 30 days. <a href="{% url 'policies:list' %}?status=active">View details</a></p>
 </div>
+{% endif %}
 
-<div class="grid grid-2 gap-6">
-    <!-- Active Policies -->
-    <div class="card">
-        <div class="card-header flex justify-between items-center">
-            <h4>My Policies</h4>
-            <a href="{% url 'policies:list' %}" class="btn btn-secondary btn-sm">View All</a>
-        </div>
-        <div class="card-body p-0">
-            {% if active_policies %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Policy</th>
-                        <th>Product</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+<section class="c-stats" aria-label="Your cover at a glance">
+    <div class="c-stats__item"><span class="c-stats__label">Active policies</span><span class="c-stats__value">{{ policy_count }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Total coverage</span><span class="c-stats__value">KES {{ total_coverage|intcomma }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Pending claims</span><span class="c-stats__value">{{ pending_claims }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Amount due</span><span class="c-stats__value">KES {{ total_due|intcomma }}</span></div>
+</section>
+
+<div class="o-split o-split--end">
+    <section class="c-panel" aria-labelledby="policies-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="policies-title">My policies</h2>
+        <a href="{% url 'policies:list' %}" class="c-button c-button--quiet c-button--sm">View all</a>
+    </div>
+    {% if active_policies %}
+    <div class="c-table-wrap">
+            <table class="c-table">
+                <thead><tr><th scope="col">Policy</th><th scope="col">Product</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                     {% for policy in active_policies %}
-                    <tr>
-                        <td>
-                            <a href="{% url 'policies:detail' policy.pk %}">{{ policy.policy_number }}</a>
-                        </td>
-                        <td>{{ policy.product.name }}</td>
-                        <td>
-                            <span class="badge badge-{% if policy.status == 'active' %}success{% elif policy.status == 'pending' %}warning{% else %}default{% endif %}">
-                                {{ policy.get_status_display }}
-                            </span>
-                        </td>
-                    </tr>
+                    <tr><td><a href="{% url 'policies:detail' policy.pk %}">{{ policy.policy_number }}</a></td><td>{{ policy.product.name }}</td><td><span class="{{ policy.status|status_class }}">{{ policy.get_status_display }}</span></td></tr>
                     {% endfor %}
                 </tbody>
             </table>
-            {% else %}
-            <div class="empty-state">
-                <p>No active policies yet.</p>
-                <a href="{% url 'policies:products' %}" class="btn btn-primary btn-sm">Browse Products</a>
-            </div>
-            {% endif %}
         </div>
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No active policies yet</p><p class="c-empty__body">Cover you buy will appear here.</p><div class="c-empty__action"><a href="{% url 'policies:products' %}" class="c-button c-button--primary c-button--sm">Browse products</a></div></div>
+    {% endif %}
+</section>
+    <section class="c-panel" aria-labelledby="claims-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="claims-title">Recent claims</h2>
+        <a href="{% url 'claims:list' %}" class="c-button c-button--quiet c-button--sm">View all</a>
     </div>
-    
-    <!-- Recent Claims -->
-    <div class="card">
-        <div class="card-header flex justify-between items-center">
-            <h4>Recent Claims</h4>
-            <a href="{% url 'claims:list' %}" class="btn btn-secondary btn-sm">View All</a>
-        </div>
-        <div class="card-body p-0">
-            {% if recent_claims %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Claim</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+    {% if recent_claims %}
+    <div class="c-table-wrap">
+            <table class="c-table">
+                <thead><tr><th scope="col">Claim</th><th scope="col" class="c-table__num">Amount</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                     {% for claim in recent_claims %}
-                    <tr>
-                        <td>
-                            <a href="{% url 'claims:detail' claim.pk %}">{{ claim.claim_number }}</a>
-                        </td>
-                        <td>KES {{ claim.claimed_amount|intcomma }}</td>
-                        <td>
-                            <span class="badge badge-{% if claim.status == 'approved' or claim.status == 'paid' %}success{% elif claim.status == 'rejected' %}danger{% elif claim.status == 'submitted' or claim.status == 'under_review' %}warning{% else %}default{% endif %}">
-                                {{ claim.get_status_display }}
-                            </span>
-                        </td>
-                    </tr>
+                    <tr><td><a href="{% url 'claims:detail' claim.pk %}">{{ claim.claim_number }}</a></td><td class="c-table__num">KES {{ claim.claimed_amount|intcomma }}</td><td><span class="{{ claim.status|status_class }}">{{ claim.get_status_display }}</span></td></tr>
                     {% endfor %}
                 </tbody>
             </table>
-            {% else %}
-            <div class="empty-state">
-                <p>No claims submitted yet.</p>
-                <a href="{% url 'claims:create' %}" class="btn btn-secondary btn-sm">Submit Claim</a>
-            </div>
-            {% endif %}
         </div>
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No claims submitted yet</p><p class="c-empty__body">If something happens, you can report it here.</p><div class="c-empty__action"><a href="{% url 'claims:create' %}" class="c-button c-button--sm">Submit a claim</a></div></div>
+    {% endif %}
+</section>
+</div>
+
+<section class="c-panel" aria-labelledby="invoices-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="invoices-title">Pending invoices</h2>
+        <a href="{% url 'billing:invoices' %}" class="c-button c-button--quiet c-button--sm">View all</a>
     </div>
-    
-    <!-- Pending Invoices -->
-    <div class="card" style="grid-column: span 2;">
-        <div class="card-header flex justify-between items-center">
-            <h4>Pending Invoices</h4>
-            <a href="{% url 'billing:invoices' %}" class="btn btn-secondary btn-sm">View All</a>
-        </div>
-        <div class="card-body p-0">
-            {% if pending_invoices %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Invoice</th>
-                        <th>Policy</th>
-                        <th>Amount</th>
-                        <th>Due Date</th>
-                        <th>Status</th>
-                        <th></th>
-                    </tr>
-                </thead>
+    {% if pending_invoices %}
+    <div class="c-table-wrap">
+            <table class="c-table">
+                <thead><tr><th scope="col">Invoice</th><th scope="col">Policy</th><th scope="col" class="c-table__num">Balance</th><th scope="col">Due date</th><th scope="col">Status</th><th scope="col"><span class="u-visually-hidden">Actions</span></th></tr></thead>
                 <tbody>
                     {% for invoice in pending_invoices %}
-                    <tr>
-                        <td>{{ invoice.invoice_number }}</td>
-                        <td>{{ invoice.policy.policy_number|default:"-" }}</td>
-                        <td>KES {{ invoice.balance|intcomma }}</td>
-                        <td>{{ invoice.due_date|date:"M d, Y" }}</td>
-                        <td>
-                            <span class="badge badge-{% if invoice.status == 'overdue' %}danger{% elif invoice.status == 'partial' %}warning{% else %}default{% endif %}">
-                                {{ invoice.get_status_display }}
-                            </span>
-                        </td>
-                        <td>
-                            <a href="{% url 'billing:pay' invoice.pk %}" class="btn btn-primary btn-sm">Pay</a>
-                        </td>
-                    </tr>
+                    <tr><td>{{ invoice.invoice_number }}</td><td>{{ invoice.policy.policy_number|default:"-" }}</td><td class="c-table__num">KES {{ invoice.balance|intcomma }}</td><td>{{ invoice.due_date|date:"M d, Y" }}</td><td><span class="{{ invoice.status|status_class }}">{{ invoice.get_status_display }}</span></td><td><a href="{% url 'billing:pay' invoice.pk %}" class="c-button c-button--primary c-button--sm">Pay</a></td></tr>
                     {% endfor %}
                 </tbody>
             </table>
-            {% else %}
-            <div class="empty-state">
-                <p>No pending invoices. You're all caught up!</p>
-            </div>
-            {% endif %}
         </div>
-    </div>
-</div>
-
-{% if expiring_soon > 0 %}
-<div class="alert alert-warning mt-6">
-    <strong>Attention:</strong> You have {{ expiring_soon }} polic{{ expiring_soon|pluralize:"y,ies" }} expiring within the next 30 days.
-    <a href="{% url 'policies:list' %}?status=active">View details</a>
-</div>
-{% endif %}
-
-{% if overdue_count > 0 %}
-<div class="alert alert-danger mt-4">
-    <strong>Payment Required:</strong> You have {{ overdue_count }} overdue invoice{{ overdue_count|pluralize }}.
-    <a href="{% url 'billing:invoices' %}?status=overdue">Pay now</a>
-</div>
-{% endif %}
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No pending invoices</p><p class="c-empty__body">You are all caught up.</p></div>
+    {% endif %}
+</section>
 {% endblock %}

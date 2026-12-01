@@ -23,13 +23,13 @@ class NotificationPreferenceForm(forms.ModelForm):
         ]
         widgets = {
             'quiet_hours_start': forms.TimeInput(
-                attrs={'type': 'time', 'class': 'form-control'}
+                attrs={'type': 'time', 'class': 'c-input'}
             ),
             'quiet_hours_end': forms.TimeInput(
-                attrs={'type': 'time', 'class': 'form-control'}
+                attrs={'type': 'time', 'class': 'c-input'}
             ),
             'email_digest_frequency': forms.Select(
-                attrs={'class': 'form-select'}
+                attrs={'class': 'c-select'}
             ),
         }
     
@@ -48,4 +48,4 @@ class NotificationPreferenceForm(forms.ModelForm):
         # Add CSS classes to all boolean fields
         for field_name, field in self.fields.items():
             if isinstance(field, forms.BooleanField):
-                field.widget.attrs['class'] = 'form-check-input'
+                field.widget.attrs['class'] = 'c-check__input'

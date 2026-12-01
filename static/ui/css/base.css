@@ -1,0 +1,102 @@
+/* base.css — element defaults. Bare HTML must already look intentional.
+   No classes here: only elements, attributes and pseudo-classes. */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: var(--density-leading);
+    color: var(--color-fg-default);
+    background-color: var(--color-bg-canvas);
+    accent-color: var(--color-bg-accent);
+    scrollbar-color: var(--color-border-strong) transparent;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:focus-within { scroll-behavior: smooth; }
+  }
+
+  body {
+    font-size: var(--density-text);
+    background-color: var(--color-bg-canvas);
+    color: var(--color-fg-default);
+  }
+
+  /* Any themed subtree paints its own ground so the theme is visible. */
+  [data-theme] {
+    background-color: var(--color-bg-canvas);
+    color: var(--color-fg-default);
+  }
+
+  ::selection { background-color: var(--color-selection); }
+
+  /* ---- Type ---- */
+  h1, h2, h3, h4 { color: var(--color-fg-default); font-weight: var(--weight-semibold); line-height: var(--leading-snug); }
+  h1 { font-size: var(--text-2xl); letter-spacing: var(--tracking-tight); }
+  h2 { font-size: var(--text-xl); letter-spacing: var(--tracking-tight); }
+  h3 { font-size: var(--text-lg); }
+  h4 { font-size: var(--text-md); }
+  h5, h6 { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+
+  small { font-size: var(--text-sm); }
+  strong, b { font-weight: var(--weight-semibold); }
+
+  a {
+    color: var(--color-fg-accent);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+  }
+  a:hover { text-decoration-color: currentColor; }
+
+  code, kbd, samp, pre { font-family: var(--font-mono); font-size: 0.92em; font-variant-ligatures: none; }
+  :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-bg-sunken);
+    color: var(--color-fg-default);
+  }
+  pre { overflow-x: auto; tab-size: 2; }
+
+  hr { border: 0; border-block-start: var(--border-width) solid var(--color-border-default); }
+
+  abbr[title] { text-decoration: underline dotted; cursor: help; }
+
+  mark { background-color: var(--color-bg-warn); color: var(--color-fg-default); padding-inline: 0.15em; border-radius: var(--radius-2xs); }
+
+  /* Figures, numbers, data */
+  time, data, output { font-variant-numeric: tabular-nums; }
+
+  /* ---- Focus: always visible, never removed ---- */
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+  :focus:not(:focus-visible) { outline-color: transparent; }
+
+  /* ---- Forms baseline (classless) ---- */
+  ::placeholder { color: var(--color-fg-faint); opacity: 1; }
+  input:disabled, select:disabled, textarea:disabled, button:disabled { opacity: 0.55; }
+
+  /* ---- Media ---- */
+  svg { fill: none; }
+  img { color: var(--color-fg-faint); font-size: var(--text-xs); } /* alt text styling when broken */
+
+  /* ---- Print: ink on paper, no chrome ---- */
+  @media print {
+    html, body, [data-theme] { background: #fff !important; color: #000 !important; } /* literal: paper */
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+    nav, [data-print="hide"] { display: none !important; } /* literal: print */
+  }
+
+  /* ---- Windows High Contrast / forced colours ---- */
+  @media (forced-colors: active) {
+    :focus-visible { outline-color: Highlight; }
+    svg { forced-color-adjust: auto; }
+  }
+}

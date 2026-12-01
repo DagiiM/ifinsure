@@ -11,7 +11,7 @@ class GlobalSearchForm(forms.Form):
         min_length=2,
         max_length=500,
         widget=forms.TextInput(attrs={
-            'class': 'form-control search-input',
+            'class': 'c-input search-input',
             'placeholder': 'Search...',
             'autocomplete': 'off',
             'autofocus': True,
@@ -21,7 +21,7 @@ class GlobalSearchForm(forms.Form):
     type = forms.MultipleChoiceField(
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={
-            'class': 'form-check-input'
+            'class': 'c-check__input'
         })
     )
     

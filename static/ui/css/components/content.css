@@ -1,0 +1,115 @@
+/* Content: c-prose (long-form text), c-code (code block with a bar),
+   c-kbd, c-disclosure (accordion on <details>), c-quote, c-toc.
+   Rules  Long text sits at 60-75 characters per line. Code is mono with
+          ligatures off, copyable, and scrolls inside its own box.     */
+@layer components {
+  .c-prose { max-inline-size: var(--measure); font-size: var(--text-base); line-height: var(--leading-relaxed); color: var(--color-fg-soft); }
+  .c-prose > * + * { margin-block-start: 1em; }
+  .c-prose h1, .c-prose h2, .c-prose h3, .c-prose h4 { color: var(--color-fg-default); line-height: var(--leading-snug); }
+  .c-prose h1 { font-size: var(--text-3xl); }
+  .c-prose h2 { font-size: var(--text-2xl); margin-block-start: 2em; }
+  .c-prose h3 { font-size: var(--text-xl); margin-block-start: 1.6em; }
+  .c-prose h2 + *, .c-prose h3 + * { margin-block-start: 0.6em; }
+  .c-prose ul, .c-prose ol { padding-inline-start: 1.4em; }
+  .c-prose li + li { margin-block-start: 0.35em; }
+  .c-prose li::marker { color: var(--color-fg-faint); }
+  .c-prose blockquote { padding-inline-start: var(--space-4); border-inline-start: 2px solid var(--color-border-strong); color: var(--color-fg-muted); }
+  .c-prose img, .c-prose figure { border-radius: var(--radius-md); }
+  .c-prose figcaption { margin-block-start: var(--space-2); font-size: var(--text-sm); color: var(--color-fg-muted); }
+  .c-prose table { font-size: var(--text-md); inline-size: 100%; }
+  .c-prose th, .c-prose td { padding: var(--space-2) var(--space-3); border-block-end: var(--border-width) solid var(--color-border-default); text-align: start; }
+  .c-prose th { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-fg-muted); }
+  .c-prose--sm { font-size: var(--text-md); }
+
+  .c-lede { font-size: var(--text-lg); line-height: var(--leading-relaxed); color: var(--color-fg-muted); max-inline-size: 60ch; }
+  .c-overline { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-fg-accent); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+
+  /* ---- Code block ---- */
+  .c-code {
+    border: var(--border-width) solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-sunken);
+    overflow: hidden;
+    font-size: var(--text-sm);
+  }
+  .c-code__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-block-size: 2.25rem;
+    padding-inline: var(--space-3) var(--space-1);
+    border-block-end: var(--border-width) solid var(--color-border-default);
+    color: var(--color-fg-muted);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+  }
+  .c-code__pre { margin: 0; padding: var(--space-3) var(--space-4); overflow-x: auto; line-height: 1.6; color: var(--color-fg-default); }
+  .c-code__pre:focus-visible { outline-offset: -2px; }
+  /* Token colours for hand-marked or server-highlighted code. */
+  .c-code .tok-k { color: var(--color-term-magenta); }
+  .c-code .tok-s { color: var(--color-term-green); }
+  .c-code .tok-n { color: var(--color-term-yellow); }
+  .c-code .tok-c { color: var(--color-fg-faint); font-style: italic; }
+  .c-code .tok-f { color: var(--color-term-blue); }
+  .c-code .tok-p { color: var(--color-term-cyan); }
+
+  .c-kbd {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 1.5em;
+    justify-content: center;
+    padding: 0.05em 0.4em;
+    border: var(--border-width) solid var(--color-border-default);
+    border-block-end-width: 2px;
+    border-radius: var(--radius-xs);
+    background-color: var(--color-bg-surface);
+    color: var(--color-fg-soft);
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    line-height: 1.4;
+  }
+
+  /* ---- Disclosure / accordion (no script required) ---- */
+  .c-disclosure { border-block-end: var(--border-width) solid var(--color-border-default); }
+  .c-disclosure:first-of-type { border-block-start: var(--border-width) solid var(--color-border-default); }
+  .c-disclosure__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    font-weight: var(--weight-medium);
+    list-style: none;
+  }
+  .c-disclosure__summary::-webkit-details-marker { display: none; }
+  .c-disclosure__summary::after {
+    content: "";
+    flex-shrink: 0;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-inline-end: 1.5px solid var(--color-fg-muted);
+    border-block-end: 1.5px solid var(--color-fg-muted);
+    rotate: 45deg;
+    translate: 0 -25%;
+    transition: rotate var(--duration-base) var(--ease-standard);
+  }
+  .c-disclosure[open] > .c-disclosure__summary::after { rotate: 225deg; translate: 0 25%; }
+  .c-disclosure__summary:focus-visible { outline-offset: 2px; border-radius: var(--radius-xs); }
+  .c-disclosure__body { padding-block-end: var(--space-4); color: var(--color-fg-soft); max-inline-size: var(--measure); }
+  .c-disclosure::details-content { block-size: 0; overflow: clip; transition: block-size var(--duration-slow) var(--ease-standard), content-visibility var(--duration-slow) allow-discrete; }
+  .c-disclosure[open]::details-content { block-size: auto; }
+
+  /* ---- Quote / testimonial ---- */
+  .c-quote { display: flex; flex-direction: column; gap: var(--space-4); }
+  .c-quote__text { font-size: var(--text-xl); line-height: var(--leading-snug); letter-spacing: var(--tracking-tight); color: var(--color-fg-default); text-wrap: balance; }
+  .c-quote__by { display: flex; align-items: center; gap: var(--space-3); color: var(--color-fg-muted); font-size: var(--text-sm); }
+
+  /* ---- Table of contents ---- */
+  .c-toc { position: sticky; inset-block-start: var(--space-20); font-size: var(--text-sm); }
+  .c-toc__title { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-fg-muted); margin-block-end: var(--space-2); }
+  .c-toc__list { list-style: none; padding: 0; display: flex; flex-direction: column; border-inline-start: var(--border-width) solid var(--color-border-default); }
+  .c-toc__link { display: block; padding: var(--space-1) var(--space-3); margin-inline-start: -1px; border-inline-start: var(--border-width) solid transparent; color: var(--color-fg-muted); text-decoration: none; }
+  .c-toc__link:hover { color: var(--color-fg-default); }
+  .c-toc__link[aria-current="true"] { color: var(--color-fg-accent); border-inline-start-color: var(--color-bg-accent); }
+}

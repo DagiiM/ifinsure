@@ -1,0 +1,115 @@
+/* c-button — actions.
+   Anatomy   .c-button > .c-button__icon? + .c-button__label + .c-button__icon?
+   Variants  (default = secondary, outlined) --primary --quiet --danger
+   Sizes     --sm --lg   Shape: --icon (square, needs aria-label)  --block
+   States    :hover :active :focus-visible :disabled [aria-busy="true"]
+             [aria-pressed="true"] (toggle buttons)
+   Rules     One --primary per view. A destructive or neutral action is
+             never accent-filled. Works on <button> and <a>.          */
+@layer components {
+  .c-button {
+    --button-h: var(--density-control);
+    --button-px: max(var(--space-2-5), calc(var(--density-control) * 0.42));
+    --button-bg: var(--color-bg-surface);
+    --button-fg: var(--color-fg-default);
+    --button-border: var(--color-border-strong);
+    --button-bg-hover: var(--color-bg-accent-wash);
+    --button-border-hover: var(--color-border-strong);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1-5);
+    min-block-size: var(--button-h);
+    min-inline-size: var(--button-h);
+    padding-inline: var(--button-px);
+    border: var(--border-width) solid var(--button-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--button-bg);
+    color: var(--button-fg);
+    font-size: var(--density-text);
+    font-weight: var(--weight-medium);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    user-select: none;
+    touch-action: manipulation;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+  .c-button:hover { background-color: var(--button-bg-hover); border-color: var(--button-border-hover); }
+  .c-button:active { transform: translateY(1px); }
+  .c-button:disabled, .c-button[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+
+  .c-button--primary {
+    --button-bg: var(--color-bg-accent);
+    --button-fg: var(--color-fg-on-accent);
+    --button-border: transparent; /* keeps an edge in forced-colours mode */
+    --button-bg-hover: var(--color-bg-accent-hover);
+    --button-border-hover: transparent;
+  }
+  .c-button--quiet {
+    --button-bg: transparent;
+    --button-fg: var(--color-fg-accent);
+    --button-border: transparent;
+    --button-bg-hover: var(--color-bg-accent-wash);
+    --button-border-hover: transparent;
+    --button-px: var(--space-3);
+  }
+  .c-button--danger {
+    --button-fg: var(--color-fg-bad);
+    --button-bg-hover: var(--color-bg-bad);
+    --button-border-hover: var(--color-fg-bad);
+  }
+  .c-button--danger.c-button--primary {
+    --button-bg: var(--color-fg-bad);
+    --button-fg: var(--color-fg-inverse);
+    --button-bg-hover: var(--color-fg-bad);
+  }
+
+  .c-button--sm { --button-h: var(--size-control-sm); --button-px: var(--space-3); font-size: var(--text-sm); }
+  .c-button--lg { --button-h: var(--size-control-lg); --button-px: var(--space-6); font-size: var(--text-base); }
+  .c-button--block { display: flex; inline-size: 100%; }
+  .c-button--icon { --button-px: 0; }
+
+  .c-button__icon { inline-size: calc(var(--density-icon) + 2px); block-size: calc(var(--density-icon) + 2px); flex-shrink: 0; }
+  .c-button__label { overflow: hidden; text-overflow: ellipsis; }
+
+  /* Toggle */
+  .c-button[aria-pressed="true"] {
+    --button-bg: var(--color-bg-selected);
+    --button-fg: var(--color-fg-accent);
+    --button-border: var(--color-fg-accent);
+  }
+
+  /* Busy: keep the width, show a spinner, block repeat presses. */
+  .c-button[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; }
+  .c-button[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    inline-size: 1em;
+    block-size: 1em;
+    border: 2px solid var(--button-fg);
+    border-inline-end-color: transparent;
+    border-radius: var(--radius-round);
+    animation: c-spin 700ms linear infinite;
+  }
+
+  /* Group: joined buttons share edges. */
+  .c-button-group { display: inline-flex; isolation: isolate; }
+  .c-button-group > .c-button { border-radius: 0; }
+  .c-button-group > .c-button + .c-button { margin-inline-start: calc(-1 * var(--border-width)); }
+  .c-button-group > .c-button:first-child { border-start-start-radius: var(--radius-sm); border-end-start-radius: var(--radius-sm); }
+  .c-button-group > .c-button:last-child { border-start-end-radius: var(--radius-sm); border-end-end-radius: var(--radius-sm); }
+  .c-button-group > .c-button:hover, .c-button-group > .c-button:focus-visible { z-index: var(--z-raised); }
+
+  @media (forced-colors: active) {
+    .c-button { border-color: ButtonText; }
+    .c-button--primary { background-color: ButtonText; color: ButtonFace; }
+  }
+
+  @keyframes c-spin { to { rotate: 1turn; } }
+}

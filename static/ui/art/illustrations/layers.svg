@@ -1,0 +1,12 @@
+<svg class="c-illo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+  <!-- Onboarding / welcome: three surfaces stacking into a product. -->
+  <ellipse class="c-illo__ground" cx="80" cy="104" rx="60" ry="8"/>
+  <path class="c-illo__shade" d="M80 70 128 86 80 102 32 86z"/>
+  <path class="c-illo__line" d="M80 70 128 86 80 102 32 86z"/>
+  <path class="c-illo__paper" d="M80 46 128 62 80 78 32 62z"/>
+  <path class="c-illo__line" d="M80 46 128 62 80 78 32 62z"/>
+  <path class="c-illo__tint" d="M80 22 128 38 80 54 32 38z"/>
+  <path class="c-illo__accent" d="M80 22 128 38 80 54 32 38z"/>
+  <path class="c-illo__faint" d="M60 38h18M70 32l20 6"/>
+  <circle class="c-illo__dot" cx="80" cy="38" r="3"/>
+</svg>

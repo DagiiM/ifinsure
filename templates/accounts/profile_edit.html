@@ -1,111 +1,56 @@
 {% extends 'base.html' %}
 
-{% block title %}Edit Profile - ifinsure{% endblock %}
+{% block title %}Edit profile - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Edit Profile</h1>
-    <p>Update your personal information</p>
-</div>
-
-<form method="post">
-    {% csrf_token %}
-    
-    <div class="grid grid-2 gap-6">
-        <!-- Personal Info -->
-        <div class="card">
-            <div class="card-header">
-                <h4>Personal Information</h4>
-            </div>
-            <div class="card-body">
-                <div class="grid grid-2 gap-4">
-                    <div class="form-group">
-                        <label class="form-label">First Name</label>
-                        {{ form.first_name }}
-                        {{ form.first_name.errors }}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Last Name</label>
-                        {{ form.last_name }}
-                        {{ form.last_name.errors }}
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Phone</label>
-                    {{ form.phone }}
-                    {{ form.phone.errors }}
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Date of Birth</label>
-                    {{ form.date_of_birth }}
-                    {{ form.date_of_birth.errors }}
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Address</label>
-                    {{ form.address }}
-                    {{ form.address.errors }}
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">City</label>
-                    {{ form.city }}
-                    {{ form.city.errors }}
-                </div>
-            </div>
-        </div>
-        
-        <!-- Extended Profile -->
-        <div class="card">
-            <div class="card-header">
-                <h4>Additional Information</h4>
-            </div>
-            <div class="card-body">
-                <div class="grid grid-2 gap-4">
-                    <div class="form-group">
-                        <label class="form-label">ID Type</label>
-                        {{ profile_form.id_type }}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">ID Number</label>
-                        {{ profile_form.id_number }}
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Occupation</label>
-                    {{ profile_form.occupation }}
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Employer</label>
-                    {{ profile_form.employer }}
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Emergency Contact Name</label>
-                    {{ profile_form.emergency_contact_name }}
-                </div>
-                
-                <div class="grid grid-2 gap-4">
-                    <div class="form-group">
-                        <label class="form-label">Emergency Contact Phone</label>
-                        {{ profile_form.emergency_contact_phone }}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Relationship</label>
-                        {{ profile_form.emergency_contact_relationship }}
-                    </div>
-                </div>
-            </div>
-        </div>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Account</p>
+        <h1 class="c-page-head__title">Edit profile</h1>
+        <p class="c-page-head__aside">Fields marked optional can stay empty.</p>
     </div>
-    
-    <div class="flex gap-3 mt-6">
-        <button type="submit" class="btn btn-primary">Save Changes</button>
-        <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Cancel</a>
+</header>
+
+<form method="post" class="o-stack" novalidate>
+    {% csrf_token %}
+    {% include 'includes/form_errors.html' %}
+
+    <div class="o-split">
+        <fieldset class="c-panel c-fieldset">
+            <legend class="c-panel__head c-panel__title">Personal information</legend>
+            <div class="c-panel__body o-stack">
+                <div class="c-form-grid">
+                    {% include 'includes/field.html' with field=form.first_name %}
+                    {% include 'includes/field.html' with field=form.last_name %}
+                </div>
+                {% include 'includes/field.html' with field=form.phone %}
+                {% include 'includes/field.html' with field=form.date_of_birth %}
+                {% include 'includes/field.html' with field=form.address %}
+                {% include 'includes/field.html' with field=form.city %}
+            </div>
+        </fieldset>
+
+        <fieldset class="c-panel c-fieldset">
+            <legend class="c-panel__head c-panel__title">Additional information</legend>
+            <div class="c-panel__body o-stack">
+                <div class="c-form-grid">
+                    {% include 'includes/field.html' with field=profile_form.id_type %}
+                    {% include 'includes/field.html' with field=profile_form.id_number %}
+                </div>
+                {% include 'includes/field.html' with field=profile_form.occupation %}
+                {% include 'includes/field.html' with field=profile_form.employer %}
+                {% include 'includes/field.html' with field=profile_form.emergency_contact_name %}
+                <div class="c-form-grid">
+                    {% include 'includes/field.html' with field=profile_form.emergency_contact_phone %}
+                    {% include 'includes/field.html' with field=profile_form.emergency_contact_relationship %}
+                </div>
+            </div>
+        </fieldset>
+    </div>
+
+    <div class="o-cluster">
+        <button type="submit" class="c-button c-button--primary">Save changes</button>
+        <a href="{% url 'accounts:profile' %}" class="c-button">Cancel</a>
     </div>
 </form>
 {% endblock %}

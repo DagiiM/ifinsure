@@ -10,12 +10,12 @@ class IntegrationConfigForm(forms.ModelForm):
         fields = ['name', 'environment', 'is_enabled', 'is_primary']
         widgets = {
             'name': forms.TextInput(attrs={
-                'class': 'form-control',
+                'class': 'c-input',
                 'placeholder': 'e.g., Production M-Pesa'
             }),
-            'environment': forms.Select(attrs={'class': 'form-control'}),
-            'is_enabled': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'is_primary': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'environment': forms.Select(attrs={'class': 'c-select'}),
+            'is_enabled': forms.CheckboxInput(attrs={'class': 'c-check__input'}),
+            'is_primary': forms.CheckboxInput(attrs={'class': 'c-check__input'}),
         }
     
     def __init__(self, *args, provider=None, **kwargs):
@@ -30,7 +30,7 @@ class IntegrationConfigForm(forms.ModelForm):
                 
                 if field_type == 'password':
                     widget = forms.PasswordInput(attrs={
-                        'class': 'form-control',
+                        'class': 'c-input',
                         'placeholder': field_config.get('placeholder', ''),
                         'autocomplete': 'new-password'
                     })
@@ -45,7 +45,7 @@ class IntegrationConfigForm(forms.ModelForm):
                         label=field_config.get('label', field_name),
                         required=required,
                         widget=forms.TextInput(attrs={
-                            'class': 'form-control',
+                            'class': 'c-input',
                             'placeholder': field_config.get('placeholder', '')
                         }),
                         help_text=field_config.get('help_text', '')
@@ -95,20 +95,20 @@ class IntegrationFilterForm(forms.Form):
         queryset=IntegrationProvider.objects.filter(is_available=True),
         required=False,
         empty_label='All Providers',
-        widget=forms.Select(attrs={'class': 'form-control'})
+        widget=forms.Select(attrs={'class': 'c-select'})
     )
     
     status = forms.ChoiceField(
         choices=STATUS_CHOICES,
         required=False,
-        widget=forms.Select(attrs={'class': 'form-control'})
+        widget=forms.Select(attrs={'class': 'c-select'})
     )
     
     date_range = forms.ChoiceField(
         choices=DATE_RANGE_CHOICES,
         required=False,
         initial='week',
-        widget=forms.Select(attrs={'class': 'form-control'})
+        widget=forms.Select(attrs={'class': 'c-select'})
     )
 
 
@@ -117,7 +117,7 @@ class WebhookTestForm(forms.Form):
     
     payload = forms.CharField(
         widget=forms.Textarea(attrs={
-            'class': 'form-control',
+            'class': 'c-textarea',
             'rows': 10,
             'placeholder': '{"event": "payment.completed", "data": {...}}'
         }),

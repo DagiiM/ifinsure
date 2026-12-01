@@ -1,152 +1,62 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
-{% block title %}Staff Dashboard - ifinsure{% endblock %}
+{% block title %}Staff dashboard - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Staff Dashboard</h1>
-    <p>Claims processing and billing management</p>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Staff</p>
+        <h1 class="c-page-head__title">Staff dashboard</h1>
+        <p class="c-page-head__aside">Claims processing and billing management.</p>
+    </div>
+    <div class="c-page-head__actions">
+        <a href="{% url 'billing:staff_invoice_create' %}" class="c-button c-button--primary">{% include 'includes/icon.html' with name='plus' class='c-button__icon' %}Create invoice</a>
+    </div>
+</header>
+<section class="c-stats" aria-label="Work waiting">
+    <div class="c-stats__item"><span class="c-stats__label">Claims to review</span><span class="c-stats__value">{{ claims_to_review }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Investigating</span><span class="c-stats__value">{{ investigating_claims }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Approved, pending payment</span><span class="c-stats__value">{{ approved_claims }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Overdue invoices</span><span class="c-stats__value">{{ overdue_invoices }}</span></div>
+</section>
+
+<section class="c-panel" aria-labelledby="queue-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="queue-title">Claims queue</h2>
+        <a href="{% url 'claims:staff_list' %}" class="c-button c-button--quiet c-button--sm">View all</a>
+    </div>
+    {% if recent_claims %}
+    <div class="c-table-wrap">
+            <table class="c-table c-table--dense">
+                <thead><tr><th scope="col">Claim</th><th scope="col">Policy</th><th scope="col">Claimant</th><th scope="col" class="c-table__num">Amount</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Submitted</th><th scope="col"><span class="u-visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for claim in recent_claims %}
+                    <tr><td>{{ claim.claim_number }}</td><td>{{ claim.policy.policy_number }}</td><td>{{ claim.claimant.get_full_name }}</td><td class="c-table__num">KES {{ claim.claimed_amount|intcomma }}</td><td><span class="{{ claim.priority|status_class }}">{{ claim.get_priority_display }}</span></td><td><span class="{{ claim.status|status_class }}">{{ claim.get_status_display }}</span></td><td>{{ claim.submitted_at|date:"M d, Y"|default:"-" }}</td><td><a href="{% url 'claims:staff_detail' claim.pk %}" class="c-button c-button--primary c-button--sm">Process</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No claims pending processing</p></div>
+    {% endif %}
+</section>
+
+<div class="o-split">
+    <section class="c-panel" aria-labelledby="actions-title">
+        <div class="c-panel__head"><h2 class="c-panel__title" id="actions-title">Quick actions</h2></div>
+        <div class="c-panel__body o-stack o-stack--sm">
+            <a href="{% url 'claims:staff_list' %}?status=submitted" class="c-button c-button--block">Review new claims</a>
+            <a href="{% url 'billing:staff_invoices' %}?overdue_only=true" class="c-button c-button--block">View overdue invoices</a>
+            <a href="{% url 'billing:staff_invoice_create' %}" class="c-button c-button--block">Create invoice</a>
+        </div>
+    </section>
+    <section class="c-panel" aria-labelledby="billing-title">
+        <div class="c-panel__head"><h2 class="c-panel__title" id="billing-title">Billing summary</h2></div>
+        <dl class="c-panel__body c-kv">
+            <dt class="c-kv__key">Pending payments</dt><dd class="c-kv__value">KES {{ pending_payments|intcomma }}</dd>
+            <dt class="c-kv__key">Overdue invoices</dt><dd class="c-kv__value">{{ overdue_invoices }}</dd>
+        </dl>
+    </section>
 </div>
-
-<!-- Stats Grid -->
-<div class="grid grid-4 gap-4 mb-6">
-    <div class="stat-card">
-        <div class="stat-card-label">Claims to Review</div>
-        <div class="stat-card-value {% if claims_to_review > 0 %}text-warning{% endif %}">{{ claims_to_review }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Investigating</div>
-        <div class="stat-card-value">{{ investigating_claims }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Approved (Pending Payment)</div>
-        <div class="stat-card-value">{{ approved_claims }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Overdue Invoices</div>
-        <div class="stat-card-value {% if overdue_invoices > 0 %}text-danger{% endif %}">{{ overdue_invoices }}</div>
-    </div>
-</div>
-
-<!-- Claims Queue -->
-<div class="card mb-6">
-    <div class="card-header flex justify-between items-center">
-        <h4>Claims Queue</h4>
-        <a href="{% url 'claims:staff_list' %}" class="btn btn-secondary btn-sm">View All</a>
-    </div>
-    <div class="card-body p-0">
-        {% if recent_claims %}
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Claim</th>
-                    <th>Policy</th>
-                    <th>Claimant</th>
-                    <th>Amount</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Submitted</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for claim in recent_claims %}
-                <tr>
-                    <td>{{ claim.claim_number }}</td>
-                    <td>{{ claim.policy.policy_number }}</td>
-                    <td>{{ claim.claimant.get_full_name }}</td>
-                    <td>KES {{ claim.claimed_amount|intcomma }}</td>
-                    <td>
-                        <span class="badge badge-{% if claim.priority == 'urgent' %}danger{% elif claim.priority == 'high' %}warning{% else %}default{% endif %}">
-                            {{ claim.get_priority_display }}
-                        </span>
-                    </td>
-                    <td>
-                        <span class="badge badge-{% if claim.status == 'submitted' %}info{% elif claim.status == 'under_review' %}warning{% else %}default{% endif %}">
-                            {{ claim.get_status_display }}
-                        </span>
-                    </td>
-                    <td>{{ claim.submitted_at|date:"M d, Y"|default:"-" }}</td>
-                    <td>
-                        <a href="{% url 'claims:staff_detail' claim.pk %}" class="btn btn-primary btn-sm">Process</a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <div class="empty-state">
-            <p>No claims pending processing.</p>
-        </div>
-        {% endif %}
-    </div>
-</div>
-
-<!-- Quick Stats -->
-<div class="grid grid-2 gap-6">
-    <div class="card">
-        <div class="card-header">
-            <h4>Quick Actions</h4>
-        </div>
-        <div class="card-body">
-            <div class="flex flex-col gap-3">
-                <a href="{% url 'claims:staff_list' %}?status=submitted" class="btn btn-secondary btn-block">
-                    Review New Claims
-                </a>
-                <a href="{% url 'billing:staff_invoices' %}?overdue_only=true" class="btn btn-secondary btn-block">
-                    View Overdue Invoices
-                </a>
-                <a href="{% url 'billing:staff_invoice_create' %}" class="btn btn-secondary btn-block">
-                    Create Invoice
-                </a>
-            </div>
-        </div>
-    </div>
-    
-    <div class="card">
-        <div class="card-header">
-            <h4>Billing Summary</h4>
-        </div>
-        <div class="card-body">
-            <div class="profile-grid">
-                <div class="profile-item">
-                    <span class="profile-label">Pending Payments</span>
-                    <span class="profile-value">KES {{ pending_payments|intcomma }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Overdue Invoices</span>
-                    <span class="profile-value {% if overdue_invoices > 0 %}text-danger{% endif %}">{{ overdue_invoices }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<style>
-.profile-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-4);
-}
-
-.profile-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-1);
-}
-
-.profile-label {
-    font-size: var(--font-size-xs);
-    color: var(--color-gray-500);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.profile-value {
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-gray-900);
-}
-</style>
 {% endblock %}

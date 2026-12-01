@@ -1,0 +1,32 @@
+/* c-orb — a simulated globe of points, drawn by assets/js/orb.js.
+   Anatomy   .c-orb[data-ui="orb"] > canvas.c-orb__canvas (+ optional .c-orb__label)
+   Options   data-orb-satellites="3"  orbiting satellites with signal beams
+             data-orb-links="6"       ground arcs between points
+             data-orb-speed="1"       rotation speed multiplier
+             data-orb-tilt="0.4"      axial tilt in radians
+   A11y      Decorative: the canvas is aria-hidden; say what it means in text
+             nearby. Reduced motion draws one still frame. It stops drawing
+             off-screen and in background tabs.
+   Rules     One orb per view. It sits behind or beside content, never under
+             body text at full strength (lower --orb-strength there).    */
+@layer components {
+  .c-orb {
+    --orb-strength: 1;
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    pointer-events: none;
+    opacity: var(--orb-strength);
+  }
+  .c-orb__canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .c-orb__label {
+    position: absolute;
+    inset-block-end: 6%;
+    inset-inline: 0;
+    text-align: center;
+    font-size: var(--text-xs);
+    color: var(--color-fg-muted);
+  }
+  .c-orb--faint { --orb-strength: 0.55; }
+  @media (forced-colors: active) { .c-orb { display: none; } }
+}

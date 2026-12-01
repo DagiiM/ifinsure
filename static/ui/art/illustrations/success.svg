@@ -1,0 +1,11 @@
+<svg class="c-illo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+  <!-- Success: a receipt with a check. -->
+  <ellipse class="c-illo__ground" cx="80" cy="106" rx="48" ry="7"/>
+  <path class="c-illo__paper" d="M50 12h60v86l-7.5-5-7.5 5-7.5-5-7.5 5-7.5-5-7.5 5-7.5-5-7.5 5z"/>
+  <path class="c-illo__line" d="M50 12h60v86l-7.5-5-7.5 5-7.5-5-7.5 5-7.5-5-7.5 5-7.5-5-7.5 5z"/>
+  <circle class="c-illo__tint" cx="80" cy="40" r="14"/>
+  <path class="c-illo__ok" d="m73 40 5 5 10-10"/>
+  <path class="c-illo__faint" d="M62 64h36M62 74h24"/>
+  <path class="c-illo__line" d="M62 84h36"/>
+  <path class="c-illo__accent" d="M126 22v8M122 26h8M30 52v6M27 55h6"/>
+</svg>

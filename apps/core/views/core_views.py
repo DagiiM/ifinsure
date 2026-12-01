@@ -29,18 +29,18 @@ class UserReviewForm(forms.ModelForm):
             'quote': forms.Textarea(attrs={
                 'rows': 4,
                 'placeholder': 'Share your experience with ifinsure...',
-                'class': 'form-control'
+                'class': 'c-textarea'
             }),
             'rating': forms.Select(choices=[(i, f'{i} Stars') for i in range(5, 0, -1)], attrs={
-                'class': 'form-select'
+                'class': 'c-select'
             }),
             'display_name': forms.TextInput(attrs={
                 'placeholder': 'Your name (optional)',
-                'class': 'form-control'
+                'class': 'c-input'
             }),
             'display_title': forms.TextInput(attrs={
                 'placeholder': 'Your title, e.g., CEO, TechCorp (optional)',
-                'class': 'form-control'
+                'class': 'c-input'
             }),
         }
         labels = {

@@ -1,0 +1,292 @@
+/* ==========================================================================
+   themes.css — modes, brands and densities.
+
+   Three independent axes, each a data attribute on <html> or any subtree:
+
+     data-theme    auto (absent) | light | dark | dim | contrast   (mode)
+     data-brand    absent (blue)  | violet | forest | ember         (accent hue)
+     data-density  absent         | compact | comfortable          (size)
+
+   They compose: <html data-theme="dim" data-brand="forest"> works because
+   brands only re-point accent tokens with light-dark(), and modes only set
+   color-scheme or re-point neutral tokens.
+   ========================================================================== */
+
+@layer tokens {
+  /* ---- Modes ------------------------------------------------------------ */
+  [data-theme="light"] { color-scheme: light; }
+  [data-theme="dark"]  { color-scheme: dark; }
+
+  /* Dim: a softer dark for long sessions and dark rooms. Lifts the floor so
+     black text-on-OLED smearing and halation are reduced. */
+  [data-theme="dim"] {
+    color-scheme: dark;
+    --color-bg-canvas: #1a1f29;
+    --color-bg-canvas-dense: #1d232e;
+    --color-bg-surface: #232a36;
+    --color-bg-sunken: #181d26;
+    --color-bg-hover: #2a3240;
+    --color-bg-selected: #233455;
+    --color-bg-accent-wash: #22304a;
+    --color-border-default: #354052;
+    --color-border-strong: #6f7b8f;
+    --color-fg-default: #e3e7ee;
+    --color-fg-soft: #c9d0da;
+    --color-fg-muted: #aab3c1;
+    --color-fg-faint: #9aa4b3;
+    --color-bg-ok: #1d3a31;
+    --color-bg-warn: #3b3220;
+    --color-bg-bad: #3f2427;
+    --color-bg-info: #22314f;
+    --color-term-bg: #1b2029;
+  }
+
+  /* Contrast: maximum legibility. Black ground, white ink, white edges, a
+     yellow action. Tints are dropped in favour of edges. */
+  [data-theme="contrast"] {
+    color-scheme: dark;
+    --color-bg-canvas: #000000;
+    --color-bg-canvas-dense: #000000;
+    --color-bg-surface: #000000;
+    --color-bg-sunken: #000000;
+    --color-bg-hover: #1f1f1f;
+    --color-bg-selected: #2b2b00;
+    --color-bg-accent: #ffe14d;
+    --color-bg-accent-hover: #fff3a6;
+    --color-bg-accent-wash: #1f1f00;
+    --color-bg-inverse: #ffffff;
+    --color-bg-ok: #000000;
+    --color-bg-warn: #000000;
+    --color-bg-bad: #000000;
+    --color-bg-info: #000000;
+    --color-fg-default: #ffffff;
+    --color-fg-soft: #ffffff;
+    --color-fg-muted: #f0f0f0;
+    --color-fg-faint: #e0e0e0;
+    --color-fg-accent: #ffe14d;
+    --color-fg-on-accent: #000000;
+    --color-fg-inverse: #000000;
+    --color-fg-brand: #ffffff;
+    --color-fg-ok: #7dffb2;
+    --color-fg-warn: #ffe14d;
+    --color-fg-bad: #ff9a9a;
+    --color-fg-info: #a6ccff;
+    --color-border-default: #ffffff;
+    --color-border-strong: #ffffff;
+    --color-focus: #ffe14d;
+    --color-art: transparent;
+    --color-art-soft: transparent;
+    --color-term-bg: #000000;
+    --color-term-fg: #ffffff;
+    --color-term-dim: #e0e0e0;
+    --shadow-overlay: 0 0 0 1px #ffffff;
+  }
+
+  /* Auto mode honours an OS-level "increase contrast" request with a lighter
+     touch: edges and secondary text are strengthened, the palette is kept. */
+  @media (prefers-contrast: more) {
+    :root:not([data-theme]) {
+      --color-border-default: var(--color-border-strong);
+      --color-fg-muted: var(--color-fg-soft);
+      --color-fg-faint: var(--color-fg-soft);
+      --color-art: transparent;
+      --color-art-soft: transparent;
+    }
+  }
+
+  /* Some users ask their system for less transparency. */
+  @media (prefers-reduced-transparency: reduce) {
+    :root { --color-bg-backdrop: light-dark(rgb(17 24 39 / 0.8), rgb(0 0 0 / 0.86)); }
+  }
+
+  /* ---- Brands: accent hue only ----------------------------------------- */
+  [data-brand="violet"] {
+    --seed: #6d28d9;
+    --color-bg-accent: light-dark(#6d28d9, #c4a8ff);
+    --color-bg-accent-hover: light-dark(#5b21b6, #dccbff);
+    --color-bg-accent-wash: light-dark(#f6f2ff, #1d1530);
+    --color-bg-selected: light-dark(#efe8ff, #2a1d47);
+    --color-fg-accent: light-dark(#6d28d9, #c4a8ff);
+    --color-focus: light-dark(#6d28d9, #c4a8ff);
+    --color-art: light-dark(rgb(109 40 217 / 0.40), rgb(196 168 255 / 0.24));
+    --color-art-soft: light-dark(rgb(109 40 217 / 0.12), rgb(196 168 255 / 0.10));
+    --color-selection: light-dark(rgb(109 40 217 / 0.18), rgb(196 168 255 / 0.30));
+  }
+  [data-brand="forest"] {
+    --seed: #0f7a4f;
+    --color-bg-accent: light-dark(#0f7a4f, #5fd6a0);
+    --color-bg-accent-hover: light-dark(#0b5e3d, #93e7c1);
+    --color-bg-accent-wash: light-dark(#eef8f3, #0f2219);
+    --color-bg-selected: light-dark(#e2f4ea, #123326);
+    --color-fg-accent: light-dark(#0f7a4f, #5fd6a0);
+    --color-focus: light-dark(#0f7a4f, #5fd6a0);
+    --color-art: light-dark(rgb(15 122 79 / 0.40), rgb(95 214 160 / 0.22));
+    --color-art-soft: light-dark(rgb(15 122 79 / 0.12), rgb(95 214 160 / 0.10));
+    --color-selection: light-dark(rgb(15 122 79 / 0.18), rgb(95 214 160 / 0.30));
+  }
+  [data-brand="ember"] {
+    --seed: #c2410c;
+    --color-bg-accent: light-dark(#c2410c, #ffa274);
+    --color-bg-accent-hover: light-dark(#9a3412, #ffc2a3);
+    --color-bg-accent-wash: light-dark(#fff5ef, #2a160c);
+    --color-bg-selected: light-dark(#ffeadf, #3a1d0f);
+    --color-fg-accent: light-dark(#b93d0b, #ffa274);
+    --color-focus: light-dark(#c2410c, #ffa274);
+    --color-art: light-dark(rgb(194 65 12 / 0.38), rgb(255 162 116 / 0.22));
+    --color-art-soft: light-dark(rgb(194 65 12 / 0.12), rgb(255 162 116 / 0.10));
+    --color-selection: light-dark(rgb(194 65 12 / 0.18), rgb(255 162 116 / 0.30));
+  }
+  /* Seed brand: the whole accent family from one colour, in OKLCH, at fixed
+     lightness so every seed keeps its contrast. Set the colour with
+     `--seed` (CSS or CSSOM) and `data-brand="seed"`. */
+  [data-brand="seed"] {
+    --color-bg-accent: light-dark(oklch(from var(--seed) 0.5 min(c, 0.2) h), oklch(from var(--seed) 0.8 min(c, 0.12) h));
+    --color-bg-accent-hover: light-dark(oklch(from var(--seed) 0.42 min(c, 0.18) h), oklch(from var(--seed) 0.88 min(c, 0.08) h));
+    --color-bg-accent-wash: light-dark(oklch(from var(--seed) 0.975 min(c, 0.018) h), oklch(from var(--seed) 0.22 min(c, 0.035) h));
+    --color-bg-selected: light-dark(oklch(from var(--seed) 0.94 min(c, 0.04) h), oklch(from var(--seed) 0.27 min(c, 0.05) h));
+    --color-fg-accent: light-dark(oklch(from var(--seed) 0.5 min(c, 0.2) h), oklch(from var(--seed) 0.8 min(c, 0.12) h));
+    --color-focus: light-dark(oklch(from var(--seed) 0.5 min(c, 0.2) h), oklch(from var(--seed) 0.8 min(c, 0.12) h));
+    --color-art: light-dark(oklch(from var(--seed) 0.5 min(c, 0.2) h / 0.4), oklch(from var(--seed) 0.8 min(c, 0.12) h / 0.24));
+    --color-art-soft: light-dark(oklch(from var(--seed) 0.5 min(c, 0.2) h / 0.12), oklch(from var(--seed) 0.8 min(c, 0.12) h / 0.1));
+    --color-selection: light-dark(oklch(from var(--seed) 0.5 min(c, 0.2) h / 0.18), oklch(from var(--seed) 0.8 min(c, 0.12) h / 0.3));
+  }
+
+  /* ---- Feels: material and touch character ---------------------------- */
+  /* glass: light and quiet. Translucent materials for bars and floating
+     controls, softer continuous corners, a gentle press that dims and
+     settles, 44 px touch targets. */
+  [data-feel="glass"] {
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+    --material-thin: color-mix(in srgb, var(--color-bg-surface) 58%, transparent);
+    --material-regular: color-mix(in srgb, var(--color-bg-surface) 74%, transparent);
+    --material-thick: color-mix(in srgb, var(--color-bg-surface) 88%, transparent);
+    --material-blur: 20px;
+    --press-scale: 0.97;
+    --press-dim: 0.7;
+  }
+  /* tonal: warm and tactile. Surfaces are tinted steps of the seed instead
+     of shadows, state layers on hover and press, a ripple from the touch
+     point, pill indicators, rounder controls, 48 px touch targets. */
+  [data-feel="tonal"] {
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-control: 999px;
+    --material-thin: var(--color-surface-3);
+    --material-regular: var(--color-surface-3);
+    --material-thick: var(--color-surface-2);
+    --material-blur: 0px;
+    --press-scale: 1;
+    --press-dim: 1;
+  }
+  [data-feel="tonal"]:not([data-theme="dim"]):not([data-theme="contrast"]) {
+    --color-bg-canvas: light-dark(oklch(from var(--seed) 0.965 0.012 h), oklch(from var(--seed) 0.17 0.014 h));
+    --color-bg-canvas-dense: light-dark(oklch(from var(--seed) 0.975 0.009 h), oklch(from var(--seed) 0.19 0.014 h));
+    --color-bg-surface: light-dark(oklch(from var(--seed) 0.995 0.004 h), oklch(from var(--seed) 0.225 0.016 h));
+    --color-bg-sunken: light-dark(oklch(from var(--seed) 0.945 0.016 h), oklch(from var(--seed) 0.14 0.012 h));
+    --color-bg-hover: light-dark(oklch(from var(--seed) 0.95 0.02 h), oklch(from var(--seed) 0.27 0.02 h));
+    --color-border-default: light-dark(oklch(from var(--seed) 0.885 0.016 h), oklch(from var(--seed) 0.33 0.018 h));
+    --color-surface-1: light-dark(oklch(from var(--seed) 0.995 0.004 h), oklch(from var(--seed) 0.16 0.012 h));
+    --color-surface-2: light-dark(oklch(from var(--seed) 0.975 0.01 h), oklch(from var(--seed) 0.2 0.015 h));
+    --color-surface-3: light-dark(oklch(from var(--seed) 0.955 0.016 h), oklch(from var(--seed) 0.235 0.018 h));
+    --color-surface-4: light-dark(oklch(from var(--seed) 0.935 0.02 h), oklch(from var(--seed) 0.27 0.02 h));
+    --color-surface-5: light-dark(oklch(from var(--seed) 0.915 0.024 h), oklch(from var(--seed) 0.3 0.022 h));
+  }
+  @media (pointer: coarse) {
+    [data-feel="tonal"] { --density-control-min: 3rem; }
+  }
+
+  /* Contrast wins over any brand: a brand never lowers legibility. */
+  [data-theme="contrast"][data-brand],
+  [data-theme="contrast"] [data-brand] {
+    --color-bg-accent: #ffe14d;
+    --color-bg-accent-hover: #fff3a6;
+    --color-bg-selected: #2b2b00;
+    --color-fg-accent: #ffe14d;
+    --color-focus: #ffe14d;
+    --color-art: transparent;
+    --color-art-soft: transparent;
+  }
+
+  /* ---- Densities --------------------------------------------------------- */
+  /* Density is a platform decision, not a page decoration:
+       compact      data-dense tools: consoles, admin, trading, monitoring,
+                    logs, back office. 13 px text, 28 px controls, 28 px rows.
+       (default)    everyday apps: 14 px text, 36 px controls, 44 px rows.
+       comfortable  public, transactional and reading pages: 16 px, 44 px.
+     Every component reads these tokens, so one attribute re-flows a whole
+     screen (or one panel). See references/density.md. */
+  :root {
+    --density-text: var(--text-md);
+    --density-text-sm: var(--text-sm);
+    --density-leading: var(--leading-normal);
+    --density-control-base: var(--size-control);
+    --density-control-min: 0px;
+    --density-pad: var(--space-4);
+    --density-row: var(--space-3);
+    --density-gap: var(--space-6);        /* between sections */
+    --density-gap-sm: var(--space-3);     /* between items in a group */
+    --density-title: var(--text-2xl);     /* page title */
+    --density-figure: var(--text-xl);     /* stat values */
+    --density-item: 2rem;                 /* nav items, menu items */
+    --density-tab: 2.5rem;
+    --density-chip: 1.75rem;
+    --density-icon: var(--size-icon-sm);
+    --density-sidebar: var(--size-sidebar);
+    --density-hero: var(--text-4xl);
+  }
+  [data-density="comfortable"] {
+    --density-text: var(--text-base);
+    --density-text-sm: var(--text-md);
+    --density-leading: var(--leading-relaxed);
+    --density-control-base: var(--size-control-lg);
+    --density-pad: var(--space-6);
+    --density-row: var(--space-4);
+    --density-gap: var(--space-10);
+    --density-gap-sm: var(--space-4);
+    --density-title: var(--text-3xl);
+    --density-figure: var(--text-2xl);
+    --density-item: 2.5rem;
+    --density-tab: 3rem;
+    --density-chip: 2rem;
+    --density-icon: var(--size-icon);
+    --density-sidebar: 15rem;
+    --density-hero: var(--text-4xl);
+  }
+  [data-density="compact"] {
+    --density-text: var(--text-sm);
+    --density-text-sm: var(--text-xs);
+    --density-leading: var(--leading-snug);
+    --density-control-base: var(--size-control-xs);
+    --density-pad: var(--space-3);
+    --density-row: var(--space-1);       /* 28 px table rows */
+    --density-gap: var(--space-4);
+    --density-gap-sm: var(--space-2);
+    --density-title: var(--text-lg);
+    --density-figure: var(--text-lg);
+    --density-item: 1.75rem;
+    --density-tab: 2rem;
+    --density-chip: 1.5rem;
+    --density-icon: 0.875rem;
+    --density-sidebar: 12rem;
+    --density-hero: var(--text-2xl);
+    --stats-min: 8.5rem;
+  }
+  /* Touch: never smaller than 44 px, whatever the density. */
+  @media (pointer: coarse) {
+    :root { --density-control-min: var(--size-control-lg); }
+  }
+  :root, [data-density] {
+    --density-control: max(var(--density-control-min), var(--density-control-base));
+  }
+}
+
+/* ---- Contrast contract for brands (read by scripts/contrast.py) ----------
+   @brand violet forest ember
+   @feel glass tonal
+   @seed #2f5fe0 #e11d48 #16a34a #f59e0b #8b5cf6 #0891b2 #64748b
+   ------------------------------------------------------------------------- */

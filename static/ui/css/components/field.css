@@ -1,0 +1,165 @@
+/* c-field and form controls.
+   Anatomy   .c-field > .c-field__label + .c-field__hint? + control + .c-field__error?
+   Controls  .c-input  .c-select  .c-textarea  .c-check (checkbox/radio)
+             .c-switch  .c-input-group (> .c-input-group__affix + .c-input)
+   States    :hover :focus-visible :disabled [aria-invalid="true"] :user-invalid
+   Rules     Every control has a visible <label>. Hints and errors are tied
+             with aria-describedby. Errors say what to do next. Inputs keep
+             a 3:1 edge (--color-border-strong).                      */
+@layer components {
+  .c-field { display: flex; flex-direction: column; gap: calc(var(--density-gap-sm) / 2); min-inline-size: 0; }
+  .c-field__label { font-size: var(--density-text); font-weight: var(--weight-medium); color: var(--color-fg-default); }
+  .c-field__optional { font-weight: var(--weight-regular); color: var(--color-fg-muted); }
+  .c-field__hint { font-size: var(--density-text-sm); color: var(--color-fg-muted); }
+  .c-field__error {
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: flex-start;
+    font-size: var(--text-sm);
+    color: var(--color-fg-bad);
+  }
+  .c-field__error::before { content: "!"; flex: 0 0 auto; display: inline-grid; place-items: center;
+    inline-size: 1.1em; block-size: 1.1em; margin-block-start: 0.15em; border-radius: var(--radius-round);
+    background-color: var(--color-fg-bad); color: var(--color-fg-inverse); font-size: 0.75em; font-weight: var(--weight-bold); }
+
+  .c-input, .c-select, .c-textarea {
+    --field-border: var(--color-border-strong);
+    inline-size: 100%;
+    min-block-size: var(--density-control);
+    padding-inline: max(var(--space-2), calc(var(--density-control) * 0.3));
+    border: var(--border-width) solid var(--field-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-surface);
+    color: var(--color-fg-default);
+    font-size: max(var(--density-text), 1rem); /* 16 px floor stops mobile browsers zooming in */
+    transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  @media (pointer: fine) {
+    .c-input, .c-select, .c-textarea { font-size: var(--density-text); }
+  }
+  .c-input:hover, .c-select:hover, .c-textarea:hover { --field-border: var(--color-fg-muted); }
+  .c-input:focus-visible, .c-select:focus-visible, .c-textarea:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: -1px;
+    box-shadow: var(--focus-halo);
+  }
+  .c-input[aria-invalid="true"], .c-select[aria-invalid="true"], .c-textarea[aria-invalid="true"],
+  .c-input:user-invalid, .c-textarea:user-invalid { --field-border: var(--color-fg-bad); }
+  .c-input--mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .c-input[readonly] { background-color: var(--color-bg-sunken); }
+
+  .c-textarea { padding-block: var(--space-2); min-block-size: 6rem; line-height: var(--leading-normal); field-sizing: content; }
+
+  .c-select {
+    appearance: auto; /* Native accessible chevron instead of painted triangles. */
+    padding-inline-end: var(--space-8);
+    background-image: none;
+  }
+
+  /* Input group: prefix / suffix (currency, units, buttons). */
+  .c-input-group {
+    display: flex;
+    align-items: stretch;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-surface);
+    overflow: hidden;
+  }
+  .c-input-group:focus-within { outline: var(--focus-width) solid var(--color-focus); outline-offset: -1px; box-shadow: var(--focus-halo); }
+  .c-input-group > .c-input { border: 0; border-radius: 0; outline: none; box-shadow: none; } /* literal: the group draws the focus ring */
+  .c-input-group__affix {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: var(--space-3);
+    background-color: var(--color-bg-sunken);
+    color: var(--color-fg-muted);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  /* Checkbox & radio: native inputs, tinted by accent-color, labelled row. */
+  .c-check {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-block-size: var(--size-target-min);
+    font-size: var(--density-text);
+    cursor: pointer;
+  }
+  .c-check > input {
+    flex: 0 0 auto;
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+    margin-block-start: 0.15em;
+    accent-color: var(--color-bg-accent);
+    cursor: inherit;
+  }
+  .c-check__text { display: flex; flex-direction: column; gap: var(--space-0-5); }
+  .c-check__hint { color: var(--color-fg-muted); font-size: var(--text-sm); }
+
+  /* Choice card: a radio/checkbox as a selectable card (plans, methods). */
+  .c-choice {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-surface);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+  }
+  .c-choice:hover { border-color: var(--color-border-strong); }
+  .c-choice:has(input:checked) { border-color: var(--color-bg-accent); background-color: var(--color-bg-accent-wash); }
+  .c-choice:has(input:focus-visible) { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+  .c-choice > input { margin-block-start: 0.2em; accent-color: var(--color-bg-accent); }
+  .c-choice__body { flex: 1; display: flex; flex-direction: column; gap: var(--space-0-5); }
+  .c-choice__title { font-weight: var(--weight-medium); }
+  .c-choice__meta { color: var(--color-fg-muted); font-size: var(--text-sm); }
+  .c-choice__icon { inline-size: var(--size-icon); block-size: var(--size-icon); flex-shrink: 0; color: var(--color-fg-muted); margin-block-start: 0.15em; }
+  .c-choice:has(input:checked) .c-choice__icon { color: var(--color-fg-accent); }
+
+  /* Switch: a checkbox with role="switch". On/off is also said in text. */
+  .c-switch { display: inline-flex; align-items: center; gap: var(--space-3); cursor: pointer; min-block-size: var(--size-target-min); }
+  .c-switch > input {
+    appearance: none;
+    position: relative;
+    flex: 0 0 auto;
+    inline-size: 2.25rem;
+    block-size: 1.25rem;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-round);
+    background-color: var(--color-bg-sunken);
+    cursor: inherit;
+    transition: background-color var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard);
+  }
+  .c-switch > input::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 2px;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    border-radius: var(--radius-round);
+    background-color: var(--color-fg-muted);
+    translate: 0 -50%;
+    transition: translate var(--duration-base) var(--ease-spring), background-color var(--duration-base) var(--ease-standard);
+  }
+  .c-switch > input:checked { background-color: var(--color-bg-accent); border-color: transparent; }
+  .c-switch > input:checked::before { background-color: var(--color-fg-on-accent); translate: 1rem -50%; }
+  .c-switch > input:checked:dir(rtl)::before { translate: -1rem -50%; }
+  .c-switch > input:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+  @media (forced-colors: active) {
+    .c-switch > input:checked { background-color: Highlight; }
+    .c-switch > input::before { background-color: CanvasText; }
+  }
+
+  /* Fieldset group with a legend that looks like a field label. */
+  .c-fieldset { display: flex; flex-direction: column; gap: var(--space-2); }
+  .c-fieldset__legend { font-size: var(--text-md); font-weight: var(--weight-medium); margin-block-end: var(--space-1); }
+
+  /* Form layout: two columns that collapse with the container. */
+  .c-form-grid { --form-col-min: 14rem; display: grid; gap: var(--density-gap-sm) var(--density-pad); grid-template-columns: repeat(auto-fit, minmax(min(var(--form-col-min), 100%), 1fr)); }
+  .c-form-grid--tight { --form-col-min: 8rem; }
+  .c-form-grid__full { grid-column: 1 / -1; }
+}

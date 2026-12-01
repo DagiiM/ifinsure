@@ -1,0 +1,68 @@
+/* c-diagram — themeable inline-SVG diagrams (architecture, flow, sequence,
+   state, entity, timeline). Every colour is a token, so one drawing works in
+   light, dark, dim, contrast and forced colours.
+   Anatomy   figure.c-diagram > svg.c-diagram__svg[role=img] (+ <title>, <desc>)
+                              + figcaption.c-diagram__caption
+   Parts     .c-diagram__node (rect/circle)  --accent --ok --warn --bad --muted --ghost
+             .c-diagram__group (a boundary / swimlane)
+             .c-diagram__edge (path)  --dashed --accent --bold
+             .c-diagram__label  .c-diagram__label--sm  --muted  --on-accent
+             .c-diagram__lifeline (sequence)  .c-diagram__activation
+             .c-diagram__step (numbered badge)  .c-diagram__arrowhead (marker)
+   Rules     Draw on a 4 px grid (8 px preferred). One accent highlights the
+             path that matters. Labels are real <text>, 12-14 px. Every
+             diagram has a text alternative.                          */
+@layer components {
+  .c-diagram { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; }
+  .c-diagram__frame { border: var(--border-width) solid var(--color-border-default); border-radius: var(--radius-md); background-color: var(--color-bg-surface); padding: var(--space-4); overflow-x: auto; }
+  .c-diagram__frame--grid {
+    background-color: var(--color-bg-sunken);
+    background-image: none; /* The clear surface replaces faux dotted texture. */
+  }
+  .c-diagram__svg { display: block; block-size: auto; max-inline-size: 100%; min-inline-size: 36rem; margin-inline: auto; font-family: var(--font-sans); overflow: visible; } /* width attribute = natural 1:1 size */
+  .c-diagram__svg--fluid { min-inline-size: 0; }   /* shrinks with its box, never past its width attribute */
+  .c-diagram__caption { font-size: var(--text-sm); color: var(--color-fg-muted); }
+
+  .c-diagram__node { fill: var(--color-bg-surface); stroke: var(--color-border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .c-diagram__node--accent { fill: var(--color-bg-selected); stroke: var(--color-bg-accent); }
+  .c-diagram__node--solid { fill: var(--color-bg-accent); stroke: var(--color-bg-accent); }
+  .c-diagram__node--ok { fill: var(--color-bg-ok); stroke: var(--color-fg-ok); }
+  .c-diagram__node--warn { fill: var(--color-bg-warn); stroke: var(--color-fg-warn); }
+  .c-diagram__node--bad { fill: var(--color-bg-bad); stroke: var(--color-fg-bad); }
+  .c-diagram__node--muted { fill: var(--color-bg-sunken); stroke: var(--color-border-default); }
+  .c-diagram__node--ghost { fill: none; stroke: var(--color-border-strong); stroke-dasharray: 4 4; }
+
+  .c-diagram__group { fill: color-mix(in srgb, var(--color-bg-sunken) 60%, transparent); stroke: var(--color-border-default); stroke-width: 1; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+  .c-diagram__group-label { fill: var(--color-fg-muted); font-size: 11px; font-weight: var(--weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .c-diagram__edge { fill: none; stroke: var(--color-fg-faint); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .c-diagram__edge--accent { stroke: var(--color-bg-accent); stroke-width: 2; }
+  .c-diagram__edge--dashed { stroke-dasharray: 5 4; }
+  .c-diagram__edge--bad { stroke: var(--color-fg-bad); }
+  .c-diagram__edge--flow { stroke-dasharray: 6 6; animation: c-diagram-flow 1.2s linear infinite; }
+  .c-diagram__arrowhead { fill: var(--color-fg-faint); }
+  .c-diagram__arrowhead--accent { fill: var(--color-bg-accent); }
+
+  .c-diagram__label { fill: var(--color-fg-default); font-size: 13px; font-weight: var(--weight-medium); dominant-baseline: middle; }
+  .c-diagram__label--sm { font-size: 11px; font-weight: var(--weight-regular); fill: var(--color-fg-muted); }
+  .c-diagram__label--muted { fill: var(--color-fg-muted); }
+  .c-diagram__label--accent { fill: var(--color-fg-accent); }
+  .c-diagram__label--on-accent { fill: var(--color-fg-on-accent); }
+  .c-diagram__label--mono { font-family: var(--font-mono); font-size: 11px; }
+  .c-diagram__label--edge { font-size: 11px; fill: var(--color-fg-muted); paint-order: stroke; stroke: var(--color-bg-surface); stroke-width: 4px; stroke-linejoin: round; }
+
+  .c-diagram__lifeline { stroke: var(--color-border-strong); stroke-dasharray: 3 4; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .c-diagram__activation { fill: var(--color-bg-selected); stroke: var(--color-bg-accent); stroke-width: 1; }
+  .c-diagram__step { fill: var(--color-bg-accent); }
+  .c-diagram__step-text { fill: var(--color-fg-on-accent); font-size: 10px; font-weight: var(--weight-bold); text-anchor: middle; dominant-baseline: central; }
+  .c-diagram__icon { stroke: var(--color-fg-muted); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .c-diagram__icon--accent { stroke: var(--color-fg-accent); }
+
+  @keyframes c-diagram-flow { to { stroke-dashoffset: -12; } }
+  @media (prefers-reduced-motion: reduce) { .c-diagram__edge--flow { animation: none; } }
+  @media (forced-colors: active) {
+    .c-diagram__node, .c-diagram__edge, .c-diagram__group { stroke: CanvasText; }
+    .c-diagram__label, .c-diagram__arrowhead { fill: CanvasText; }
+    .c-diagram__node--accent, .c-diagram__node--solid, .c-diagram__edge--accent { stroke: Highlight; }
+  }
+}
