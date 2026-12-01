@@ -139,3 +139,6 @@ STORAGE_ACCEL_REDIRECT = os.environ.get('STORAGE_ACCEL_REDIRECT', 'True').lower(
 
 # Comma-separated Fernet keys: first encrypts; all keys decrypt.
 INTEGRATION_ENCRYPTION_KEYS = [key.strip() for key in os.environ.get('INTEGRATION_ENCRYPTION_KEYS', '').split(',') if key.strip()]
+
+# Non-authoritative sidebar badge counts only; no permissions, HTML or money cached.
+UI_BADGE_CACHE_SECONDS = max(0, min(15, int(os.environ.get('UI_BADGE_CACHE_SECONDS', '5'))))

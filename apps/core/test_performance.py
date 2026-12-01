@@ -6,6 +6,10 @@ from django.contrib.auth import get_user_model
 from django.db import connection, connections
 from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.test.utils import CaptureQueriesContext
+from django.core.cache import cache
+from django.test import RequestFactory
+from apps.core.context_processors import notifications_context
+from apps.notifications.models import Notification
 from django.utils import timezone
 from apps.billing.models import Invoice, Payment
 from apps.payments.models.checkout import InvoiceCheckout, CheckoutEvent
@@ -34,7 +38,7 @@ class QueryBudgetTests(TestCase):
             response = self.client.get("/customer/")
             self.assertEqual(response.status_code, 200)
         print("PERF_QUERY dashboard", len(queries))
-        self.assertLessEqual(len(queries), 14)
+        self.assertLessEqual(len(queries), 10)
         self.assertEqual(response.context["total_due"], Decimal("600"))
         self.assertEqual(response.context["policy_count"], 6)
         self.assertEqual(response.context["total_coverage"], Decimal("6000"))
@@ -44,8 +48,23 @@ class QueryBudgetTests(TestCase):
             response = self.client.get("/billing/")
             self.assertEqual(response.status_code, 200)
         print("PERF_QUERY billing", len(queries))
-        self.assertLessEqual(len(queries), 12)
+        self.assertLessEqual(len(queries), 8)
         self.assertEqual(response.context["total_due"], Decimal("600"))
+
+    @override_settings(UI_BADGE_CACHE_SECONDS=5)
+    def test_badge_cache_isolated_by_recipient(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+        other = get_user_model().objects.get(email="perf-other@example.test")
+        Notification.objects.create(recipient=self.user, title="Private", message="Private")
+        request = RequestFactory().get("/customer/")
+        request.user = self.user
+        self.assertEqual(notifications_context(request)["unread_notifications_count"], 1)
+        request.user = other
+        self.assertEqual(notifications_context(request)["unread_notifications_count"], 0)
+        request.user = self.user
+        with self.assertNumQueries(0):
+            self.assertEqual(notifications_context(request)["unread_notifications_count"], 1)
 
 @override_settings(IFINPAY_SANDBOX_ENABLED=True, IFINPAY_SANDBOX_ISOLATED_DATABASE=True)
 class ConcurrentSettlementTests(TransactionTestCase):

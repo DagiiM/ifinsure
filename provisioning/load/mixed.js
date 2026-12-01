@@ -2,8 +2,8 @@ import http from 'k6/http';
 import { check } from 'k6';
 import { SharedArray } from 'k6/data';
 import exec from 'k6/execution';
-const fixture = JSON.parse(open('/fixtures/perf-sessions.json'));
-const sessions = new SharedArray('sessions', () => fixture.sessions);
+const sessions = new SharedArray('sessions', () => JSON.parse(open('/fixtures/perf-sessions.json')).sessions);
+const cookieName = 'sessionid';
 const base = __ENV.BASE_URL || 'http://127.0.0.1';
 const rate = Number(__ENV.RATE || 1000);
 const duration = __ENV.DURATION || '30s';
@@ -39,7 +39,7 @@ export default function () {
   const params = { redirects: 0, timeout: '5s', tags: {kind, name: kind === 'static' ? 'static' : path.replace(/\d+/g, ':id')}, headers: {} };
   // A VU can reuse a different customer's session on every request. No persistent cookies.
   http.cookieJar().clear(base);
-  if (cookie) params.cookies = {[fixture.cookie_name]: session.cookie};
+  if (cookie) params.cookies = {[cookieName]: session.cookie};
   const res = http.get(base + path, params);
   check(res, {'expected status and content': r => r.status === 200 && r.body && r.body.includes(marker)});
 }

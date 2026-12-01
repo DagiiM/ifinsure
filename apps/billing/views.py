@@ -25,7 +25,7 @@ class InvoiceListView(CustomerRequiredMixin, BaseListView):
         qs = super().get_queryset().filter(
             customer=self.request.user,
             is_active=True
-        ).select_related('policy')
+        ).select_related('policy', 'policy__product')
         
         status = self.request.GET.get('status')
         if status:
@@ -57,7 +57,7 @@ class InvoiceDetailView(CustomerRequiredMixin, BaseDetailView):
     def get_queryset(self):
         return Invoice.objects.filter(
             customer=self.request.user, is_active=True
-        ).select_related('policy')
+        ).select_related('policy', 'policy__product')
     
     def get_page_title(self):
         return f"Invoice: {self.object.invoice_number}"

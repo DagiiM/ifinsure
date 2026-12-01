@@ -4,6 +4,29 @@ Context processors for global resource apps.
 Provides notification count and search availability globally.
 """
 
+from django.conf import settings
+from django.core.cache import cache
+from django.utils.functional import SimpleLazyObject
+
+
+def _badge_value(key, loader):
+    """Cache only non-authoritative user-scoped counters; fall back to DB."""
+    ttl = getattr(settings, "UI_BADGE_CACHE_SECONDS", 0)
+    if ttl <= 0:
+        return loader()
+    try:
+        value = cache.get(key)
+        if value is not None:
+            return value
+    except Exception:
+        return loader()
+    value = loader()
+    try:
+        cache.set(key, value, timeout=ttl)
+    except Exception:
+        pass
+    return value
+
 
 def notifications_context(request):
     """
@@ -22,7 +45,7 @@ def notifications_context(request):
         try:
             from apps.notifications.services import NotificationService
             service = NotificationService(request.user)
-            count = service.get_unread_count(request.user)
+            count = _badge_value(f'ui-badge:v1:notifications:{request.user.pk}', lambda: service.get_unread_count(request.user))
             context['unread_notifications_count'] = count
             context['has_notifications'] = count > 0
         except Exception:
