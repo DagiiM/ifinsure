@@ -79,11 +79,5 @@ class Payment(BaseModel):
     def _generate_payment_reference(self):
         """Generate unique payment reference."""
         prefix = f"PAY-{timezone.now().strftime('%Y%m%d')}"
-        last = Payment.objects.filter(
-            payment_reference__startswith=prefix
-        ).order_by('-payment_reference').first()
-        if last:
-            seq = int(last.payment_reference.split('-')[-1]) + 1
-        else:
-            seq = 1
-        return f"{prefix}-{seq:05d}"
+        from apps.core.services.reference_numbers import next_reference
+        return next_reference(Payment, 'payment_reference', prefix)

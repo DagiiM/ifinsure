@@ -112,14 +112,8 @@ class Policy(BaseModel):
     def _generate_policy_number(self):
         """Generate unique policy number."""
         prefix = f"POL-{timezone.now().strftime('%Y%m')}"
-        last = Policy.objects.filter(
-            policy_number__startswith=prefix
-        ).order_by('-policy_number').first()
-        if last:
-            seq = int(last.policy_number.split('-')[-1]) + 1
-        else:
-            seq = 1
-        return f"{prefix}-{seq:05d}"
+        from apps.core.services.reference_numbers import next_reference
+        return next_reference(Policy, 'policy_number', prefix)
     
     @property
     def is_expired(self):
@@ -293,14 +287,8 @@ class PolicyApplication(BaseModel):
     def _generate_application_number(self):
         """Generate unique application number."""
         prefix = f"APP-{timezone.now().strftime('%Y%m')}"
-        last = PolicyApplication.objects.filter(
-            application_number__startswith=prefix
-        ).order_by('-application_number').first()
-        if last:
-            seq = int(last.application_number.split('-')[-1]) + 1
-        else:
-            seq = 1
-        return f"{prefix}-{seq:05d}"
+        from apps.core.services.reference_numbers import next_reference
+        return next_reference(PolicyApplication, 'application_number', prefix)
 
 
 class PolicyDocument(BaseModel):

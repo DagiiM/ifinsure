@@ -362,10 +362,9 @@ class Ticket(BaseModel):
     @staticmethod
     def generate_reference():
         """Generate unique ticket reference."""
-        import random
-        import string
+        import secrets
         prefix = timezone.now().strftime('%Y%m%d')
-        suffix = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
+        suffix = secrets.token_hex(8).upper()
         return f"TKT-{prefix}-{suffix}"
     
     def _set_required_level_from_amount(self):

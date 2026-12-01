@@ -128,3 +128,24 @@ class ConcurrentSettlementTests(TransactionTestCase):
         self.assertEqual(len(set(allocations)), 1)
         self.assertEqual(Payment.objects.filter(invoice=invoice).count(), 1)
         self.assertEqual(CheckoutEvent.objects.filter(intent=intent).count(), 1)
+
+
+class ConcurrentReferenceTests(TransactionTestCase):
+    @skipUnlessDBFeature("has_select_for_update")
+    def test_independent_invoices_receive_distinct_period_numbers(self):
+        user = get_user_model().objects.create_user(email="number-race@example.test")
+        prefix = "INV-" + timezone.now().strftime("%Y%m")
+        Invoice.objects.create(customer=user, amount=100, due_date=timezone.localdate(),
+                               invoice_number=prefix+"-99999", is_active=False)
+        barrier = Barrier(8)
+        def create(_):
+            try:
+                barrier.wait(timeout=15)
+                return Invoice.objects.create(customer_id=user.pk, amount=100,
+                    due_date=timezone.localdate()).invoice_number
+            finally:
+                connections.close_all()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            numbers = list(pool.map(create,range(8)))
+        self.assertEqual(len(set(numbers)),8)
+        self.assertEqual(sorted(int(n.rsplit("-",1)[1]) for n in numbers),list(range(100000,100008)))

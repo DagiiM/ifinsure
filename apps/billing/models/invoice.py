@@ -89,14 +89,8 @@ class Invoice(BaseModel):
     def _generate_invoice_number(self):
         """Generate unique invoice number."""
         prefix = f"INV-{timezone.now().strftime('%Y%m')}"
-        last = Invoice.objects.filter(
-            invoice_number__startswith=prefix
-        ).order_by('-invoice_number').first()
-        if last:
-            seq = int(last.invoice_number.split('-')[-1]) + 1
-        else:
-            seq = 1
-        return f"{prefix}-{seq:05d}"
+        from apps.core.services.reference_numbers import next_reference
+        return next_reference(Invoice, 'invoice_number', prefix)
     
     @property
     def balance(self):

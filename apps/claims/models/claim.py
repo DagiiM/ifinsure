@@ -130,14 +130,8 @@ class Claim(BaseModel):
     def _generate_claim_number(self):
         """Generate unique claim number."""
         prefix = f"CLM-{timezone.now().strftime('%Y%m')}"
-        last = Claim.objects.filter(
-            claim_number__startswith=prefix
-        ).order_by('-claim_number').first()
-        if last:
-            seq = int(last.claim_number.split('-')[-1]) + 1
-        else:
-            seq = 1
-        return f"{prefix}-{seq:05d}"
+        from apps.core.services.reference_numbers import next_reference
+        return next_reference(Claim, 'claim_number', prefix)
     
     @property
     def days_since_submission(self):
