@@ -168,11 +168,11 @@ class ResolveTicketView(AgentRequiredMixin, BaseView):
         
         resolution_notes = request.POST.get('resolution_notes', '')
         ticket_service = self.get_service(TicketService)
-        ticket_service.resolve_ticket(ticket, resolution_notes)
-        
-        # Record performance
-        perf_service = self.get_service(PerformanceService)
-        perf_service.record_ticket_resolution(self.agent, ticket)
+        try:
+            ticket_service.resolve_ticket(ticket, resolution_notes)
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return redirect("workflow:ticket_detail", reference=reference)
         
         messages.success(request, f'Ticket {ticket.reference} resolved.')
         return redirect('workflow:agent_dashboard')
@@ -193,7 +193,7 @@ class EscalateTicketView(AgentRequiredMixin, BaseView):
         else:
             messages.error(request, 'Unable to escalate ticket.')
         
-        return redirect('workflow:ticket_detail', reference=reference)
+        return redirect('workflow:agent_dashboard')
 
 
 class AddNoteView(AgentRequiredMixin, BaseView):
@@ -219,14 +219,14 @@ class TeamDashboardView(AgentRequiredMixin, BaseTemplateView):
     page_title = 'Team Dashboard'
     
     def dispatch(self, request, *args, **kwargs):
-        response = super().dispatch(request, *args, **kwargs)
-        
-        # Check if agent has permission to view team
-        if self.agent.max_level < 4:
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        agent = AgentProfile.objects.filter(user=request.user, is_active=True).first()
+        if not agent or agent.max_level < 4 or (not agent.department_id and not request.user.is_superuser):
             messages.error(request, 'You do not have permission to view team dashboard.')
             return redirect('workflow:agent_dashboard')
         
-        return response
+        return super().dispatch(request, *args, **kwargs)
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -240,14 +240,17 @@ class TeamDashboardView(AgentRequiredMixin, BaseTemplateView):
         
         context['team_members'] = team.select_related('user', 'primary_workclass')
         
+        scoped = Ticket.objects.filter(is_active=True)
+        if not self.request.user.is_superuser:
+            scoped = scoped.filter(required_department=self.agent.department)
         # Unassigned tickets
-        context['unassigned_tickets'] = Ticket.objects.filter(
+        context['unassigned_tickets'] = scoped.filter(
             status__in=['open', 'escalated'],
             assigned_to__isnull=True
         ).order_by('sla_due_at')[:20]
         
         # Overdue tickets
-        context['overdue_tickets'] = Ticket.objects.filter(
+        context['overdue_tickets'] = scoped.filter(
             status__in=['assigned', 'in_progress'],
             sla_due_at__lt=timezone.now()
         ).select_related('assigned_to').order_by('sla_due_at')[:20]
@@ -258,10 +261,10 @@ class TeamDashboardView(AgentRequiredMixin, BaseTemplateView):
         )
         
         # Department stats
-        context['total_open'] = Ticket.objects.filter(
+        context['total_open'] = scoped.filter(
             status__in=['open', 'assigned', 'in_progress']
         ).count()
-        context['total_resolved_today'] = Ticket.objects.filter(
+        context['total_resolved_today'] = scoped.filter(
             status='resolved',
             resolved_at__date=timezone.now().date()
         ).count()

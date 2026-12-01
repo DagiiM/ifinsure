@@ -193,24 +193,25 @@ class AgentProfile(BaseModel):
             return False
         if self.current_load >= self.daily_capacity:
             return False
-        if ticket.required_workclass_level > self.max_level:
+        if not self.user.is_active:
             return False
         if ticket.required_department_id and ticket.required_department_id != self.department_id:
             return False
-        if ticket.estimated_amount > self.max_monetary_limit:
-            return False
-        return self.is_active and ticket.is_active
+        # One active workclass must meet both the level and financial ceiling.
+        return self.is_active and ticket.is_active and self.workclasses.filter(
+            is_active=True, level__gte=ticket.required_workclass_level,
+            monetary_limit__gte=ticket.estimated_amount
+        ).filter(models.Q(department__isnull=True) | models.Q(department_id=self.department_id)).exists()
     
     def increment_load(self):
         """Increment the agent's current load."""
-        self.current_load += 1
-        self.save(update_fields=['current_load'])
+        type(self).objects.filter(pk=self.pk).update(current_load=models.F('current_load') + 1)
+        self.refresh_from_db(fields=['current_load'])
     
     def decrement_load(self):
         """Decrement the agent's current load."""
-        if self.current_load > 0:
-            self.current_load -= 1
-            self.save(update_fields=['current_load'])
+        type(self).objects.filter(pk=self.pk, current_load__gt=0).update(current_load=models.F('current_load') - 1)
+        self.refresh_from_db(fields=['current_load'])
 
 
 class Ticket(BaseModel):
@@ -369,7 +370,8 @@ class Ticket(BaseModel):
     
     def _set_required_level_from_amount(self):
         """Set required workclass level based on amount."""
-        amount = float(self.estimated_amount)
+        amount = self.estimated_amount
+        previous = self.required_workclass_level
         if amount > 500000:
             self.required_workclass_level = 5
         elif amount > 100000:
@@ -378,6 +380,7 @@ class Ticket(BaseModel):
             self.required_workclass_level = 3
         else:
             self.required_workclass_level = 2
+        self.required_workclass_level = max(previous, self.required_workclass_level)
     
     def assign_to_agent(self, agent, assigned_by=None):
         """Assign ticket to an agent."""

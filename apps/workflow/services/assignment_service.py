@@ -18,7 +18,10 @@ class AssignmentService(BaseService):
         """
         Auto-assign ticket to the best available agent.
         """
-        # Find available agents
+        from .case_service import linked_case
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk, is_active=True)
+        if linked_case(ticket) or ticket.assigned_to_id or ticket.status not in ("open", "escalated"):
+            return None
         available_agents = self.get_available_agents(ticket)
         
         if not available_agents:
@@ -27,7 +30,9 @@ class AssignmentService(BaseService):
         # Select agent with lowest load
         best_agent = min(available_agents, key=lambda a: a.current_load)
         
-        # Assign
+        best_agent = AgentProfile.objects.select_for_update().get(pk=best_agent.pk)
+        if not best_agent.can_handle_ticket(ticket):
+            return None
         ticket.assign_to_agent(best_agent, assigned_by=self._current_user)
         
         return best_agent
@@ -56,16 +61,20 @@ class AssignmentService(BaseService):
                 workclasses__monetary_limit__gte=ticket.estimated_amount
             )
         
-        return list(agents)
+        return [agent for agent in agents if agent.can_handle_ticket(ticket)]
     
     @service_action(audit=True)
     def assign_ticket(self, ticket: Ticket, agent: AgentProfile) -> bool:
         """
         Manually assign a ticket to an agent.
         """
-        if not agent.can_handle_ticket(ticket):
+        if not self._current_user or not self._current_user.is_superuser:
+            raise PermissionDenied
+        from .case_service import linked_case
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk, is_active=True)
+        agent = AgentProfile.objects.select_for_update().get(pk=agent.pk)
+        if linked_case(ticket) or ticket.assigned_to_id or ticket.status not in ("open", "escalated") or not agent.can_handle_ticket(ticket):
             return False
-        
         ticket.assign_to_agent(agent, assigned_by=self._current_user)
         return True
     
@@ -74,6 +83,14 @@ class AssignmentService(BaseService):
         """
         Agent picks a ticket for themselves.
         """
+        from .case_service import linked_case, REVIEW
+        relation = linked_case(ticket)
+        case = None
+        if relation:
+            model, pk = relation
+            case = model.objects.select_for_update().filter(pk=pk, is_active=True).first()
+            if not case or case.status not in REVIEW:
+                return False
         ticket = Ticket.objects.select_for_update().get(pk=ticket.pk, is_active=True)
         agent = AgentProfile.objects.select_for_update().get(pk=agent.pk)
         if not self._current_user or self._current_user.pk != agent.user_id:
@@ -84,6 +101,12 @@ class AssignmentService(BaseService):
         if ticket.assigned_to is not None:
             return False
         
+        if case is not None:
+            field = "assigned_adjuster" if ticket.ticket_type == "claim" else "assigned_agent"
+            if getattr(case, field + "_id") not in (None, agent.user_id):
+                return False
+            # QuerySet update avoids recursive signal; ticket and case share one transaction.
+            type(case).objects.filter(pk=case.pk).update(**{field: agent.user})
         ticket.pick(agent)
         return True
     
@@ -96,6 +119,10 @@ class AssignmentService(BaseService):
         user = self._current_user
         if not user or (not user.is_superuser and (not ticket.assigned_to_id or ticket.assigned_to.user_id != user.pk)):
             raise PermissionDenied
+        from .case_service import linked_case
+        # Case escalation requires an insurance-domain reassignment, not ticket-only changes.
+        if linked_case(ticket) or ticket.status not in ("assigned", "in_progress", "pending_approval", "pending_customer"):
+            return False
         if ticket.required_workclass_level >= 5:
             return False  # Already at max level
         

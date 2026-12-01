@@ -154,7 +154,16 @@ class TicketService(BaseService):
         Mark ticket as resolved.
         """
         ticket = self._authorized_assigned_ticket(ticket)
+        from .case_service import linked_case, ACTIVE
+        if linked_case(ticket):
+            raise ValueError("Complete the insurance review to resolve this ticket.")
+        if ticket.status not in ACTIVE or not ticket.assigned_to_id:
+            raise ValueError("Ticket is not assigned or has already been resolved.")
+        if not self._current_user.is_superuser and ticket.assigned_to.max_level < 3:
+            raise PermissionDenied
         ticket.resolve(resolution_notes, self._current_user)
+        from .performance_service import PerformanceService
+        PerformanceService(user=self._current_user).record_ticket_resolution(ticket.assigned_to, ticket)
         return ticket
 
     @service_action(audit=True)
@@ -162,8 +171,12 @@ class TicketService(BaseService):
         """
         Change ticket status with logging.
         """
+        ticket = self._authorized_assigned_ticket(ticket)
+        from .case_service import linked_case
+        if linked_case(ticket) or ticket.status not in ("assigned", "in_progress", "pending_customer", "pending_approval") or new_status not in ("in_progress", "pending_customer", "pending_approval"):
+            raise ValueError("Use the authorized assignment, resolution or insurance review service.")
         old_status = ticket.status
-        
+
         updated_ticket = self.update(ticket, status=new_status)
         
         TicketActivity.objects.create(

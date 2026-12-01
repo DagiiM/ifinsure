@@ -271,7 +271,7 @@ class TicketAdmin(admin.ModelAdmin):
     list_filter = ['status', 'priority', 'ticket_type', 'required_department', 'created_at']
     search_fields = ['reference', 'subject', 'customer__email']
     raw_id_fields = ['customer', 'assigned_to', 'assigned_by', 'created_by']
-    readonly_fields = ['reference', 'created_at', 'updated_at', 'assigned_at', 'first_response_at', 'resolved_at', 'closed_at']
+    readonly_fields = ['reference', 'created_at', 'updated_at', 'assigned_at', 'first_response_at', 'resolved_at', 'closed_at', 'status', 'assigned_to', 'assigned_by', 'content_type', 'object_id', 'required_workclass_level', 'estimated_amount', 'required_department', 'customer']
     inlines = [TicketActivityInline]
     date_hierarchy = 'created_at'
     
@@ -378,8 +378,8 @@ class TicketAdmin(admin.ModelAdmin):
             for ticket in queryset.filter(assigned_to__isnull=True):
                 if agent.can_handle_ticket(ticket):
                     try:
-                        AssignmentService.assign_ticket(ticket, agent, assigned_by=request.user)
-                        count += 1
+                        if AssignmentService(user=request.user).pick_ticket(ticket, agent):
+                            count += 1
                     except Exception as e:
                         self.message_user(request, f'Error assigning ticket {ticket.reference}: {e}', messages.WARNING)
             self.message_user(request, f'{count} tickets assigned to you.', messages.SUCCESS)
@@ -394,12 +394,7 @@ class TicketAdmin(admin.ModelAdmin):
         count = 0
         for ticket in queryset.filter(status__in=['assigned', 'in_progress']):
             try:
-                TicketService.change_status(
-                    ticket, 
-                    'resolved', 
-                    request.user, 
-                    notes='Resolved via admin action'
-                )
+                TicketService(user=request.user).resolve_ticket(ticket, 'Resolved via admin action')
                 count += 1
             except Exception as e:
                 self.message_user(request, f'Error resolving ticket {ticket.reference}: {e}', messages.WARNING)
@@ -408,18 +403,13 @@ class TicketAdmin(admin.ModelAdmin):
     @admin.action(description='⬆️ Escalate selected')
     def escalate_tickets(self, request, queryset):
         """Escalate tickets using TicketService."""
-        from apps.workflow.services import TicketService
+        from apps.workflow.services import AssignmentService
         
         count = 0
         for ticket in queryset.exclude(status__in=['resolved', 'closed', 'cancelled']):
             try:
-                TicketService.change_status(
-                    ticket, 
-                    'escalated', 
-                    request.user, 
-                    notes='Escalated via admin action'
-                )
-                count += 1
+                if AssignmentService(user=request.user).escalate_ticket(ticket, 'Escalated via admin action'):
+                    count += 1
             except Exception as e:
                 self.message_user(request, f'Error escalating ticket {ticket.reference}: {e}', messages.WARNING)
         self.message_user(request, f'{count} tickets escalated.', messages.SUCCESS)
