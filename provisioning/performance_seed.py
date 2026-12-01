@@ -23,7 +23,7 @@ for i in range(int(os.environ.get("PERF_USERS", "100"))):
         policy = Policy.objects.create(customer=user, product=product, policy_number=f"BENCH-{i}-{j}", status="active", start_date=today, end_date=today+timezone.timedelta(days=365), premium_amount=100, coverage_amount=1000)
         invoice = Invoice.objects.create(customer=user, policy=policy, invoice_number=f"BENCH-{i}-{j}", amount=100, due_date=today)
     claim_paths = []
-    for j in range(3):
+    for j in range(4):
         claim = Claim.objects.create(policy=policy, claimant=user, claim_number=f'BENCH-{i}-{j}', incident_date=today, incident_description='Synthetic claim', claimed_amount=50, status='draft')
         claim_paths.append(reverse("claims:detail", args=[claim.pk]))
     session = SessionStore()
