@@ -1,82 +1,22 @@
 {% extends 'emails/base.html' %}
-
-{% block title %}Claim Submitted - ifinsure{% endblock %}
-
+{% load humanize %}
+{% block title %}Claim submitted{% endblock %}
 {% block content %}
-<p class="email-greeting">Claim Submitted Successfully </p>
-
-<p class="email-text">
-    Dear {{ user.first_name }},
-</p>
-
-<p class="email-text">
-    Your claim has been submitted and received by our team. We understand this may be a difficult time, and we're committed to processing your claim as quickly as possible.
-</p>
-
-<div class="alert alert-info">
-     Your claim is now being processed by our claims team.
-</div>
-
-<div class="highlight-box">
-    <p class="highlight-box-title">Claim Details</p>
-    <div class="highlight-item">
-        <span class="highlight-label">Claim Number</span>
-        <span class="highlight-value">{{ claim.claim_number }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Policy Number</span>
-        <span class="highlight-value">{{ claim.policy.policy_number }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Claim Type</span>
-        <span class="highlight-value">{{ claim.get_claim_type_display }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Incident Date</span>
-        <span class="highlight-value">{{ claim.incident_date|date:"F d, Y" }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Amount Claimed</span>
-        <span class="highlight-value">KES {{ claim.amount_claimed|floatformat:0|intcomma }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Status</span>
-        <span class="highlight-value">
-            <span class="status-badge status-info">Under Review</span>
-        </span>
-    </div>
-</div>
-
-<p class="email-text">
-    <strong>What happens next?</strong>
-</p>
-
-<ul style="color: #4b5563; margin: 16px 0 24px 20px;">
-    <li style="margin-bottom: 8px;">1. A claims officer will be assigned to your case</li>
-    <li style="margin-bottom: 8px;">2. Your claim will be reviewed (usually within 3-5 business days)</li>
-    <li style="margin-bottom: 8px;">3. We may contact you for additional information or documents</li>
-    <li style="margin-bottom: 8px;">4. You'll receive an email notification with the outcome</li>
-</ul>
-
-<div class="button-container">
-    <a href="{{ site_url }}/claims/{{ claim.pk }}/" class="button">Track Claim Status</a>
-</div>
-
-<div class="alert alert-warning">
-     <strong>Required Documents:</strong> Please ensure you've uploaded all required supporting documents to avoid delays in processing.
-</div>
-
-<p class="email-text">
-    <strong>Need to add more information?</strong><br>
-    You can update your claim or upload additional documents through your dashboard at any time.
-</p>
-
-<p class="email-text">
-    If you have any questions about your claim, please contact our claims team or reply to this email.
-</p>
-
-<p class="email-text">
-    Best regards,<br>
-    <strong>The ifinsure Claims Team</strong>
-</p>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#1c2420;font-weight:700;">We received your claim</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Your claim has been submitted and is waiting for review.</p>
+<p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#56615b;text-transform:uppercase;letter-spacing:.04em;">Claim</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #dfe3e0;">
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Claim number</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ claim.claim_number }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Policy number</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ claim.policy.policy_number }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Claim type</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ claim.get_claim_type_display }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Incident date</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ claim.incident_date|date:"F d, Y" }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Amount claimed</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">KES {{ claim.amount_claimed|floatformat:0|intcomma }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Status</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right"><span style="color:#1f4e8c;font-weight:700;">Under review</span></td></tr>
+</table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;"><strong>What happens next</strong></p>
+<ol style="margin:0 0 20px;padding-left:22px;font-size:15px;line-height:1.55;color:#1c2420;"><li style="margin:0 0 8px;">A claims officer is assigned to your claim.</li><li style="margin:0 0 8px;">We may ask you for more information or documents.</li><li style="margin:0 0 8px;">You receive an email when there is a decision.</li></ol>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr><td bgcolor="#0f7a4f" style="border-radius:6px;"><a href="{{ site_url }}{% url 'claims:detail' claim.pk %}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">Track claim</a></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td bgcolor="#fdf5e4" style="padding:12px 16px;border-left:4px solid #8a5a00;font-size:14px;line-height:1.55;color:#1c2420;"><strong>Documents:</strong> make sure every supporting document is uploaded. Missing documents can delay the review.</td></tr></table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Regards,<br><strong>The ifinsure claims team</strong></p>
 {% endblock %}

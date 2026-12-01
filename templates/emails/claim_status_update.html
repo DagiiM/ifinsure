@@ -1,120 +1,31 @@
 {% extends 'emails/base.html' %}
-
-{% block title %}Claim Update - ifinsure{% endblock %}
-
+{% load humanize %}
+{% block title %}Claim update{% endblock %}
 {% block content %}
-<p class="email-greeting">Update on Your Claim </p>
-
-<p class="email-text">
-    Dear {{ user.first_name }},
-</p>
-
-<p class="email-text">
-    There has been an update to your claim. Please review the details below.
-</p>
-
-<div class="highlight-box">
-    <p class="highlight-box-title">Claim Details</p>
-    <div class="highlight-item">
-        <span class="highlight-label">Claim Number</span>
-        <span class="highlight-value">{{ claim.claim_number }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Previous Status</span>
-        <span class="highlight-value">{{ previous_status }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">New Status</span>
-        <span class="highlight-value">
-            <span class="status-badge 
-                {% if claim.status == 'approved' %}status-success
-                {% elif claim.status == 'rejected' %}status-danger
-                {% elif claim.status == 'processing' %}status-info
-                {% else %}status-warning{% endif %}">
-                {{ claim.get_status_display }}
-            </span>
-        </span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Updated On</span>
-        <span class="highlight-value">{{ claim.updated_at|date:"F d, Y H:i" }}</span>
-    </div>
-</div>
-
-{% if status_message %}
-<div class="alert {% if claim.status == 'approved' %}alert-success{% elif claim.status == 'rejected' %}alert-danger{% else %}alert-info{% endif %}">
-    <strong>Message from Claims Team:</strong><br>
-    {{ status_message }}
-</div>
-{% endif %}
-
-{% if claim.status == 'information_required' %}
-<p class="email-text">
-    <strong>Action Required:</strong> Our claims team needs additional information to continue processing your claim.
-</p>
-
-<ul style="color: #4b5563; margin: 16px 0 24px 20px;">
-    {% for item in required_items %}
-    <li style="margin-bottom: 8px;">{{ item }}</li>
-    {% empty %}
-    <li style="margin-bottom: 8px;">Please log in to view the required documents/information</li>
-    {% endfor %}
-</ul>
-
-<div class="alert alert-warning">
-    Please provide the requested information within 14 days to avoid delays.
-</div>
-{% endif %}
-
-{% if claim.status == 'approved' %}
-<div class="alert alert-success">
-     <strong>Congratulations!</strong> Your claim has been approved. Payment will be processed shortly.
-</div>
-
-<div class="highlight-box">
-    <p class="highlight-box-title">Settlement Details</p>
-    <div class="highlight-item">
-        <span class="highlight-label">Approved Amount</span>
-        <span class="highlight-value">KES {{ claim.amount_approved|floatformat:0|intcomma }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Payment Method</span>
-        <span class="highlight-value">{{ payment_method|default:"Bank Transfer" }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Expected Payment Date</span>
-        <span class="highlight-value">{{ expected_payment_date|date:"F d, Y"|default:"Within 5-7 business days" }}</span>
-    </div>
-</div>
-{% endif %}
-
-{% if claim.status == 'rejected' %}
-<div class="alert alert-danger">
-    We regret to inform you that your claim has not been approved.
-</div>
-
-{% if rejection_reason %}
-<p class="email-text">
-    <strong>Reason:</strong><br>
-    {{ rejection_reason }}
-</p>
-{% endif %}
-
-<p class="email-text">
-    If you believe this decision was made in error, you may appeal within 30 days. Please contact our claims team for more information.
-</p>
-{% endif %}
-
-<div class="button-container">
-    <a href="{{ site_url }}/claims/{{ claim.pk }}/" class="button">View Full Details</a>
-</div>
-
-<p class="email-text">
-    If you have any questions about this update, please contact our claims team.
-</p>
-
-<p class="email-text">
-    Best regards,<br>
-    <strong>The ifinsure Claims Team</strong>
-</p>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#1c2420;font-weight:700;">Update on your claim</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">There is an update on your claim.</p>
+<p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#56615b;text-transform:uppercase;letter-spacing:.04em;">Claim</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #dfe3e0;">
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Claim number</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ claim.claim_number }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Previous status</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ previous_status }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">New status</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{% if claim.status == 'approved' %}<span style="color:#0f7a4f;font-weight:700;">{{ claim.get_status_display }}</span>{% elif claim.status == 'rejected' %}<span style="color:#a4262c;font-weight:700;">{{ claim.get_status_display }}</span>{% elif claim.status == 'processing' %}<span style="color:#1f4e8c;font-weight:700;">{{ claim.get_status_display }}</span>{% else %}<span style="color:#8a5a00;font-weight:700;">{{ claim.get_status_display }}</span>{% endif %}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Updated on</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ claim.updated_at|date:"F d, Y H:i" }}</td></tr>
+</table>
+{% if status_message %}{% if claim.status == 'approved' %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td bgcolor="#eef8f3" style="padding:12px 16px;border-left:4px solid #0f7a4f;font-size:14px;line-height:1.55;color:#1c2420;"><strong>Message from the claims team:</strong><br>{{ status_message }}</td></tr></table>
+{% elif claim.status == 'rejected' %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td bgcolor="#fcecec" style="padding:12px 16px;border-left:4px solid #a4262c;font-size:14px;line-height:1.55;color:#1c2420;"><strong>Message from the claims team:</strong><br>{{ status_message }}</td></tr></table>
+{% else %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td bgcolor="#eef3fa" style="padding:12px 16px;border-left:4px solid #1f4e8c;font-size:14px;line-height:1.55;color:#1c2420;"><strong>Message from the claims team:</strong><br>{{ status_message }}</td></tr></table>
+{% endif %}{% endif %}{% if claim.status == 'information_required' %}<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;"><strong>We need more information to continue.</strong></p>
+<ul style="margin:0 0 20px;padding-left:22px;font-size:15px;line-height:1.55;">{% for item in required_items %}<li style="margin:0 0 8px;">{{ item }}</li>{% empty %}<li style="margin:0 0 8px;">Log in to see what is needed.</li>{% endfor %}</ul>
+{% endif %}{% if claim.status == 'approved' %}<p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#56615b;text-transform:uppercase;letter-spacing:.04em;">Settlement</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #dfe3e0;">
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Approved amount</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">KES {{ claim.amount_approved|floatformat:0|intcomma }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Payment method</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ payment_method|default:"We will confirm this with you" }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Expected payment date</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{% if expected_payment_date %}{{ expected_payment_date|date:"F d, Y" }}{% else %}We will confirm this with you{% endif %}</td></tr>
+</table>
+{% endif %}{% if claim.status == 'rejected' %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td bgcolor="#fcecec" style="padding:12px 16px;border-left:4px solid #a4262c;font-size:14px;line-height:1.55;color:#1c2420;">Your claim has not been approved.</td></tr></table>
+{% if rejection_reason %}<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;"><strong>Reason:</strong><br>{{ rejection_reason }}</p>
+{% endif %}<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">If you think this is a mistake, contact the claims team and ask how to challenge the decision.</p>
+{% endif %}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr><td bgcolor="#0f7a4f" style="border-radius:6px;"><a href="{{ site_url }}{% url 'claims:detail' claim.pk %}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">View claim</a></td></tr></table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Regards,<br><strong>The ifinsure claims team</strong></p>
 {% endblock %}

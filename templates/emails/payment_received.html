@@ -1,105 +1,28 @@
 {% extends 'emails/base.html' %}
-
-{% block title %}Payment Received - ifinsure{% endblock %}
-
+{% load humanize %}
+{% block title %}Payment received{% endblock %}
 {% block content %}
-<p class="email-greeting">Payment Received Successfully! </p>
-
-<p class="email-text">
-    Dear {{ user.first_name }},
-</p>
-
-<p class="email-text">
-    Thank you for your payment. We have successfully received and processed your payment.
-</p>
-
-<div class="alert alert-success">
-     Your payment has been confirmed and applied to your account!
-</div>
-
-<div class="highlight-box">
-    <p class="highlight-box-title">Payment Details</p>
-    <div class="highlight-item">
-        <span class="highlight-label">Receipt Number</span>
-        <span class="highlight-value">{{ payment.receipt_number }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Invoice Number</span>
-        <span class="highlight-value">{{ payment.invoice.invoice_number }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Payment Method</span>
-        <span class="highlight-value">{{ payment.get_payment_method_display }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Amount Paid</span>
-        <span class="highlight-value" style="font-size: 1.8px; color: #059669;">KES {{ payment.amount|floatformat:0|intcomma }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Transaction Reference</span>
-        <span class="highlight-value">{{ payment.transaction_reference }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Payment Date</span>
-        <span class="highlight-value">{{ payment.payment_date|date:"F d, Y H:i" }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Status</span>
-        <span class="highlight-value">
-            <span class="status-badge status-success">Successful</span>
-        </span>
-    </div>
-</div>
-
-{% if invoice_status == 'paid' %}
-<div class="alert alert-success">
-     Invoice #{{ payment.invoice.invoice_number }} has been fully paid.
-</div>
-{% elif invoice_status == 'partial' %}
-<div class="alert alert-warning">
-     Partial payment received. Remaining balance: KES {{ remaining_balance|floatformat:0|intcomma }}
-</div>
-{% endif %}
-
-<div class="button-container">
-    <a href="{{ site_url }}/billing/payments/{{ payment.pk }}/receipt/" class="button">Download Receipt</a>
-</div>
-
-<p class="email-text">
-    <strong>Payment Summary:</strong>
-</p>
-
-<div class="highlight-box">
-    <div class="highlight-item">
-        <span class="highlight-label">Policy</span>
-        <span class="highlight-value">{{ payment.invoice.policy.policy_number }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Product</span>
-        <span class="highlight-value">{{ payment.invoice.policy.product.name }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Coverage Status</span>
-        <span class="highlight-value">
-            <span class="status-badge status-success">Active</span>
-        </span>
-    </div>
-</div>
-
-<p class="email-text">
-    This receipt confirms your payment. Please keep this email for your records. You can also download the official receipt from your dashboard at any time.
-</p>
-
-<div class="alert alert-info">
-     <strong>Tip:</strong> Enable automatic payments to never miss a payment again!
-</div>
-
-<p class="email-text">
-    Thank you for choosing ifinsure. We appreciate your trust in us.
-</p>
-
-<p class="email-text">
-    Best regards,<br>
-    <strong>The ifinsure Team</strong>
-</p>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#1c2420;font-weight:700;">We received your payment</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Thank you. Your payment has been recorded.</p>
+<p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#56615b;text-transform:uppercase;letter-spacing:.04em;">Payment</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #dfe3e0;">
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Receipt number</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ payment.receipt_number }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Invoice number</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ payment.invoice.invoice_number }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Payment method</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ payment.get_payment_method_display }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Amount paid</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">KES {{ payment.amount|floatformat:0|intcomma }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Transaction reference</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ payment.transaction_reference }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Payment date</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ payment.payment_date|date:"F d, Y H:i" }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Status</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right"><span style="color:#0f7a4f;font-weight:700;">Successful</span></td></tr>
+</table>
+{% if invoice_status == 'paid' %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td bgcolor="#eef8f3" style="padding:12px 16px;border-left:4px solid #0f7a4f;font-size:14px;line-height:1.55;color:#1c2420;">Invoice {{ payment.invoice.invoice_number }} is fully paid.</td></tr></table>
+{% elif invoice_status == 'partial' %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td bgcolor="#fdf5e4" style="padding:12px 16px;border-left:4px solid #8a5a00;font-size:14px;line-height:1.55;color:#1c2420;">Part of the invoice is still unpaid. Remaining balance: KES {{ remaining_balance|floatformat:0|intcomma }}.</td></tr></table>
+{% endif %}<p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#56615b;text-transform:uppercase;letter-spacing:.04em;">Policy</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #dfe3e0;">
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Policy</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ payment.invoice.policy.policy_number }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Product</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ payment.invoice.policy.product.name }}</td></tr>
+</table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr><td bgcolor="#0f7a4f" style="border-radius:6px;"><a href="{{ site_url }}{% url 'billing:invoice_detail' payment.invoice.pk %}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">View invoice</a></td></tr></table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Keep this email as your record of payment.</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Regards,<br><strong>The ifinsure team</strong></p>
 {% endblock %}

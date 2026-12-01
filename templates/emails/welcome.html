@@ -1,56 +1,18 @@
 {% extends 'emails/base.html' %}
-
+{% load humanize %}
 {% block title %}Welcome to ifinsure{% endblock %}
-
 {% block content %}
-<p class="email-greeting">Welcome to ifinsure, {{ user.first_name }}! </p>
-
-<p class="email-text">
-    We're thrilled to have you on board! Your account has been created successfully, and you're now part of Kenya's most trusted insurance management platform.
-</p>
-
-<div class="alert alert-success">
-     Your account is now active and ready to use!
-</div>
-
-<div class="highlight-box">
-    <p class="highlight-box-title">Your Account Details</p>
-    <div class="highlight-item">
-        <span class="highlight-label">Username</span>
-        <span class="highlight-value">{{ user.username }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Email</span>
-        <span class="highlight-value">{{ user.email }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Account Type</span>
-        <span class="highlight-value">{{ user.get_role_display }}</span>
-    </div>
-</div>
-
-<p class="email-text">
-    Here's what you can do with your ifinsure account:
-</p>
-
-<ul style="color: #4b5563; margin: 16px 0 24px 20px;">
-    <li style="margin-bottom: 8px;"> Browse and compare insurance products</li>
-    <li style="margin-bottom: 8px;"> Apply for new policies online</li>
-    <li style="margin-bottom: 8px;"> View and pay your invoices</li>
-    <li style="margin-bottom: 8px;"> File and track claims</li>
-    <li style="margin-bottom: 8px;"> Access your insurance dashboard</li>
-</ul>
-
-<div class="button-container">
-    <a href="{{ site_url }}/dashboard/" class="button">Go to My Dashboard</a>
-</div>
-
-<p class="email-text">
-    If you have any questions or need assistance, our support team is here to help. Simply reply to this email or visit our help center.
-</p>
-
-<p class="email-text">
-    Best regards,<br>
-    <strong>The ifinsure Team</strong>
-</p>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#1c2420;font-weight:700;">Welcome to ifinsure{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Your account has been created.</p>
+<p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#56615b;text-transform:uppercase;letter-spacing:.04em;">Your account</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #dfe3e0;">
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Username</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ user.username }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Email</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ user.email }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Account type</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ user.get_role_display }}</td></tr>
+</table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">With your account you can:</p>
+<ul style="margin:0 0 20px;padding-left:22px;font-size:15px;line-height:1.55;color:#1c2420;"><li style="margin:0 0 8px;">Browse insurance products</li><li style="margin:0 0 8px;">Apply for a policy</li><li style="margin:0 0 8px;">View and pay invoices</li><li style="margin:0 0 8px;">File and follow claims</li></ul>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr><td bgcolor="#0f7a4f" style="border-radius:6px;"><a href="{{ site_url }}{% url 'dashboard:home' %}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">Go to my dashboard</a></td></tr></table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">If you did not create this account, reply to this email and tell us.</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Regards,<br><strong>The ifinsure team</strong></p>
 {% endblock %}
