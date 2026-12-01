@@ -12,3 +12,5 @@ The optional `size=2` benchmark uses a 2-vCPU resource allocation with 2 applica
 
 ## Compact read interface
 GET `/api/v1/customer/{summary,policies,invoices,claims}/` uses the current authenticated customer's ownership scope, fresh SQL reads, limited projections, keyset pagination (`before`), and private/no-store response headers. It exposes no new write capability. Three partial owner/id indexes and an application owner/id index cover live rows; apply migrations in a maintenance window on large existing tables and inspect query plans first. The API-only 1000 RPS test is separate from the full HTML profiles and must not be substituted for them. Per-route p95 metrics identify expensive pages. No frontend has been switched to the new API yet.
+
+The current benchmark includes lower-rate dynamic profiles (25 and 50 RPS) to locate the actual SLA boundary, one synthetic draft claim per customer, and supports selecting one profile for a 60-minute soak. All monetary API fields use stable two-decimal string representations. No 60-minute soak is claimed until a short profile meets the SLA.

@@ -28,7 +28,13 @@ dc run --rm -T app python manage.py shell < provisioning/performance_seed.py
 dc up -d --wait app nginx
 curl -fsS http://127.0.0.1/health/
 docker pull grafana/k6:1.0.0
-for profile in dynamic:100 mixed:250 mixed:1000 dynamic:1000 api:1000; do
+profiles="dynamic:25 dynamic:50 dynamic:100 mixed:250 mixed:1000 dynamic:1000 api:1000"
+case "${PERF_PROFILE:-all}" in
+  all) [[ "${PERF_DURATION:-30s}" != 60m ]] || { echo "Choose a single soak profile for 60m"; exit 1; } ;;
+  dynamic:25|dynamic:50|dynamic:100|mixed:250|mixed:1000|dynamic:1000|api:1000) profiles="$PERF_PROFILE" ;;
+  *) echo "Invalid profile"; exit 1 ;;
+esac
+for profile in $profiles; do
   workload=${profile%:*}; rate=${profile#*:}
   mkdir -p "perf-results/$workload-$rate"
   docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' > "perf-results/$workload-$rate/resources-before.txt"

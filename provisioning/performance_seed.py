@@ -22,6 +22,7 @@ for i in range(int(os.environ.get("PERF_USERS", "100"))):
     for j in range(5):
         policy = Policy.objects.create(customer=user, product=product, policy_number=f"BENCH-{i}-{j}", status="active", start_date=today, end_date=today+timezone.timedelta(days=365), premium_amount=100, coverage_amount=1000)
         invoice = Invoice.objects.create(customer=user, policy=policy, invoice_number=f"BENCH-{i}-{j}", amount=100, due_date=today)
+    Claim.objects.create(policy=policy, claimant=user, claim_number=f'BENCH-{i}', incident_date=today, incident_description='Synthetic claim', claimed_amount=50, status='draft')
     session = SessionStore()
     session[SESSION_KEY] = str(user.pk)
     session[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"

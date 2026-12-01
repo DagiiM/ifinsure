@@ -3,6 +3,7 @@
 No shared response cache, financial authority changes or authentication bypass.
 Use existing session authentication; unsafe methods are not supported.
 """
+from decimal import Decimal
 from django.db.models import Q, Count, Sum, F
 from django.http import JsonResponse
 from django.utils import timezone
@@ -32,8 +33,8 @@ def customer_read(request, resource):
         bill = invoices.aggregate(
             total_due=Sum(F("amount") - F("paid_amount"), filter=Q(status__in=("pending","partial","overdue"))),
             overdue_count=Count("pk", filter=Q(status="overdue")))
-        active["total_coverage"] = active["total_coverage"] or 0
-        bill["total_due"] = bill["total_due"] or 0
+        active["total_coverage"] = format(active["total_coverage"] or Decimal("0"), ".2f")
+        bill["total_due"] = format(bill["total_due"] or Decimal("0"), ".2f")
         pending_claims = claims.filter(status__in=("submitted","under_review","investigating")).count()
         return JsonResponse({"resource": "summary", **active, **bill, "pending_claims": pending_claims})
     try:
@@ -53,5 +54,9 @@ def customer_read(request, resource):
     else:
         return JsonResponse({"error": "unknown_resource"}, status=404)
     rows = list(qs.filter(pk__lt=cursor).order_by("-pk")[:21])
+    for row in rows:
+        for key, value in row.items():
+            if isinstance(value, Decimal):
+                row[key] = format(value, ".2f")
     return JsonResponse({"resource": resource, "items": rows[:20],
                          "next_before": rows[19]["id"] if len(rows)>20 else None})

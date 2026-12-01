@@ -18,6 +18,11 @@ on:
         type: choice
         options: ['2', '4']
         default: '4'
+      profile:
+        description: 'Choose a single profile for a 60-minute soak'
+        type: choice
+        options: ['all', 'dynamic:25', 'dynamic:50', 'dynamic:100', 'mixed:250', 'mixed:1000', 'dynamic:1000', 'api:1000']
+        default: 'all'
 permissions:
   contents: read
 jobs:
@@ -29,6 +34,7 @@ jobs:
       - run: docker build -f provisioning/Dockerfile -t ifinsure:latest .
       - name: Benchmark disposable stack
         env:
+          PERF_PROFILE: ${{ inputs.profile || 'all' }}
           PERF_SIZE: ${{ inputs.size || '4' }}
           PERF_DURATION: ${{ inputs.duration || '30s' }}
         run: bash provisioning/load/run.sh
