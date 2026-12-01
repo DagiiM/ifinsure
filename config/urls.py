@@ -4,7 +4,7 @@ URL configuration for ifinsure project.
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
-from django.conf.urls.static import static
+from apps.core.views.storage import protected_media, document_library
 from django.http import JsonResponse
 
 
@@ -18,6 +18,8 @@ admin.site.site_title = 'ifinsure Admin'
 admin.site.index_title = 'Administration Dashboard'
 
 urlpatterns = [
+    path('media/<path:name>', protected_media, name='protected_media'),
+    path('documents/', document_library, name='document_library'),
     path('health/', health_check, name='health_check'),
     path('admin/', admin.site.urls),
     path('', include('apps.dashboard.urls')),
@@ -38,7 +40,6 @@ urlpatterns = [
 
 # Serve media files in development
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     
     # Debug toolbar
     try:

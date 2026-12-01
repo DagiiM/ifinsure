@@ -126,3 +126,6 @@ LOGGING = {
         },
     },
 }
+
+# Only enable when the internal Nginx location is installed.
+STORAGE_ACCEL_REDIRECT = os.environ.get('STORAGE_ACCEL_REDIRECT', 'True').lower() == 'true'

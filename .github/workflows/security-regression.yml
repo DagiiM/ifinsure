@@ -18,4 +18,4 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements/development.txt -r requirements/production.txt
       - name: Run visibility regression tests
-        run: python manage.py test apps.core.test_visibility_scope --settings=config.settings.development --verbosity=2
+        run: python manage.py test apps.core.test_visibility_scope apps.core.test_storage --settings=config.settings.development --verbosity=2

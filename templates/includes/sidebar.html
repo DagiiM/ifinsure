@@ -13,6 +13,7 @@
             Dashboard
         </a>
         
+        <a href="{% url 'document_library' %}" class="sidebar-link {% if request.resolver_match.url_name == 'document_library' %}active{% endif %}"{% if request.resolver_match.url_name == 'document_library' %} aria-current="page"{% endif %}>Documents</a>
         <!-- Products - Available to all -->
         <a href="{% url 'policies:products' %}" class="sidebar-link {% if 'products' in request.path %}active{% endif %}">
             <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
