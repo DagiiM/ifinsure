@@ -1,0 +1,2 @@
+# Financial containment
+The previous billing, payment proof, M-Pesa simulation and local wallet mutation paths were not authoritative. They are now fail-closed. Existing balances and records are preserved, not transferred, written off, or refunded. Wallet custody and payouts remain unavailable until upstream certification. The next step is an explicit, isolated sandbox checkout integration. Existing financial records require reconciliation before production activation. This is containment, not certification of a replacement financial engine.

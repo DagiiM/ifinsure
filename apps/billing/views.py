@@ -89,22 +89,8 @@ class CustomerPaymentView(CustomerRequiredMixin, BaseCreateView):
         return context
     
     def form_valid(self, form):
-        invoice = self.get_invoice()
-        billing_service = self.get_service(BillingService)
-        
-        try:
-            billing_service.record_payment(
-                invoice=invoice,
-                amount=form.cleaned_data['amount'],
-                payment_method=form.cleaned_data['payment_method'],
-                transaction_id=form.cleaned_data.get('transaction_id', ''),
-                notes=form.cleaned_data.get('notes', '')
-            )
-            messages.success(self.request, 'Payment recorded successfully!')
-            return redirect('billing:invoice_detail', pk=invoice.pk)
-        except ValueError as e:
-            messages.error(self.request, str(e))
-            return self.form_invalid(form)
+        messages.error(self.request, "Online payment is temporarily unavailable. No funds have been collected.")
+        return self.form_invalid(form)
 
 
 # Staff Views

@@ -328,34 +328,9 @@ class LogDetailView(AdminRequiredMixin, BaseView):
 
 
 class WebhookView(BaseView):
-    """Handle incoming webhooks from providers"""
-    
+    """Legacy provider callbacks are retired; use the dedicated verified engine endpoint."""
     def post(self, request, provider):
-        # Get provider
-        provider_obj = get_object_or_404(IntegrationProvider, slug=provider)
-        
-        # Find active config
-        config = IntegrationConfig.objects.filter(
-            provider=provider_obj,
-            is_enabled=True
-        ).first()
-        
-        if not config:
-            return JsonResponse({'error': 'No active configuration'}, status=400)
-        
-        # Parse payload
-        try:
-            payload = json.loads(request.body)
-        except json.JSONDecodeError:
-            payload = {}
-        
-        integration_service = self.get_service(IntegrationService)
-        result = integration_service.handle_webhook(config, payload, dict(request.headers), request.META.get('REMOTE_ADDR'))
-        
-        if result:
-            return JsonResponse({'status': 'received'})
-        return JsonResponse({'status': 'failed'}, status=500)
-    
+        return JsonResponse({'error': 'Legacy callbacks disabled'}, status=410)
+
     def get(self, request, provider):
-        # Some providers send GET requests for verification
-        return JsonResponse({'status': 'ok'})
+        return JsonResponse({'error': 'Legacy callbacks disabled'}, status=410)

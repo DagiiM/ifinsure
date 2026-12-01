@@ -323,36 +323,12 @@ class PaymentProof(BaseModel):
         return f"Proof for {self.payment.reference} ({self.status})"
     
     def approve(self, verified_by):
-        """Approve this proof and complete the payment."""
-        from django.utils import timezone
-        
-        self.status = 'approved'
-        self.verified_by = verified_by
-        self.verified_at = timezone.now()
-        self.save()
-        
-        # Update payment status
-        self.payment.status = 'completed'
-        self.payment.completed_at = timezone.now()
-        self.payment.save()
-        
-        # Trigger payment completion signal
-        from apps.payments.signals import payment_completed
-        payment_completed.send(sender=self.__class__, payment=self.payment)
-    
+        """A screenshot alone cannot establish settlement."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     def reject(self, verified_by, reason):
-        """Reject this proof."""
-        from django.utils import timezone
-        
-        self.status = 'rejected'
-        self.verified_by = verified_by
-        self.verified_at = timezone.now()
-        self.rejection_reason = reason
-        self.save()
-        
-        # Update payment to allow retry
-        self.payment.status = 'awaiting_proof'
-        self.payment.save()
+        """Legacy payment proof workflow is frozen pending reconciliation."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
 
 
 class PaymentNotification(SimpleBaseModel):

@@ -91,76 +91,8 @@ class WalletDepositView(LoginRequiredMixin, BaseTemplateView):
         return context
     
     def post(self, request, *args, **kwargs):
-        wallet_service = self.get_service(WalletService)
-        wallet = wallet_service.get_or_create_wallet()
-        
-        # Get form data
-        amount = request.POST.get('amount')
-        method_code = request.POST.get('payment_method')
-        phone_number = request.POST.get('phone_number', '')
-        
-        try:
-            amount = float(amount)
-            if amount <= 0:
-                raise ValueError("Amount must be positive")
-        except (TypeError, ValueError):
-            messages.error(request, 'Please enter a valid amount.')
-            return redirect('wallets:deposit')
-        
-        # Get payment method
-        payment_service = self.get_service(PaymentService)
-        payment_method = payment_service.get_method_by_code(method_code)
-        
-        if not payment_method:
-            messages.error(request, 'Invalid payment method.')
-            return redirect('wallets:deposit')
-        
-        # Validate amount
-        if amount < float(payment_method.min_amount):
-            messages.error(request, f'Minimum deposit is {wallet.currency} {payment_method.min_amount}')
-            return redirect('wallets:deposit')
-        
-        if payment_method.max_amount and amount > float(payment_method.max_amount):
-            messages.error(request, f'Maximum deposit is {wallet.currency} {payment_method.max_amount}')
-            return redirect('wallets:deposit')
-        
-        # Build payment details
-        payment_details = {}
-        if phone_number:
-            # Format phone number to 254 format
-            phone = phone_number.strip()
-            if phone.startswith('0'):
-                phone = '254' + phone[1:]
-            elif phone.startswith('+'):
-                phone = phone[1:]
-            payment_details['phone_number'] = phone
-        
-        # Create payment
-        try:
-            payment = payment_service.create_payment(
-                payment_method=payment_method,
-                amount=amount,
-                purpose='wallet_deposit',
-                purpose_reference=str(wallet.id),
-                payment_details=payment_details
-            )
-            
-            # Route based on payment method
-            if payment_method.code == 'mpesa':
-                # M-Pesa STK Push flow
-                messages.info(request, 'Check your phone for the M-Pesa prompt.')
-                return redirect('wallets:mpesa_stk', payment_ref=payment.reference)
-            elif payment_method.requires_proof:
-                # P2P flow (Bank transfer)
-                messages.info(request, 'Please complete the transfer and upload proof.')
-                return redirect('wallets:deposit_proof', payment_ref=payment.reference)
-            else:
-                # Other methods
-                return redirect('wallets:deposit_process', payment_ref=payment.reference)
-                
-        except Exception as e:
-            messages.error(request, f'Error creating payment: {str(e)}')
-            return redirect('wallets:deposit')
+        messages.error(request, "Wallet funding is unavailable pending payment-engine certification. No payment has been initiated.")
+        return redirect("wallets:wallet")
 
 
 class MpesaSTKView(LoginRequiredMixin, BaseTemplateView):
@@ -181,33 +113,8 @@ class MpesaSTKView(LoginRequiredMixin, BaseTemplateView):
         return context
     
     def post(self, request, *args, **kwargs):
-        """Initiate STK Push."""
-        payment_ref = self.kwargs.get('payment_ref')
-        payment = get_object_or_404(Payment, reference=payment_ref, user=request.user)
-        
-        phone_number = request.POST.get('phone_number', '')
-        
-        # Format phone number
-        phone = phone_number.strip()
-        if phone.startswith('0'):
-            phone = '254' + phone[1:]
-        elif phone.startswith('+'):
-            phone = phone[1:]
-        
-        if not phone.startswith('254') or len(phone) != 12:
-            messages.error(request, 'Please enter a valid phone number (format: 07XX XXX XXX)')
-            return redirect('wallets:mpesa_stk', payment_ref=payment_ref)
-        
-        # Update payment with phone number
-        payment.payment_details['phone_number'] = phone
-        payment.status = 'processing'
-        payment.save()
-        
-        # TODO: Integrate with actual M-Pesa STK Push API
-        # For now, simulate the STK push was sent
-        messages.success(request, f'STK Push sent to {phone}. Enter your M-Pesa PIN to complete.')
-        
-        return redirect('wallets:mpesa_status', payment_ref=payment_ref)
+        messages.error(request, "This legacy payment flow has been disabled. No M-Pesa prompt was sent.")
+        return redirect("wallets:wallet")
 
 
 class MpesaStatusView(LoginRequiredMixin, BaseTemplateView):
@@ -251,33 +158,8 @@ class DepositProofView(LoginRequiredMixin, BaseTemplateView):
         return context
     
     def post(self, request, *args, **kwargs):
-        payment_ref = self.kwargs.get('payment_ref')
-        payment = get_object_or_404(Payment, reference=payment_ref, user=request.user)
-        
-        # Get form data
-        proof_image = request.FILES.get('proof_image')
-        transaction_reference = request.POST.get('transaction_reference', '')
-        sender_name = request.POST.get('sender_name', '')
-        sender_number = request.POST.get('sender_number', '')
-        
-        if not proof_image:
-            messages.error(request, 'Please upload proof of payment.')
-            return redirect('wallets:deposit_proof', payment_ref=payment_ref)
-        
-        try:
-            payment_service = self.get_service(PaymentService)
-            payment_service.submit_proof(
-                payment=payment,
-                proof_image=proof_image,
-                transaction_reference=transaction_reference,
-                sender_name=sender_name,
-                sender_number=sender_number
-            )
-            messages.success(request, 'Proof submitted! We will verify and credit your wallet shortly.')
-            return redirect('wallets:wallet')
-        except Exception as e:
-            messages.error(request, f'Error submitting proof: {str(e)}')
-            return redirect('wallets:deposit_proof', payment_ref=payment_ref)
+        messages.error(request, "Legacy wallet proof submission is temporarily unavailable.")
+        return redirect("wallets:wallet")
 
 
 class DepositProcessView(LoginRequiredMixin, BaseTemplateView):

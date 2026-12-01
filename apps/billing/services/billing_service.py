@@ -42,38 +42,9 @@ class BillingService(BaseService):
         transaction_id: str = '',
         notes: str = ''
     ) -> Payment:
-        """
-        Record a payment against an invoice.
-        """
-        if amount <= 0:
-            raise ValueError('Payment amount must be positive')
-        
-        if amount > invoice.balance:
-            raise ValueError(f'Payment amount exceeds balance ({invoice.balance})')
-        
-        # Payment is not this service's primary model, but we can still create it
-        payment = Payment.objects.create(
-            invoice=invoice,
-            amount=amount,
-            payment_method=payment_method,
-            status='completed',
-            received_by=self._current_user,
-            transaction_id=transaction_id,
-            notes=notes
-        )
-        
-        # Update invoice
-        invoice.paid_amount += amount
-        invoice.update_status()
-        
-        self._log_action('create', instance=payment, details={
-            'invoice': invoice.invoice_number,
-            'amount': str(amount),
-            'method': payment_method
-        })
-        
-        return payment
-    
+        """Legacy direct settlement is intentionally unavailable."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     @service_action(audit=True)
     def cancel_invoice(self, invoice: Invoice, reason: str = '') -> Invoice:
         """
@@ -93,26 +64,9 @@ class BillingService(BaseService):
     
     @service_action(audit=True)
     def refund_payment(self, payment: Payment, reason: str = '') -> Payment:
-        """
-        Refund a payment.
-        """
-        if payment.status != 'completed':
-            raise ValueError('Only completed payments can be refunded')
-        
-        # Update payment
-        payment.status = 'refunded'
-        payment.notes = f"{payment.notes}\nRefunded: {reason}".strip()
-        payment.save()
-        
-        # Update invoice
-        invoice = payment.invoice
-        invoice.paid_amount -= payment.amount
-        invoice.update_status()
-        
-        self._log_action('update', instance=payment, changes={'status': 'refunded', 'reason': reason})
-        
-        return payment
-    
+        """Refunds require an authoritative engine operation."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     def get_customer_invoices(self, customer, status=None):
         """Get invoices for a customer."""
         qs = self.get_queryset().filter(

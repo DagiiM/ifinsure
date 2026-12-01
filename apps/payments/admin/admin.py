@@ -50,6 +50,15 @@ class PaymentProofInline(admin.TabularInline):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = [
         'reference', 'user_email', 'payment_method', 'amount_display', 
         'purpose', 'status_badge', 'created_at'
@@ -134,6 +143,15 @@ class PaymentAdmin(admin.ModelAdmin):
 
 @admin.register(PaymentProof)
 class PaymentProofAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = [
         'id_short', 'payment_ref', 'transaction_reference', 
         'status_badge', 'verified_by', 'created_at'

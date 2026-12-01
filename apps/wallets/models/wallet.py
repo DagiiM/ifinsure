@@ -45,41 +45,13 @@ class Wallet(BaseModel):
         return f"{self.user.email} - {self.currency} {self.balance}"
     
     def credit(self, amount, description='', reference=None, transaction_type='credit'):
-        """Add funds to wallet."""
-        if amount <= 0:
-            raise ValueError("Credit amount must be positive")
-        
-        self.balance += Decimal(str(amount))
-        self.save()
-        
-        return WalletTransaction.objects.create(
-            wallet=self,
-            transaction_type=transaction_type,
-            amount=amount,
-            balance_after=self.balance,
-            description=description,
-            reference=reference
-        )
-    
+        """Stored-money operations are disabled until engine custody is certified."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     def debit(self, amount, description='', reference=None, transaction_type='debit'):
-        """Remove funds from wallet."""
-        if amount <= 0:
-            raise ValueError("Debit amount must be positive")
-        if amount > self.balance:
-            raise ValueError("Insufficient balance")
-        
-        self.balance -= Decimal(str(amount))
-        self.save()
-        
-        return WalletTransaction.objects.create(
-            wallet=self,
-            transaction_type=transaction_type,
-            amount=-amount,
-            balance_after=self.balance,
-            description=description,
-            reference=reference
-        )
-    
+        """Stored-money operations are disabled until engine custody is certified."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     def can_debit(self, amount):
         """Check if wallet has sufficient balance."""
         return self.balance >= Decimal(str(amount))

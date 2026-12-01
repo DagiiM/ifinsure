@@ -8,7 +8,14 @@ from apps.billing.models import Invoice, Payment
 class PaymentInline(admin.TabularInline):
     model = Payment
     extra = 0
-    readonly_fields = ['payment_reference', 'created_at', 'received_by']
+    can_delete = False
+    readonly_fields = ['payment_reference', 'created_at', 'received_by', 'invoice', 'amount', 'payment_method', 'status', 'transaction_id', 'notes']
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Invoice)
@@ -48,3 +55,12 @@ class PaymentAdmin(admin.ModelAdmin):
     ordering = ['-created_at']
     
     readonly_fields = ['payment_reference', 'created_at']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

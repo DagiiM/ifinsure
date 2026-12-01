@@ -28,6 +28,15 @@ class WalletAdmin(admin.ModelAdmin):
 
 @admin.register(WalletTransaction)
 class WalletTransactionAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     list_display = ['id_short', 'wallet_user', 'transaction_type', 'amount', 'balance_after', 'status', 'created_at']
     list_filter = ['transaction_type', 'status', 'created_at']
     search_fields = ['wallet__user__email', 'reference', 'description']

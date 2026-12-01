@@ -120,4 +120,4 @@ class Invoice(BaseModel):
             self.status = 'overdue'
         else:
             self.status = 'pending'
-        self.save(update_fields=['status', 'updated_at'])
+        self.save(update_fields=['paid_amount', 'status', 'updated_at'])

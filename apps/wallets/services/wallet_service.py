@@ -36,37 +36,9 @@ class WalletService(BaseService):
         payment_method: str = '',
         transaction_id: str = ''
     ) -> WalletTransaction:
-        """
-        Deposit funds into a wallet.
-        """
-        if amount <= 0:
-            raise ValueError('Deposit amount must be positive')
-        
-        # Lock the wallet row for update
-        wallet = self.model.objects.select_for_update().get(pk=wallet.pk)
-        
-        # Create transaction
-        txn = WalletTransaction.objects.create(
-            wallet=wallet,
-            transaction_type='deposit',
-            amount=amount,
-            balance_before=wallet.balance,
-            balance_after=wallet.balance + amount,
-            description=description or 'Wallet deposit',
-            reference=reference,
-            status='completed',
-            payment_method=payment_method,
-            transaction_id=transaction_id
-        )
-        
-        # Update wallet balance
-        wallet.balance += amount
-        wallet.save(update_fields=['balance', 'updated_at'])
-        
-        self._log_action('create', instance=txn, changes={'amount': str(amount), 'type': 'deposit'})
-        
-        return txn
-    
+        """Disabled pending authoritative engine wallet integration."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     @service_action(audit=True)
     def withdraw(
         self,
@@ -75,38 +47,9 @@ class WalletService(BaseService):
         description: str = '',
         reference: str = ''
     ) -> WalletTransaction:
-        """
-        Withdraw funds from a wallet.
-        """
-        if amount <= 0:
-            raise ValueError('Withdrawal amount must be positive')
-        
-        # Lock the wallet row for update
-        wallet = self.model.objects.select_for_update().get(pk=wallet.pk)
-        
-        if wallet.balance < amount:
-            raise ValueError(f'Insufficient balance. Available: {wallet.balance}')
-        
-        # Create transaction
-        txn = WalletTransaction.objects.create(
-            wallet=wallet,
-            transaction_type='withdrawal',
-            amount=amount,
-            balance_before=wallet.balance,
-            balance_after=wallet.balance - amount,
-            description=description or 'Wallet withdrawal',
-            reference=reference,
-            status='completed'
-        )
-        
-        # Update wallet balance
-        wallet.balance -= amount
-        wallet.save(update_fields=['balance', 'updated_at'])
-        
-        self._log_action('create', instance=txn, changes={'amount': str(amount), 'type': 'withdrawal'})
-        
-        return txn
-    
+        """Disabled pending authoritative engine wallet integration."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     @service_action(audit=True)
     def transfer(
         self,
@@ -115,70 +58,9 @@ class WalletService(BaseService):
         amount: Decimal,
         description: str = ''
     ):
-        """
-        Transfer funds between wallets.
-        """
-        if from_wallet.pk == to_wallet.pk:
-            raise ValueError('Cannot transfer to the same wallet')
-        
-        if amount <= 0:
-            raise ValueError('Transfer amount must be positive')
-        
-        # Lock both wallets (in consistent order to prevent deadlock)
-        wallets = self.model.objects.select_for_update().filter(
-            pk__in=[from_wallet.pk, to_wallet.pk]
-        ).order_by('pk')
-        
-        wallet_map = {w.pk: w for w in wallets}
-        from_wallet = wallet_map[from_wallet.pk]
-        to_wallet = wallet_map[to_wallet.pk]
-        
-        if from_wallet.balance < amount:
-            raise ValueError(f'Insufficient balance. Available: {from_wallet.balance}')
-        
-        # Generate transfer reference
-        transfer_ref = f"TRF-{timezone.now():%Y%m%d%H%M%S}-{from_wallet.pk}"
-        
-        # Create debit transaction
-        debit_txn = WalletTransaction.objects.create(
-            wallet=from_wallet,
-            transaction_type='transfer_out',
-            amount=amount,
-            balance_before=from_wallet.balance,
-            balance_after=from_wallet.balance - amount,
-            description=description or f'Transfer to {to_wallet.user}',
-            reference=transfer_ref,
-            status='completed'
-        )
-        
-        # Create credit transaction
-        credit_txn = WalletTransaction.objects.create(
-            wallet=to_wallet,
-            transaction_type='transfer_in',
-            amount=amount,
-            balance_before=to_wallet.balance,
-            balance_after=to_wallet.balance + amount,
-            description=description or f'Transfer from {from_wallet.user}',
-            reference=transfer_ref,
-            status='completed'
-        )
-        
-        # Update balances
-        from_wallet.balance -= amount
-        from_wallet.save(update_fields=['balance', 'updated_at'])
-        
-        to_wallet.balance += amount
-        to_wallet.save(update_fields=['balance', 'updated_at'])
-        
-        self._log_action('create', instance=debit_txn, changes={
-            'amount': str(amount),
-            'type': 'transfer',
-            'from': str(from_wallet.user),
-            'to': str(to_wallet.user)
-        })
-        
-        return debit_txn, credit_txn
-    
+        """Disabled pending authoritative engine wallet integration."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     @service_action(audit=True)
     def pay_invoice(
         self,
@@ -186,45 +68,9 @@ class WalletService(BaseService):
         invoice,
         amount: Decimal
     ) -> WalletTransaction:
-        """
-        Pay an invoice from wallet balance.
-        """
-        if amount <= 0:
-            raise ValueError('Payment amount must be positive')
-        
-        if amount > invoice.balance:
-            raise ValueError(f'Amount exceeds invoice balance of {invoice.balance}')
-        
-        # Lock the wallet
-        wallet = self.model.objects.select_for_update().get(pk=wallet.pk)
-        
-        if wallet.balance < amount:
-            raise ValueError(f'Insufficient wallet balance. Available: {wallet.balance}')
-        
-        # Create transaction
-        txn = WalletTransaction.objects.create(
-            wallet=wallet,
-            transaction_type='payment',
-            amount=amount,
-            balance_before=wallet.balance,
-            balance_after=wallet.balance - amount,
-            description=f'Payment for invoice {invoice.invoice_number}',
-            reference=invoice.invoice_number,
-            status='completed'
-        )
-        
-        # Update wallet balance
-        wallet.balance -= amount
-        wallet.save(update_fields=['balance', 'updated_at'])
-        
-        self._log_action('create', instance=txn, changes={
-            'amount': str(amount),
-            'type': 'payment',
-            'invoice': invoice.invoice_number
-        })
-        
-        return txn
-    
+        """Disabled pending authoritative engine wallet integration."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     @service_action(audit=True)
     def refund_to_wallet(
         self,
@@ -233,32 +79,9 @@ class WalletService(BaseService):
         reason: str = '',
         reference: str = ''
     ) -> WalletTransaction:
-        """
-        Refund amount to wallet.
-        """
-        if amount <= 0:
-            raise ValueError('Refund amount must be positive')
-        
-        wallet = self.model.objects.select_for_update().get(pk=wallet.pk)
-        
-        txn = WalletTransaction.objects.create(
-            wallet=wallet,
-            transaction_type='refund',
-            amount=amount,
-            balance_before=wallet.balance,
-            balance_after=wallet.balance + amount,
-            description=reason or 'Refund',
-            reference=reference,
-            status='completed'
-        )
-        
-        wallet.balance += amount
-        wallet.save(update_fields=['balance', 'updated_at'])
-        
-        self._log_action('create', instance=txn, changes={'amount': str(amount), 'type': 'refund', 'reason': reason})
-        
-        return txn
-    
+        """Disabled pending authoritative engine wallet integration."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     def get_transaction_history(
         self,
         wallet: Wallet,

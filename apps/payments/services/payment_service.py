@@ -132,23 +132,9 @@ class PaymentService(BaseService):
     
     @service_action(audit=True)
     def complete_payment(self, payment: Payment, provider_reference: str = '') -> Payment:
-        """
-        Mark a payment as completed.
-        """
-        update_data = {
-            'status': 'completed',
-            'completed_at': timezone.now()
-        }
-        if provider_reference:
-            update_data['provider_reference'] = provider_reference
-            
-        payment = self.update(payment, **update_data)
-        
-        # Send signal
-        payment_completed.send(sender=self.__class__, payment=payment)
-        
-        return payment
-    
+        """Payment finality is owned by ifinpay, not this legacy service."""
+        raise ValueError("Legacy settlement is disabled pending verified ifinpay integration.")
+
     def get_user_payments(self, user=None, status: str = None, limit: int = None):
         """Get payments for a user."""
         target_user = user or self._current_user
