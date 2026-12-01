@@ -13,6 +13,11 @@ on:
         type: choice
         options: ['30s', '5m', '60m']
         default: '30s'
+      size:
+        description: 'Approximate target vCPU budget'
+        type: choice
+        options: ['2', '4']
+        default: '4'
 permissions:
   contents: read
 jobs:
@@ -24,6 +29,7 @@ jobs:
       - run: docker build -f provisioning/Dockerfile -t ifinsure:latest .
       - name: Benchmark disposable stack
         env:
+          PERF_SIZE: ${{ inputs.size || '4' }}
           PERF_DURATION: ${{ inputs.duration || '30s' }}
         run: bash provisioning/load/run.sh
       - uses: actions/upload-artifact@v4

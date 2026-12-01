@@ -6,7 +6,6 @@ Provides notification count and search availability globally.
 
 from django.conf import settings
 from django.core.cache import cache
-from django.utils.functional import SimpleLazyObject
 
 
 def _badge_value(key, loader):
@@ -96,10 +95,13 @@ def trash_context(request):
         from django.utils import timezone
         from apps.trash.services import TrashService
         now = timezone.now()
-        counts = TrashService(request.user).get_all_trashed().aggregate(
-            trash_count=Count('pk'),
-            trash_expiring_soon=Count('pk', filter=Q(expires_at__gt=now, expires_at__lte=now + timezone.timedelta(days=7))),
-        )
+        def load_counts():
+            return TrashService(request.user).get_all_trashed().aggregate(
+                trash_count=Count('pk'),
+                trash_expiring_soon=Count('pk', filter=Q(expires_at__gt=now, expires_at__lte=now + timezone.timedelta(days=7))),
+            )
+        scope = "admin" if request.user.is_superuser else "self"
+        counts = _badge_value(f"ui-badge:v1:trash:{request.user.pk}:{scope}", load_counts)
         context.update(counts)
     
     return context

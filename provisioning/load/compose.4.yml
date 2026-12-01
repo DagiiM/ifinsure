@@ -1,0 +1,15 @@
+# Resource limits for low-cost VPS approximation. Generator runs outside limits.
+services:
+  db:
+    cpus: 1.0
+    mem_limit: 1200m
+    command: ["postgres", "-c", "max_connections=64", "-c", "shared_buffers=256MB", "-c", "work_mem=4MB"]
+  app:
+    cpus: 2.5
+    mem_limit: 1800m
+  redis:
+    cpus: 0.25
+    mem_limit: 320m
+  nginx:
+    cpus: 0.25
+    mem_limit: 256m

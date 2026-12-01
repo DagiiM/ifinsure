@@ -1,6 +1,6 @@
 from django.urls import reverse_lazy
 from django.shortcuts import redirect
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.contrib import messages
 
 from apps.core.views.base import (
@@ -38,20 +38,13 @@ class ClaimListView(CustomerRequiredMixin, BaseListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['filter_form'] = ClaimFilterForm(self.request.GET)
-        context['status_counts'] = {
-            'pending': Claim.objects.filter(
-                claimant=self.request.user,
-                status__in=['submitted', 'under_review', 'investigating']
-            ).count(),
-            'approved': Claim.objects.filter(
-                claimant=self.request.user,
-                status__in=['approved', 'partially_approved']
-            ).count(),
-            'paid': Claim.objects.filter(
-                claimant=self.request.user,
-                status='paid'
-            ).count(),
-        }
+        context['status_counts'] = Claim.objects.filter(
+            claimant=self.request.user, is_active=True
+        ).aggregate(
+            pending=Count('pk', filter=Q(status__in=['submitted', 'under_review', 'investigating'])),
+            approved=Count('pk', filter=Q(status__in=['approved', 'partially_approved'])),
+            paid=Count('pk', filter=Q(status='paid')),
+        )
         return context
 
 
