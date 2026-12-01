@@ -1,29 +1,59 @@
-{% extends "base.html" %}
-{% load humanize %}
-{% block title %}Invoice payment | ifinsure{% endblock %}
+{% extends 'base.html' %}
+{% load humanize ui %}
+
+{% block title %}Invoice payment - ifinsure{% endblock %}
+
 {% block content %}
-<section class="workspace" aria-labelledby="checkout-title">
-  <div class="page-header"><h1 id="checkout-title">Invoice payment</h1><p>Review the amount and payment status before proceeding.</p></div>
-  <p><a href="{% url 'billing:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a></p>
-  <div class="card"><div class="card-body">
-    <p>Outstanding balance</p><h2>KES {{ invoice.balance|floatformat:2|intcomma }}</h2>
-    {% if not checkout_enabled %}
-      <p>Online payments are currently unavailable. Check your invoice history for any prior payment. Do not send funds using an unverified method.</p>
-    {% elif intent.allocation_id %}
-      <p>Sandbox payment verified. This is not a live funds transaction.</p>
-    {% elif invoice.balance <= 0 %}
-      <p>This invoice has no outstanding balance.</p>
-    {% elif invoice.status == "cancelled" or invoice.status == "draft" %}
-      <p>This invoice is not payable.</p>
-    {% else %}
-      <p><strong>Test environment only.</strong> Use simulated payment methods. The payment engine will confirm the outcome.</p>
-      <form method="post">{% csrf_token %}
-        <button class="btn btn-primary" name="action" value="start" type="submit">{% if intent.checkout_id %}Continue to secure checkout{% else %}Open secure checkout{% endif %}</button>
-        {% if intent %}<button class="btn btn-secondary" name="action" value="refresh" type="submit">Check payment status</button>{% endif %}
-      </form>
-    {% endif %}
-  </div></div>
-  {% if invoice.application_id %}<p><a class="btn btn-secondary" href="{% url 'policies:application_detail' invoice.application_id %}">Return to application</a></p>{% endif %}
-  <p><a href="{% url 'billing:invoice_detail' invoice.pk %}">Back to invoice</a></p>
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'billing:invoices' %}">Billing</a></li>
+        <li class="c-breadcrumb__item"><a href="{% url 'billing:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">Payment</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Payment</p>
+        <h1 class="c-page-head__title">Invoice payment</h1>
+        <p class="c-page-head__aside">Review the amount and the payment status before you continue.</p>
+    </div>
+</header>
+<section class="c-panel o-container o-container--column" aria-labelledby="amount-title">
+    <div class="c-panel__head"><h2 class="c-panel__title" id="amount-title">Outstanding balance</h2><p class="c-panel__meta"><a href="{% url 'billing:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a></p></div>
+    <div class="c-panel__body o-stack">
+        <p><strong class="c-money c-largetitle">KES {{ invoice.balance|floatformat:2|intcomma }}</strong></p>
+        {% if not checkout_enabled %}
+        <div class="c-alert c-alert--warn" role="status">
+            {% include 'includes/icon.html' with name='alert-triangle' class='c-alert__icon' %}
+            <p class="c-alert__title">Online payments are unavailable</p>
+            <p class="c-alert__body">Check your invoice history for any earlier payment. Do not send money by any method that this page has not shown you.</p>
+        </div>
+        {% elif intent.allocation_id %}
+        <div class="c-alert c-alert--ok" role="status">
+            {% include 'includes/icon.html' with name='check-circle' class='c-alert__icon' %}
+            <p class="c-alert__title">Sandbox payment verified</p>
+            <p class="c-alert__body">This was a test. No real money moved.</p>
+        </div>
+        {% elif invoice.balance <= 0 %}
+        <p class="u-muted">This invoice has no outstanding balance.</p>
+        {% elif invoice.status == "cancelled" or invoice.status == "draft" %}
+        <p class="u-muted">This invoice cannot be paid.</p>
+        {% else %}
+        <div class="c-alert c-alert--warn" role="status">
+            {% include 'includes/icon.html' with name='alert-triangle' class='c-alert__icon' %}
+            <p class="c-alert__title">Test environment</p>
+            <p class="c-alert__body">Use simulated payment methods only. The payment engine confirms the outcome. No real money moves.</p>
+        </div>
+        <form method="post" class="o-cluster">
+            {% csrf_token %}
+            <button class="c-button c-button--primary" name="action" value="start" type="submit">{% if intent.checkout_id %}Continue to secure checkout{% else %}Open secure checkout{% endif %}</button>
+            {% if intent %}<button class="c-button" name="action" value="refresh" type="submit">Check payment status</button>{% endif %}
+        </form>
+        {% endif %}
+    </div>
+    <div class="c-panel__foot o-cluster">
+        {% if invoice.application_id %}<a class="c-button c-button--sm" href="{% url 'policies:application_detail' invoice.application_id %}">Return to application</a>{% endif %}
+        <a class="c-button c-button--sm c-button--quiet" href="{% url 'billing:invoice_detail' invoice.pk %}">Back to invoice</a>
+    </div>
 </section>
 {% endblock %}

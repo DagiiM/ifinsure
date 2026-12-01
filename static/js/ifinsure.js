@@ -45,6 +45,32 @@
     if (b) { e.preventDefault(); if (history.length > 1) history.back(); else window.location.href = b.getAttribute("href") || "/"; }
   });
 
+
+  /* data-app="print": opens the print dialog without an inline handler. */
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest('[data-app="print"]')) { e.preventDefault(); window.print(); }
+  });
+
+  /* data-reveal-when="name=value": shown only while that radio/select value is chosen. */
+  (function () {
+    var targets = document.querySelectorAll("[data-reveal-when]");
+    if (!targets.length) return;
+    function current(name) {
+      var r = document.querySelector('input[name="' + name + '"]:checked');
+      if (r) return r.value;
+      var s = document.querySelector('select[name="' + name + '"]');
+      return s ? s.value : "";
+    }
+    function sync() {
+      targets.forEach(function (t) {
+        var parts = t.getAttribute("data-reveal-when").split("=");
+        t.hidden = current(parts[0]) !== parts[1];
+      });
+    }
+    document.addEventListener("change", sync);
+    sync();
+  })();
+
   /* ---- global search ---- */
   var dlg = document.getElementById("app-search");
   if (!dlg) return;

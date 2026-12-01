@@ -1,14 +1,14 @@
-{# One form field: label, hint, control, errors. Usage: {% include 'includes/field.html' with field=form.email hint="optional extra hint" %} #}
+{% load humanize %}{# One form field: label, hint, control, errors. Usage: {% include 'includes/field.html' with field=form.email hint="optional extra hint" %} #}
 {% if field.is_hidden %}{{ field }}{% elif field.widget_type == 'checkbox' %}
 <div class="c-field">
     <label class="c-check" for="{{ field.id_for_label }}">{{ field }}<span class="c-check__text">{{ field.label }}</span></label>
-    {% if hint or field.help_text %}<p class="c-field__hint" id="{{ field.auto_id }}_helptext">{{ hint|default:field.help_text }}</p>{% endif %}
+    {% if hint or field.help_text %}<p class="c-field__hint" id="{{ field.auto_id }}_helptext">{{ hint|default:field.help_text }}{% if hint_amount %} KES {{ hint_amount|intcomma }}{% endif %}</p>{% endif %}
     {% for error in field.errors %}<p class="c-field__error">{{ error }}</p>{% endfor %}
 </div>
 {% else %}
 <div class="c-field">
     <label class="c-field__label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="c-field__optional">optional</span>{% endif %}</label>
-    {% if hint or field.help_text %}<p class="c-field__hint" id="{{ field.auto_id }}_helptext">{{ hint|default:field.help_text }}</p>{% endif %}
+    {% if hint or field.help_text %}<p class="c-field__hint" id="{{ field.auto_id }}_helptext">{{ hint|default:field.help_text }}{% if hint_amount %} KES {{ hint_amount|intcomma }}{% endif %}</p>{% endif %}
     {{ field }}
     {% for error in field.errors %}<p class="c-field__error">{{ error }}</p>{% endfor %}
 </div>

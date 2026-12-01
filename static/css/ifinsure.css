@@ -16,3 +16,9 @@
 
 /* Sidebar badge sits at the end of the row */
 .c-sidebar__item .c-badge { margin-inline-start: auto; }
+
+/* Native <progress>, so no inline width is needed under a strict CSP. */
+.app-progress { appearance: none; -webkit-appearance: none; inline-size: 100%; block-size: 0.5rem; border: 0; border-radius: var(--radius-round); background-color: var(--color-bg-sunken); overflow: hidden; }
+.app-progress::-webkit-progress-bar { background-color: var(--color-bg-sunken); }
+.app-progress::-webkit-progress-value { background-color: var(--color-bg-accent); border-radius: var(--radius-round); }
+.app-progress::-moz-progress-bar { background-color: var(--color-bg-accent); border-radius: var(--radius-round); }
