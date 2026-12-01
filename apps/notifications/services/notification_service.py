@@ -242,21 +242,15 @@ class NotificationService:
         return prefs
     
     def _queue_delivery(self, notification, channel):
-        """
-        Queue notification for delivery through specified channel.
-        
-        In a production system, this would use Celery or similar.
-        For now, we deliver synchronously.
-        """
-        from .delivery_service import DeliveryService
-        
-        try:
-            DeliveryService().deliver(notification, channel)
-        except Exception as e:
-            logger.error(f"Failed to deliver notification {notification.id}: {e}")
-            notification.delivery_status = 'failed'
-            notification.delivery_error = str(e)
-            notification.save(update_fields=['delivery_status', 'delivery_error'])
+        """Persist intent in the same transaction as the notification."""
+        if channel == "email":
+            from .outbox_service import enqueue
+            enqueue(notification)
+        else:
+            # SMS/push providers are not configured. Never claim a fake send.
+            notification.delivery_status = "failed"
+            notification.delivery_error = "Delivery channel not configured"
+            notification.save(update_fields=["delivery_status", "delivery_error"])
 
 
 # Import models for Q object

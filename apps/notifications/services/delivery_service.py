@@ -45,7 +45,7 @@ class DeliveryService:
             success = method(notification)
             
             if success:
-                notification.delivery_status = 'delivered'
+                notification.delivery_status = 'sent' if channel == 'email' else 'delivered'
                 notification.delivered_at = timezone.now()
             else:
                 notification.delivery_status = 'failed'
@@ -54,9 +54,9 @@ class DeliveryService:
             return success
             
         except Exception as e:
-            logger.error(f"Delivery failed for notification {notification.id}: {e}")
+            logger.error("Delivery failed for notification %s", notification.id)
             notification.delivery_status = 'failed'
-            notification.delivery_error = str(e)
+            notification.delivery_error = 'Delivery outcome requires review'
             notification.save(update_fields=['delivery_status', 'delivery_error'])
             return False
     
@@ -94,7 +94,7 @@ class DeliveryService:
                 'noreply@ifinsure.com'
             )
             
-            send_mail(
+            accepted = send_mail(
                 subject=subject,
                 message=plain_message,
                 from_email=from_email,
@@ -103,11 +103,10 @@ class DeliveryService:
                 fail_silently=False,
             )
             
-            logger.info(f"Email sent to {recipient.email} for notification {notification.id}")
-            return True
+            return accepted == 1
             
         except Exception as e:
-            logger.error(f"Email send failed: {e}")
+            logger.error("Email send failed for notification %s", notification.id)
             raise
     
     def _send_sms(self, notification):
@@ -134,8 +133,7 @@ class DeliveryService:
         #     to=phone
         # )
         
-        logger.info(f"SMS would be sent to {phone}: {notification.message[:50]}...")
-        return True
+        return False
     
     def _send_push(self, notification):
         """
@@ -155,8 +153,7 @@ class DeliveryService:
         # )
         # messaging.send(message)
         
-        logger.info(f"Push notification would be sent: {notification.title}")
-        return True
+        return False
     
     def _mark_delivered(self, notification):
         """Mark in-app notification as delivered."""

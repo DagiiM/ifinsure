@@ -128,7 +128,7 @@ services:
       --keep-alive 5
       --max-requests 10000
       --max-requests-jitter 1000
-            --error-logfile -
+      --error-logfile -
       --capture-output
       --enable-stdio-inheritance
     healthcheck:
@@ -142,6 +142,34 @@ services:
       options:
         max-size: "50m"
         max-file: "5"
+
+  # ===========================================================================
+  # PostgreSQL-backed email outbox (one lightweight worker)
+  # ===========================================================================
+  notification-worker:
+    image: ifinsure:latest
+    restart: unless-stopped
+    env_file:
+      - ../.env.production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      DB_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_healthy
+    networks:
+      - ifinsure_network
+    command: python manage.py deliver_notifications
+    mem_limit: 256m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
 
   # ===========================================================================
   # Celery Worker (Background Tasks)

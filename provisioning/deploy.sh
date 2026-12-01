@@ -884,7 +884,7 @@ start_application() {
     cd "$PROJECT_ROOT"
     
     log_step "Starting application with Gunicorn..."
-    dc_cmd up -d app
+    dc_cmd up -d app notification-worker
     
     # Wait for application to be ready
     log_step "Waiting for application to be ready..."
