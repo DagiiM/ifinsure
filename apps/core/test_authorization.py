@@ -10,7 +10,7 @@ class AssignedTicketAuthorizationTests(TestCase):
         self.owner = User.objects.create_user(email="assigned@example.test", password="test-pass-123", user_type="agent")
         self.other = User.objects.create_user(email="unassigned@example.test", password="test-pass-123", user_type="agent")
         self.agent, _ = AgentProfile.objects.get_or_create(user=self.owner)
-        self.ticket = Ticket.objects.create(ticket_type="general", subject="Private ticket", assigned_to=self.agent, status="assigned")
+        self.ticket = Ticket.objects.create(ticket_type="policy", subject="Private ticket", assigned_to=self.agent, status="assigned")
     def test_other_agent_cannot_add_note(self):
         with self.assertRaises(PermissionDenied):
             TicketService(user=self.other).add_note(self.ticket, "Forbidden")

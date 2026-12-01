@@ -13,12 +13,8 @@ def create_user_profile(sender, instance, created, **kwargs):
         Profile.objects.create(user=instance)
 
 
-@receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
-    """Save the profile when user is saved."""
-    if hasattr(instance, 'profile'):
-        instance.profile.save()
-
+# Profiles are saved explicitly by AccountService. Saving a User must not
+# overwrite a cached, stale related Profile (including on last-login updates).
 
 @receiver(post_save, sender=User)
 def manage_agent_profile(sender, instance, created, **kwargs):

@@ -62,7 +62,7 @@ def resolve_file(user, name):
 def file_response(request, obj, file, public, field):
     # Confirm the path is inside MEDIA_ROOT even for a symlink or legacy record.
     root = Path(settings.MEDIA_ROOT).resolve()
-    path = Path(file.path).resolve()
+    path = (root / file.name).resolve()
     if not path.is_relative_to(root) or not path.is_file():
         raise Http404
     filename = PurePosixPath(file.name).name

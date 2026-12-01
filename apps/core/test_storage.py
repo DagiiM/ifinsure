@@ -22,7 +22,7 @@ class StorageGatewayTests(TestCase):
         self.path.write_bytes(b"test-file")
         profile, _ = Profile.objects.get_or_create(user=self.owner)
         profile.avatar.name = self.name
-        profile.save()
+        profile.save(update_fields=["avatar"])
         self.url = reverse("protected_media", kwargs={"name": self.name})
 
     def test_anonymous_and_other_user_denied(self):
