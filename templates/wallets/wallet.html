@@ -7,7 +7,7 @@
 <div class="page-header">
     <div class="page-header-content">
         <h1 class="page-title">My Wallet</h1>
-        <p class="page-subtitle">Manage your funds, deposits, and transaction history</p>
+        <p class="page-subtitle">Review historical wallet records. Funding and withdrawals are unavailable pending reconciliation.</p>
     </div>
 </div>
 
@@ -20,19 +20,14 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
                 </svg>
             </div>
-            <span class="wallet-balance-label">Available Balance</span>
+            <span class="wallet-balance-label">Recorded balance (not spendable)</span>
         </div>
         <div class="wallet-balance-amount">
             <span class="wallet-currency">{{ wallet.currency }}</span>
             <span class="wallet-amount">{{ wallet.balance|floatformat:2|intcomma }}</span>
         </div>
         <div class="wallet-balance-actions">
-            <a href="{% url 'wallets:deposit' %}" class="btn btn-primary">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                </svg>
-                Deposit Funds
-            </a>
+            <button class="btn btn-primary" type="button" disabled>Funding unavailable</button>
             <a href="{% url 'wallets:transactions' %}" class="btn btn-outline">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
@@ -100,7 +95,7 @@
                 </div>
                 <span class="wallet-pending-status status-{{ deposit.status }}">{{ deposit.get_status_display }}</span>
                 {% if deposit.status == 'awaiting_proof' %}
-                <a href="{% url 'wallets:deposit_proof' payment_ref=deposit.reference %}" class="btn btn-sm btn-primary">Upload Proof</a>
+                <span>Pending reconciliation</span>
                 {% endif %}
             </div>
             {% endfor %}
@@ -150,7 +145,7 @@
             </svg>
             <h4>No transactions yet</h4>
             <p>Make your first deposit to get started</p>
-            <a href="{% url 'wallets:deposit' %}" class="btn btn-primary">Deposit Funds</a>
+            <button class="btn btn-primary" type="button" disabled>Funding unavailable</button>
         </div>
         {% endif %}
     </div>
@@ -164,7 +159,7 @@
 
 /* Balance Card */
 .wallet-balance-card {
-    background: linear-gradient(135deg, var(--color-primary-600), var(--color-primary-800));
+    background: var(--color-primary-700);
     border-radius: 20px;
     padding: 2rem;
     color: white;

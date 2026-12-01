@@ -15,14 +15,16 @@
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <link rel="stylesheet" href="{% static 'css/components.css' %}">
     <link rel="stylesheet" href="{% static 'css/global-resources.css' %}">
+    <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     {% if user.is_authenticated %}
         {% include 'includes/sidebar.html' %}
         {% include 'includes/header.html' %}
         
-        <main class="main-content">
+        <main class="main-content" id="main-content" tabindex="-1">
             {% include 'includes/messages.html' %}
             
             {% block breadcrumbs %}{% endblock %}
@@ -30,7 +32,7 @@
             {% block content %}{% endblock %}
         </main>
     {% else %}
-        <main class="auth-layout">
+        <main class="auth-layout" id="main-content" tabindex="-1">
             {% include 'includes/messages.html' %}
             {% block auth_content %}{% endblock %}
         </main>

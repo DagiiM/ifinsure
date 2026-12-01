@@ -4,37 +4,33 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Auto-dismiss alerts after 5 seconds
-    const alerts = document.querySelectorAll('.alert');
-    alerts.forEach(function(alert) {
-        setTimeout(function() {
-            alert.style.transition = 'opacity 0.3s ease';
-            alert.style.opacity = '0';
-            setTimeout(function() {
-                alert.remove();
-            }, 300);
-        }, 5000);
-    });
-    
+    // Keep important transactional feedback visible until the next navigation.
+
     // Mobile sidebar toggle
     const sidebarToggle = document.getElementById('sidebar-toggle');
     const sidebar = document.querySelector('.sidebar');
     
     if (sidebarToggle && sidebar) {
+        function setSidebar(open) {
+            sidebar.classList.toggle('open', open);
+            sidebarToggle.setAttribute('aria-expanded', String(open));
+            sidebar.inert = window.innerWidth <= 768 && !open;
+        }
+        setSidebar(false);
         // Show toggle on mobile
         if (window.innerWidth <= 768) {
             sidebarToggle.style.display = 'inline-flex';
         }
         
         sidebarToggle.addEventListener('click', function() {
-            sidebar.classList.toggle('open');
+            setSidebar(!sidebar.classList.contains('open'));
         });
         
         // Close sidebar when clicking outside on mobile
         document.addEventListener('click', function(e) {
             if (window.innerWidth <= 768) {
                 if (!sidebar.contains(e.target) && !sidebarToggle.contains(e.target)) {
-                    sidebar.classList.remove('open');
+                    setSidebar(false);
                 }
             }
         });
@@ -43,13 +39,22 @@ document.addEventListener('DOMContentLoaded', function() {
         window.addEventListener('resize', function() {
             if (window.innerWidth <= 768) {
                 sidebarToggle.style.display = 'inline-flex';
+                setSidebar(sidebar.classList.contains('open'));
             } else {
                 sidebarToggle.style.display = 'none';
-                sidebar.classList.remove('open');
+                setSidebar(false);
             }
         });
     }
     
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && sidebar && sidebar.classList.contains('open')) {
+            sidebar.classList.remove('open');
+            sidebar.inert = window.innerWidth <= 768;
+            sidebarToggle.setAttribute('aria-expanded', 'false');
+            sidebarToggle.focus();
+        }
+    });
     // Dropdown toggles
     const dropdowns = document.querySelectorAll('.dropdown');
     dropdowns.forEach(function(dropdown) {
@@ -58,6 +63,7 @@ document.addEventListener('DOMContentLoaded', function() {
             trigger.addEventListener('click', function(e) {
                 e.stopPropagation();
                 dropdown.classList.toggle('open');
+                trigger.setAttribute('aria-expanded', String(dropdown.classList.contains('open')));
             });
         }
     });
@@ -66,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('click', function() {
         dropdowns.forEach(function(dropdown) {
             dropdown.classList.remove('open');
+            dropdown.querySelector('.dropdown-trigger')?.setAttribute('aria-expanded', 'false');
         });
     });
     

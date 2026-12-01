@@ -1,10 +1,10 @@
 {% load static %}
-<aside class="sidebar">
+<aside class="sidebar" id="main-sidebar">
     <div class="sidebar-header">
         <a href="{% url 'dashboard:home' %}" class="sidebar-logo">ifinsure</a>
     </div>
     
-    <nav class="sidebar-nav">
+    <nav class="sidebar-nav" aria-label="Main navigation">
         <!-- Dashboard -->
         <a href="{% url 'dashboard:home' %}" class="sidebar-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'customer' or request.resolver_match.url_name == 'agent' or request.resolver_match.url_name == 'admin' %}active{% endif %}">
             <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -13,7 +13,7 @@
             Dashboard
         </a>
         
-        <a href="{% url 'document_library' %}" class="sidebar-link {% if request.resolver_match.url_name == 'document_library' %}active{% endif %}"{% if request.resolver_match.url_name == 'document_library' %} aria-current="page"{% endif %}>Documents</a>
+        <a href="{% url 'document_library' %}" class="sidebar-link {% if request.resolver_match.url_name == 'document_library' %}active{% endif %}"{% if request.resolver_match.url_name == 'document_library' %} aria-current="page"{% endif %}><svg aria-hidden="true" class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6l2 2h8v12H4z"/></svg>Documents</a>
         <!-- Products - Available to all -->
         <a href="{% url 'policies:products' %}" class="sidebar-link {% if 'products' in request.path %}active{% endif %}">
             <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -22,6 +22,7 @@
             Products
         </a>
         
+        {% if user.is_customer %}
         <!-- Quick Apply -->
         <a href="{% url 'policies:apply' %}" class="sidebar-link sidebar-link-highlight {% if request.resolver_match.url_name == 'apply' %}active{% endif %}">
             <svg class="sidebar-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -30,7 +31,6 @@
             Get Insurance
         </a>
         
-        {% if user.is_customer %}
         <div class="sidebar-section">
             <span class="sidebar-section-title">My Insurance</span>
         </div>

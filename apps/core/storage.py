@@ -83,14 +83,25 @@ def file_response(request, obj, file, public, field):
     response["X-Content-Type-Options"] = "nosniff"
     return response
 
-def library_rows(user):
+def library_rows(user, query='', category=''):
     rows = []
     for entry in REGISTRY:
         if not entry[4]:
             continue
-        for obj in authorized_records(entry, user).order_by("-created_at")[:100]:
+        label = apps.get_model(entry[0])._meta.verbose_name.title()
+        if category and category != label:
+            continue
+        qs = authorized_records(entry, user)
+        if query:
+            condition = Q(**{entry[1] + "__icontains": query})
+            field_names = {field.name for field in qs.model._meta.get_fields()}
+            for name in ("title", "description"):
+                if name in field_names:
+                    condition |= Q(**{name + "__icontains": query})
+            qs = qs.filter(condition)
+        for obj in qs.order_by("-created_at", "pk")[:100]:
             file = getattr(obj, entry[1])
-            rows.append({"name": PurePosixPath(file.name).name, "category": obj._meta.verbose_name.title(),
+            rows.append({"name": PurePosixPath(file.name).name, "title": getattr(obj, "title", "") or PurePosixPath(file.name).name, "category": label,
                          "description": getattr(obj, "description", ""), "created": obj.created_at,
                          "url": reverse("protected_media", kwargs={"name": file.name})})
     return sorted(rows, key=lambda row: row["created"], reverse=True)

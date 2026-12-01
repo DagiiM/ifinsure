@@ -48,7 +48,8 @@
             </form>
             {% endif %}
             
-            {% if ticket.assigned_to == agent %}
+            {% if review_url %}<a class="btn btn-primary" href="{{ review_url }}">Open insurance review</a><p>Complete the linked review to resolve this ticket.</p>{% endif %}
+            {% if can_resolve %}
             <form action="{% url 'workflow:resolve_ticket' reference=ticket.reference %}" method="post" class="resolve-form">
                 {% csrf_token %}
                 <input type="hidden" name="resolution_notes" id="resolution_notes" value="">
@@ -60,6 +61,8 @@
                 </button>
             </form>
             
+            {% endif %}
+            {% if can_escalate %}
             <form action="{% url 'workflow:escalate_ticket' reference=ticket.reference %}" method="post">
                 {% csrf_token %}
                 <input type="hidden" name="escalation_reason" value="Agent escalation">
@@ -74,15 +77,18 @@
         </div>
         
         <!-- Add Note -->
+        {% if can_note %}
         <div class="ticket-section">
             <h3>Add Note</h3>
             <form action="{% url 'workflow:add_note' reference=ticket.reference %}" method="post" class="note-form">
                 {% csrf_token %}
-                <textarea name="note" rows="3" placeholder="Add a note or update..." required></textarea>
+                <label for="ticket-note" class="form-label">Case note</label>
+                <textarea id="ticket-note" name="note" rows="3" placeholder="Add a note or update..." required></textarea>
                 <button type="submit" class="btn btn-primary btn-sm">Add Note</button>
             </form>
         </div>
         
+        {% endif %}
         <!-- Activity Timeline -->
         <div class="ticket-section">
             <h3>Activity Timeline</h3>
@@ -554,7 +560,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-600));
+    background: var(--color-primary-700);
     color: white;
     display: flex;
     align-items: center;

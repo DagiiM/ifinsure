@@ -1,25 +1,48 @@
 {% extends "base.html" %}
 {% block title %}Documents | ifinsure{% endblock %}
 {% block content %}
-<section aria-labelledby="documents-title">
-  <h1 id="documents-title">Documents</h1>
-  <p>Access your authorized insurance documents and payment evidence. Downloads are private and recorded.</p>
-  <div class="card">
+<section class="workspace" aria-labelledby="documents-title">
+  <header class="page-header">
+    <h1 id="documents-title">Documents</h1>
+    <p>Find and download the insurance records you have permission to access. Private downloads are logged.</p>
+  </header>
+  <section class="card" aria-label="Document library">
     <div class="card-body">
+      <form method="get" class="workspace-filters" role="search" aria-label="Search documents">
+        <div><label for="document-query" class="form-label">Search files</label>
+          <input id="document-query" name="q" type="search" class="form-input" maxlength="150" value="{{ query }}" placeholder="File name or title"></div>
+        <div><label for="document-category" class="form-label">Category</label>
+          <select id="document-category" class="form-select" name="category"><option value="">All categories</option>
+            {% for item in categories %}<option value="{{ item }}"{% if item == category %} selected{% endif %}>{{ item }}</option>{% endfor %}
+          </select></div>
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if query or category %}<a class="btn btn-secondary" href="{% url 'document_library' %}">Clear</a>{% endif %}
+      </form>
+      <p class="workspace-summary" role="status">{{ result_count }} matching document{{ result_count|pluralize }} · up to 100 recent files per category</p>
       {% if documents %}
-      <div class="table-responsive">
-        <table class="table">
-          <caption>Most recent authorized documents (up to 100 per category)</caption>
-          <thead><tr><th scope="col">File name</th><th scope="col">Category</th><th scope="col">Added</th><th scope="col">Action</th></tr></thead>
-          <tbody>{% for doc in documents %}<tr>
-            <td>{{ doc.name }}{% if doc.description %}<div>{{ doc.description }}</div>{% endif %}</td>
-            <td>{{ doc.category }}</td><td>{{ doc.created|date:"j M Y" }}</td>
-            <td><a class="btn btn-primary" href="{{ doc.url }}" aria-label="Download {{ doc.name }}">Download</a></td>
-          </tr>{% endfor %}</tbody>
-        </table>
-      </div>
-      {% else %}<p>No documents are available to your account. Documents added to your policies or claims will appear here.</p>{% endif %}
+      <ul class="document-list">
+        {% for doc in documents %}
+        <li class="document-row">
+          <div class="document-identity"><strong>{{ doc.title }}</strong>
+            {% if doc.title != doc.name %}<span class="text-sm text-muted">{{ doc.name }}</span>{% endif %}
+            <span class="text-sm text-muted">{{ doc.category }} · {{ doc.created|date:"j M Y" }}</span>
+            {% if doc.description %}<span class="text-sm">{{ doc.description }}</span>{% endif %}
+          </div>
+          <a class="btn btn-outline" href="{{ doc.url }}" aria-label="Download {{ doc.title }}">Download</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if page.has_other_pages %}<nav class="workspace-pagination" aria-label="Document pages">
+        {% if page.has_previous %}<a class="btn btn-secondary" href="?q={{ query|urlencode }}&amp;category={{ category|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn-secondary" href="?q={{ query|urlencode }}&amp;category={{ category|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+      </nav>{% endif %}
+      {% elif query or category %}
+        <p>No documents match your filters. Try a different search or clear the filters.</p>
+      {% else %}
+        <p>No documents are available to your account yet. Your permitted policy and claim records will appear here.</p>
+      {% endif %}
     </div>
-  </div>
+  </section>
 </section>
 {% endblock %}

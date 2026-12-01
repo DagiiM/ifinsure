@@ -134,10 +134,19 @@ class TicketDetailView(AgentRequiredMixin, BaseDetailView):
             self.object.assigned_to is None and 
             self.agent.can_handle_ticket(self.object)
         )
-        context['can_resolve'] = (
-            self.object.assigned_to == self.agent and
-            self.agent.max_level >= 3
-        )
+        from apps.workflow.services.case_service import linked_case, ACTIVE
+        from django.urls import reverse
+        relation = linked_case(self.object)
+        assigned = self.object.assigned_to_id == self.agent.pk and self.object.status in ACTIVE
+        context["can_note"] = assigned
+        context["can_resolve"] = assigned and not relation and self.agent.max_level >= 3
+        context["can_escalate"] = assigned and not relation and self.object.required_workclass_level < 5
+        if assigned and relation:
+            model, pk = relation
+            if model._meta.label_lower == "claims.claim":
+                context["review_url"] = reverse("claims:staff_detail", args=[pk])
+            else:
+                context["review_url"] = reverse("policies:application_review", args=[pk])
         return context
 
 

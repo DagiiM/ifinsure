@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Wallet funding unavailable | ifinsure{% endblock %}
+{% block content %}
+<section class="workspace"><div class="page-header"><h1>Wallet funding unavailable</h1></div>
+<div class="card"><div class="card-body"><p>Funding, transfers and legacy payment proof submissions are suspended pending payment reconciliation. Do not send money or submit additional proof.</p><p>Existing records remain available in your wallet history.</p><a class="btn btn-primary" href="{% url 'wallets:wallet' %}">Return to wallet</a></div></div></section>
+{% endblock %}

@@ -2,15 +2,19 @@
 {% load humanize %}
 {% block title %}Invoice payment | ifinsure{% endblock %}
 {% block content %}
-<section aria-labelledby="checkout-title">
-  <h1 id="checkout-title">Invoice payment</h1>
+<section class="workspace" aria-labelledby="checkout-title">
+  <div class="page-header"><h1 id="checkout-title">Invoice payment</h1><p>Review the amount and payment status before proceeding.</p></div>
   <p><a href="{% url 'billing:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a></p>
   <div class="card"><div class="card-body">
     <p>Outstanding balance</p><h2>KES {{ invoice.balance|floatformat:2|intcomma }}</h2>
     {% if not checkout_enabled %}
-      <p>Online payments are not available yet. No funds have been collected.</p>
+      <p>Online payments are currently unavailable. Check your invoice history for any prior payment. Do not send funds using an unverified method.</p>
     {% elif intent.allocation_id %}
       <p>Sandbox payment verified. This is not a live funds transaction.</p>
+    {% elif invoice.balance <= 0 %}
+      <p>This invoice has no outstanding balance.</p>
+    {% elif invoice.status == "cancelled" or invoice.status == "draft" %}
+      <p>This invoice is not payable.</p>
     {% else %}
       <p><strong>Test environment only.</strong> Use simulated payment methods. The payment engine will confirm the outcome.</p>
       <form method="post">{% csrf_token %}
@@ -19,6 +23,7 @@
       </form>
     {% endif %}
   </div></div>
+  {% if invoice.application_id %}<p><a class="btn btn-secondary" href="{% url 'policies:application_detail' invoice.application_id %}">Return to application</a></p>{% endif %}
   <p><a href="{% url 'billing:invoice_detail' invoice.pk %}">Back to invoice</a></p>
 </section>
 {% endblock %}

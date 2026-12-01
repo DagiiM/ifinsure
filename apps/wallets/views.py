@@ -79,7 +79,7 @@ class WalletTransactionsView(LoginRequiredMixin, BaseListView):
 
 class WalletDepositView(LoginRequiredMixin, BaseTemplateView):
     """Deposit funds into wallet."""
-    template_name = 'wallets/deposit.html'
+    template_name = 'wallets/unavailable.html'
     page_title = 'Deposit Funds'
     
     def get_context_data(self, **kwargs):
@@ -97,7 +97,7 @@ class WalletDepositView(LoginRequiredMixin, BaseTemplateView):
 
 class MpesaSTKView(LoginRequiredMixin, BaseTemplateView):
     """M-Pesa STK Push payment page."""
-    template_name = 'wallets/mpesa_stk.html'
+    template_name = 'wallets/unavailable.html'
     page_title = 'M-Pesa Payment'
     
     def get_context_data(self, **kwargs):
@@ -119,7 +119,7 @@ class MpesaSTKView(LoginRequiredMixin, BaseTemplateView):
 
 class MpesaStatusView(LoginRequiredMixin, BaseTemplateView):
     """Check M-Pesa payment status."""
-    template_name = 'wallets/mpesa_status.html'
+    template_name = 'wallets/unavailable.html'
     page_title = 'Payment Status'
     
     def get_context_data(self, **kwargs):
@@ -137,7 +137,7 @@ class MpesaStatusView(LoginRequiredMixin, BaseTemplateView):
 
 class DepositProofView(LoginRequiredMixin, BaseTemplateView):
     """Upload proof of payment for P2P deposits (Bank Transfer)."""
-    template_name = 'wallets/deposit_proof.html'
+    template_name = 'wallets/unavailable.html'
     page_title = 'Upload Payment Proof'
     
     def get_context_data(self, **kwargs):
@@ -164,7 +164,7 @@ class DepositProofView(LoginRequiredMixin, BaseTemplateView):
 
 class DepositProcessView(LoginRequiredMixin, BaseTemplateView):
     """Process non-proof payments."""
-    template_name = 'wallets/deposit_process.html'
+    template_name = 'wallets/unavailable.html'
     page_title = 'Processing Deposit'
     
     def get_context_data(self, **kwargs):
