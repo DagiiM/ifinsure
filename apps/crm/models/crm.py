@@ -6,6 +6,7 @@ import uuid
 from apps.core.models import BaseModel
 from decimal import Decimal
 from django.db import models
+from apps.integrations.fields import EncryptedJSONField
 from django.conf import settings
 from django.utils import timezone
 
@@ -58,7 +59,7 @@ class InsuranceProvider(BaseModel):
     # API Integration
     api_enabled = models.BooleanField(default=False)
     api_base_url = models.URLField(blank=True)
-    api_credentials = models.JSONField(default=dict, blank=True, help_text="Encrypted API credentials")
+    api_credentials = EncryptedJSONField(default=dict, blank=True, help_text="Encrypted API credentials")
     
     # Contract
     contract_start = models.DateField(null=True, blank=True)

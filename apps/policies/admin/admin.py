@@ -32,7 +32,10 @@ class PolicyAdmin(admin.ModelAdmin):
         ('Notes', {'fields': ('notes',)}),
     )
     
-    readonly_fields = ['policy_number']
+    readonly_fields = ['policy_number', 'status']
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(PolicyApplication)
@@ -59,5 +62,12 @@ class PolicyApplicationAdmin(admin.ModelAdmin):
         ('Notes', {'fields': ('notes',)}),
     )
     
-    readonly_fields = ['application_number', 'calculated_premium', 'submitted_at', 'reviewed_at', 'paid_at']
+    readonly_fields = ['application_number', 'calculated_premium', 'submitted_at', 'reviewed_at', 'paid_at',
+        'status', 'payment_status', 'convenience_fee_amount', 'premium_amount', 'total_payment_due',
+        'amount_paid', 'payment_reference', 'policy', 'reviewed_by']
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and (obj.status != "draft" or hasattr(obj, "application_invoice")):
+            return self.readonly_fields + ['applicant', 'product', 'requested_coverage', 'requested_term_months', 'payment_frequency']
+        return self.readonly_fields
 

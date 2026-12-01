@@ -35,7 +35,7 @@ class InsuranceProviderAdmin(admin.ModelAdmin):
             'fields': ('registration_number', 'ira_license', 'kra_pin', 'default_commission_rate')
         }),
         ('API Integration', {
-            'fields': ('api_enabled', 'api_base_url', 'api_credentials'),
+            'fields': ('api_enabled', 'api_base_url'),
             'classes': ('collapse',)
         }),
         ('Contract', {

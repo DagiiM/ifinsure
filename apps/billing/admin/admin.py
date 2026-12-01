@@ -39,7 +39,12 @@ class InvoiceAdmin(admin.ModelAdmin):
         ('Details', {'fields': ('description', 'notes')}),
     )
     
-    readonly_fields = ['invoice_number', 'paid_amount']
+    readonly_fields = ['invoice_number', 'paid_amount', 'status']
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and (obj.application_id or hasattr(obj, "ifinpay_checkout")):
+            return self.readonly_fields + ["customer", "policy", "amount", "is_active"]
+        return self.readonly_fields
 
 
 @admin.register(Payment)

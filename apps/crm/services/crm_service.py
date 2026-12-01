@@ -42,6 +42,9 @@ class CRMService(BaseService):
             if self.model.objects.filter(email=email).exists():
                 raise ValueError(f'Customer with email {email} already exists')
         
+        extra_fields.setdefault("lifecycle_stage", "lead")
+        if self._current_user and self._current_user.is_agent:
+            extra_fields["assigned_agent"] = self._current_user
         customer = self.create(
             customer_type=customer_type,
             email=email,
@@ -49,7 +52,6 @@ class CRMService(BaseService):
             first_name=first_name,
             last_name=last_name,
             company_name=company_name,
-            lifecycle_stage='lead',
             **extra_fields
         )
         

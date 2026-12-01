@@ -13,6 +13,9 @@ from django.db import transaction
 from django.core.exceptions import ObjectDoesNotExist, ValidationError, PermissionDenied
 from django.http import Http404
 import logging
+import json
+from django.core.serializers.json import DjangoJSONEncoder
+from django.db.models import Model
 
 logger = logging.getLogger(__name__)
 
@@ -389,14 +392,27 @@ class BaseService:
             if not log_user:
                 return
             
-            log_changes = changes or details
+            def scrub(value):
+                if isinstance(value, dict):
+                    return {k: ("[redacted]" if str(k).lower() in {
+                        "credentials", "api_credentials", "webhook_secret", "password", "api_key",
+                        "secret_key", "token", "authorization"
+                    } else scrub(v)) for k, v in value.items()}
+                if isinstance(value, (list, tuple)):
+                    return [scrub(v) for v in value]
+                if isinstance(value, Model):
+                    return {"model": value._meta.label, "pk": str(value.pk)}
+                return value
+            log_changes = json.loads(json.dumps(scrub(changes or details), cls=DjangoJSONEncoder))
             
-            AuditLog.log_action(
-                user=log_user,
-                action=action.upper(),
-                obj=instance,
-                changes=log_changes
-            )
+            # Keep a logging failure from marking the business transaction for rollback.
+            with transaction.atomic():
+                AuditLog.log_action(
+                    user=log_user,
+                    action=action.upper(),
+                    obj=instance,
+                    changes=log_changes
+                )
         except Exception as e:
             logger.warning(f'Failed to log audit: {e}')
     

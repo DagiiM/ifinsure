@@ -300,6 +300,15 @@ class CRMDashboardView(StaffRequiredMixin, BaseTemplateView):
         context['conversion_rate'] = stats['conversion_rate']
         context['leads_by_status'] = stats['leads_by_status']
         
+        if self.request.user.is_agent and not self.request.user.is_superuser:
+            customers = _customer_scope(Customer.objects.all(), self.request.user)
+            leads = _lead_scope(Lead.objects.all(), self.request.user)
+            context['customer_count'] = customers.count()
+            context['active_customers'] = customers.filter(lifecycle_stage='active').count()
+            context['lead_count'] = leads.count()
+            context['conversion_rate'] = 100 * leads.filter(status='won').count() / context['lead_count'] if context['lead_count'] else 0
+            context['leads_by_status'] = {status: leads.filter(status=status).count() for status, _ in Lead.STATUS_CHOICES}
+
         # Additional counts
         context['provider_count'] = InsuranceProvider.objects.filter(is_active=True).count()
         context['product_count'] = InsuranceProduct.objects.filter(is_active=True).count()

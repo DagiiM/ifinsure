@@ -56,7 +56,10 @@ class ClaimAdmin(admin.ModelAdmin):
         )}),
     )
     
-    readonly_fields = ['claim_number', 'submitted_at', 'reviewed_at']
+    readonly_fields = ['claim_number', 'submitted_at', 'reviewed_at', 'status', 'approved_amount', 'paid_amount', 'reviewed_by']
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(ClaimDocument)

@@ -68,12 +68,15 @@ class InsuranceLifecycleTests(TestCase):
         policy.save(update_fields=["status"])
         claim = claim_service.create_claim(self.customer, policy, today, "Loss", Decimal("100"))
         claim = claim_service.submit_claim(claim)
+        claim.refresh_from_db()
+        self.assertEqual(claim.status, "submitted")
         self.assertEqual(claim.status_history.count(), 1)
         reviewer = ClaimService(user=self.agent)
         claim = reviewer.assign_adjuster(claim, self.agent)
         with self.assertRaises(PermissionDenied):
             ClaimService(user=self.other).approve_claim(claim, Decimal("100"))
         claim = reviewer.approve_claim(claim, Decimal("100"))
+        claim.refresh_from_db()
         self.assertEqual(claim.status, "approved")
         with self.assertRaises(ValueError):
             reviewer.mark_paid(claim, Decimal("100"))
