@@ -2,7 +2,7 @@ name: Native pool benchmark
 on:
   push:
     branches: [main]
-    paths: ['config/settings/db_pool.py', 'requirements/production.txt', '.github/workflows/performance-pool.yml']
+    paths: ['config/settings/db_pool.py', 'requirements/production.txt', 'provisioning/docker-compose.yml', 'provisioning/load/run.sh', '.github/workflows/performance-pool.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
           PERF_POOL=false PERF_SIZE=4 PERF_PROFILE=api:500 bash provisioning/load/run.sh
           rc=$?
           set -e
-          mv perf-results persistent-results
+          test -d perf-results && mv perf-results persistent-results || mkdir persistent-results
           echo "$rc" > persistent-results/run-exit-code
           sudo rm -rf media staticfiles logs certbot
       - name: Bounded native pool (same runner)
@@ -28,7 +28,7 @@ jobs:
           PERF_POOL=true PERF_SIZE=4 PERF_PROFILE=api:500 bash provisioning/load/run.sh
           rc=$?
           set -e
-          mv perf-results pooled-results
+          test -d perf-results && mv perf-results pooled-results || mkdir pooled-results
           echo "$rc" > pooled-results/run-exit-code
       - name: Check benchmark evidence
         run: |

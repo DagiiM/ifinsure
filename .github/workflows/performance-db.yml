@@ -1,0 +1,44 @@
+name: Large dataset query profiling
+on:
+  push:
+    branches: [main]
+    paths: ['provisioning/load/profile_db.py', 'apps/dashboard/read_model.py', '.github/workflows/performance-db.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ifinsure
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: ifinsure
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ifinsure"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      CI_DATABASE: postgres
+      DB_HOST: 127.0.0.1
+      DB_NAME: ifinsure
+      DB_USER: ifinsure
+      DB_PASSWORD: ci-only-password
+      IFINSURE_DISPOSABLE_CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements/development.txt -r requirements/production.txt
+      - run: python manage.py migrate --noinput --settings=config.settings.ci
+      - run: python manage.py shell --settings=config.settings.ci < provisioning/load/profile_db.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: database-query-plans
+          path: db-profile-results.json
+          if-no-files-found: ignore

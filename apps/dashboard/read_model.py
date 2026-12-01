@@ -8,7 +8,7 @@ from apps.policies.models import Policy
 from apps.claims.models import Claim
 from apps.billing.models import Invoice
 
-def customer_summary(user_id):
+def customer_summary_queryset(user_id):
     today = timezone.localdate()
     policies = Policy.objects.filter(customer_id=OuterRef("pk"), is_active=True, status="active").order_by().values("customer_id")
     claims = Claim.objects.filter(claimant_id=OuterRef("pk"), is_active=True,
@@ -29,4 +29,7 @@ def customer_summary(user_id):
         "total_due": money(invoices, Sum(F("amount")-F("paid_amount"), filter=Q(status__in=("pending","partial","overdue")))),
         "overdue_count": count(invoices, Q(status="overdue")),
     }
-    return get_user_model().objects.filter(pk=user_id, is_active=True).annotate(**fields).values(*fields).first()
+    return get_user_model().objects.filter(pk=user_id, is_active=True).annotate(**fields).values(*fields)
+
+def customer_summary(user_id):
+    return customer_summary_queryset(user_id).first()
