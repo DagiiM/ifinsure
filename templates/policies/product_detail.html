@@ -1,129 +1,56 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
 {% block title %}{{ product.name }} - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div class="breadcrumbs">
-        <a href="{% url 'policies:products' %}">Products</a>
-        <span>/</span>
-        <span>{{ product.name }}</span>
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'policies:products' %}">Products</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">{{ product.name }}</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">{{ product.get_category_display }}</p>
+        <h1 class="c-page-head__title">{{ product.name }}</h1>
     </div>
-    <h1>{{ product.name }}</h1>
-    <p>
-        <span class="badge badge-default">{{ product.get_category_display }}</span>
-    </p>
+</header>
+<div class="o-split o-split--end">
+    <div class="o-stack">
+        <section class="c-panel" aria-labelledby="about-title">
+            <div class="c-panel__head"><h2 class="c-panel__title" id="about-title">About this product</h2></div>
+            <div class="c-panel__body o-stack"><p class="c-prose">{{ product.description }}</p></div>
+        </section>
+        <section class="c-panel" aria-labelledby="coverage-title">
+            <div class="c-panel__head"><h2 class="c-panel__title" id="coverage-title">Coverage</h2></div>
+            <dl class="c-panel__body c-kv">
+        <dt class="c-kv__key">Minimum coverage</dt><dd class="c-kv__value">KES {{ product.min_coverage|intcomma }}</dd>
+        <dt class="c-kv__key">Maximum coverage</dt><dd class="c-kv__value">KES {{ product.max_coverage|intcomma }}</dd>
+        <dt class="c-kv__key">Base premium</dt><dd class="c-kv__value">{% include 'includes/product_price.html' %}</dd>
+        <dt class="c-kv__key">Term options</dt><dd class="c-kv__value">{{ product.min_term_months }} to {{ product.max_term_months }} months</dd>
+    </dl>
+        </section>
+        {% if product.features %}
+        <section class="c-panel" aria-labelledby="features-title">
+            <div class="c-panel__head"><h2 class="c-panel__title" id="features-title">Features</h2></div>
+            <ul class="c-panel__body c-prose">{% for feature in product.features %}<li>{{ feature }}</li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+        {% if product.terms_and_conditions %}
+        <section class="c-panel" aria-labelledby="terms-title">
+            <div class="c-panel__head"><h2 class="c-panel__title" id="terms-title">Terms and conditions</h2></div>
+            <div class="c-panel__body c-prose c-prose--sm">{{ product.terms_and_conditions|linebreaks }}</div>
+        </section>
+        {% endif %}
+    </div>
+    <section class="c-panel" aria-labelledby="start-title">
+        <div class="c-panel__head"><h2 class="c-panel__title" id="start-title">Get started</h2></div>
+        <div class="c-panel__body o-stack">
+            <p><span class="u-muted u-text-sm">Starting from</span><br>{% include 'includes/product_price.html' %}</p>
+            <a href="{% url 'policies:apply' %}?product={{ product.pk }}" class="c-button c-button--primary c-button--lg c-button--block">Apply now</a>
+            <p class="u-muted u-text-sm">The price shown is a starting figure. Your premium is calculated from the cover and term you choose, and confirmed during review.</p>
+        </div>
+    </section>
 </div>
-
-<div class="grid grid-3 gap-6">
-    <!-- Product Details -->
-    <div class="card" style="grid-column: span 2;">
-        <div class="card-header">
-            <h4>Product Details</h4>
-        </div>
-        <div class="card-body">
-            <p class="mb-6">{{ product.description }}</p>
-            
-            <h5>Coverage Details</h5>
-            <div class="profile-grid mb-6">
-                <div class="profile-item">
-                    <span class="profile-label">Minimum Coverage</span>
-                    <span class="profile-value">KES {{ product.min_coverage|intcomma }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Maximum Coverage</span>
-                    <span class="profile-value">KES {{ product.max_coverage|intcomma }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Base Premium</span>
-                    <span class="profile-value">KES {{ product.base_premium|intcomma }}/year</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Term Options</span>
-                    <span class="profile-value">{{ product.min_term_months }} - {{ product.max_term_months }} months</span>
-                </div>
-            </div>
-            
-            {% if product.features %}
-            <h5>Features</h5>
-            <ul class="mb-4">
-                {% for feature in product.features %}
-                <li>{{ feature }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-            
-            {% if product.terms_and_conditions %}
-            <h5>Terms & Conditions</h5>
-            <p class="text-sm text-muted">{{ product.terms_and_conditions|linebreaks }}</p>
-            {% endif %}
-        </div>
-    </div>
-    
-    <!-- Apply Card -->
-    <div class="card">
-        <div class="card-header">
-            <h4>Get Started</h4>
-        </div>
-        <div class="card-body">
-            <div class="text-center mb-4">
-                <div class="text-sm text-muted">Starting from</div>
-                <div class="text-2xl font-bold text-primary">
-                    KES {{ product.base_premium|intcomma }}
-                </div>
-                <div class="text-sm text-muted">per year</div>
-            </div>
-            
-            <a href="{% url 'policies:apply' %}?product={{ product.pk }}" class="btn btn-primary btn-block btn-lg mb-4">
-                Apply Now
-            </a>
-            
-            <ul class="text-sm text-muted" style="list-style: none; padding: 0;">
-                <li class="flex items-center gap-2 mb-2">
-                    <span style="color: var(--color-success);">✓</span>
-                    Quick online application
-                </li>
-                <li class="flex items-center gap-2 mb-2">
-                    <span style="color: var(--color-success);">✓</span>
-                    Fast approval process
-                </li>
-                <li class="flex items-center gap-2 mb-2">
-                    <span style="color: var(--color-success);">✓</span>
-                    Flexible payment options
-                </li>
-                <li class="flex items-center gap-2">
-                    <span style="color: var(--color-success);">✓</span>
-                    24/7 claims support
-                </li>
-            </ul>
-        </div>
-    </div>
-</div>
-
-<style>
-.profile-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--spacing-4);
-}
-
-.profile-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-1);
-}
-
-.profile-label {
-    font-size: var(--font-size-xs);
-    color: var(--color-gray-500);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.profile-value {
-    font-size: var(--font-size-base);
-    color: var(--color-gray-900);
-}
-</style>
 {% endblock %}

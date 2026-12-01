@@ -239,7 +239,7 @@ class CartCheckoutView(BaseView):
         
         if cart.is_empty():
             messages.warning(request, 'Your cart is empty.')
-            return redirect('policies:public_products')
+            return redirect('policies:products')
         
         if not request.user.is_authenticated:
             # Store cart and redirect to login
@@ -265,7 +265,7 @@ class ApplyFromCartView(CustomerRequiredMixin, BaseTemplateView):
         
         if cart.is_empty():
             messages.warning(request, 'Your cart is empty.')
-            return redirect('policies:public_products')
+            return redirect('policies:products')
         
         # Create applications for each cart item
         created = 0

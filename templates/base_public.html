@@ -26,6 +26,7 @@
                 <a class="c-site-header__link" href="{% url 'core:sitemap' %}">Sitemap</a>
             </nav>
             <div class="o-cluster c-site-header__actions">
+                {% block header_extra %}{% endblock %}
                 {% if user.is_authenticated %}
                 <a class="c-button c-button--primary" href="{% url 'dashboard:home' %}">Dashboard</a>
                 {% else %}

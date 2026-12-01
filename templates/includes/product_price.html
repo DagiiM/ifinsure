@@ -1,0 +1,1 @@
+{% load humanize %}{% if product.premium_type == 'fixed' %}<strong class="c-money">KES {{ product.base_premium|intcomma }}</strong>{% elif product.premium_type == 'percentage' %}<strong class="c-money">{{ product.base_premium|floatformat:"-2" }}%</strong> <span class="u-muted u-text-sm">of the cover amount</span>{% else %}<strong>Calculated from your details</strong>{% endif %}
