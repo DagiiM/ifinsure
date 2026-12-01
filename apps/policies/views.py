@@ -442,6 +442,12 @@ class ApplicationDetailView(CustomerRequiredMixin, BaseDetailView):
         
         if 'submit' in request.POST and application.status == 'draft':
             try:
+                from apps.policies.services import ApplicationPaymentService
+                payment_service = ApplicationPaymentService(user=request.user)
+                application, invoice = payment_service.prepare_application(application)
+                if invoice and not payment_service.can_submit_application(application)[0]:
+                    messages.info(request, 'Complete verified payment, then return to submit your application.')
+                    return redirect('billing:pay', invoice_pk=invoice.pk)
                 policy_service.submit_application(application)
                 messages.success(request, 'Application submitted successfully!')
             except ValueError as e:

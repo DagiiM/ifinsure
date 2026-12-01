@@ -36,6 +36,11 @@ class Invoice(BaseModel):
         blank=True
     )
     
+    application = models.OneToOneField(
+        'policies.PolicyApplication', on_delete=models.PROTECT,
+        related_name='application_invoice', null=True, blank=True
+    )
+
     # Status and dates
     status = models.CharField(
         max_length=20,

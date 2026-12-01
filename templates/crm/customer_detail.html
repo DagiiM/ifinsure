@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Customer {{ customer.customer_number }}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="breadcrumbs"><a href="{% url 'crm:customer_list' %}">Customers</a><span>/</span>{{ customer.customer_number }}</div><h1>{{ customer }}</h1><p>{{ customer.get_lifecycle_stage_display }} · {{ customer.customer_number }}</p></div>
+<section class="card mb-4"><div class="card-header"><h4>Contact details</h4></div><div class="card-body"><dl><dt>Email</dt><dd>{{ customer.email|default:"Not provided" }}</dd><dt>Phone</dt><dd>{{ customer.phone|default:"Not provided" }}</dd><dt>Assigned agent</dt><dd>{{ customer.assigned_agent|default:"Unassigned" }}</dd></dl></div></section>
+<section class="card mb-4"><div class="card-header"><h4>Policies</h4></div><div class="card-body">{% for policy in policies %}<p><a href="{% url 'policies:detail' policy.pk %}">{{ policy.policy_number }}</a> · {{ policy.get_status_display }}</p>{% empty %}<p class="text-muted">No accessible policies.</p>{% endfor %}</div></section>
+<section class="card"><div class="card-header"><h4>Documents</h4></div><div class="card-body">{% for document in documents %}<p><a href="{% url 'protected_media' document.file.name %}">{{ document.title|default:document.file.name }}</a></p>{% empty %}<p class="text-muted">No accessible documents.</p>{% endfor %}</div></section>
+{% endblock %}

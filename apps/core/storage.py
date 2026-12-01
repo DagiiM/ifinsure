@@ -18,7 +18,7 @@ from django.urls import reverse
 REGISTRY = (
     ("claims.ClaimDocument", "file", ("claim__claimant", "claim__assigned_adjuster"), False, True),
     ("policies.PolicyDocument", "file", ("policy__customer", "policy__agent"), False, True),
-    ("crm.CustomerDocument", "file", ("customer__user",), False, True),
+    ("crm.CustomerDocument", "file", ("customer__user", "customer__assigned_agent"), False, True),
     ("payments.PaymentProof", "proof_image", ("payment__user",), False, True),
     ("crm.Communication", "attachment", ("performed_by",), False, False),
     ("crm.InsuranceProvider", "contract_document", (), False, True),

@@ -63,7 +63,7 @@ class ClaimDetailView(CustomerRequiredMixin, BaseDetailView):
     
     def get_queryset(self):
         return Claim.objects.filter(
-            claimant=self.request.user
+            claimant=self.request.user, is_active=True
         ).select_related('policy', 'policy__product', 'assigned_adjuster')
     
     def get_page_title(self):
@@ -94,7 +94,7 @@ class ClaimDetailView(CustomerRequiredMixin, BaseDetailView):
             if form.is_valid():
                 doc = form.save(commit=False)
                 doc.claim = claim
-                doc.uploaded_by = request.user
+                doc.created_by = request.user
                 doc.save()
                 messages.success(request, 'Document uploaded successfully.')
             else:
@@ -129,7 +129,6 @@ class ClaimCreateView(CustomerRequiredMixin, BaseCreateView):
                 incident_date=form.cleaned_data.get('incident_date'),
                 incident_description=form.cleaned_data.get('incident_description', ''),
                 claimed_amount=form.cleaned_data.get('claimed_amount'),
-                claim_type=form.cleaned_data.get('claim_type', 'general'),
                 incident_location=form.cleaned_data.get('incident_location', '')
             )
             messages.success(self.request, self.success_message)
@@ -250,7 +249,7 @@ class StaffClaimDetailView(StaffRequiredMixin, BaseDetailView):
             if form.is_valid():
                 note = form.save(commit=False)
                 note.claim = claim
-                note.author = request.user
+                note.created_by = request.user
                 note.save()
                 messages.success(request, 'Note added.')
         

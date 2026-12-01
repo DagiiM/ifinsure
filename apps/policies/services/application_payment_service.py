@@ -1,191 +1,122 @@
+"""Prepare application invoices and derive payment status from verified allocation."""
 from decimal import Decimal
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.utils import timezone
+from apps.billing.models import Invoice
 from apps.core.services.base import BaseService, service_action
-from apps.policies.models import PolicyApplication
-
+from apps.policies.models import Policy, PolicyApplication
+from apps.payments.models.checkout import InvoiceCheckout
 
 class ApplicationPaymentService(BaseService):
-    """
-    Service to manage payments for policy applications.
-    Integrates with CRM product payment configuration.
-    
-    Supports three payment modes configured per product:
-    - 'none': No payment required at application
-    - 'convenience_only': Only convenience/processing fee required
-    - 'full': Convenience fee + full premium required
-    """
-    
     model = PolicyApplication
-    
+
     def calculate_application_payment(self, application):
-        """
-        Calculate what payment is required for an application based on product config.
-        """
-        # Try to get CRM product for payment configuration
-        crm_product = self._get_crm_product(application)
-        
-        if not crm_product:
-            # Default: convenience fee only of KES 500
-            return {
-                'required': True,
-                'total_amount': Decimal('500.00'),
-                'convenience_fee': Decimal('500.00'),
-                'premium_amount': Decimal('0.00'),
-                'payment_mode': 'convenience_only',
-                'breakdown': 'Application fee: KES 500.00'
-            }
-        
-        # Get calculated premium from application
-        premium = application.calculated_premium or Decimal('0.00')
-        
-        # Calculate based on product configuration
-        total, breakdown = crm_product.get_application_payment_amount(premium)
-        
-        if crm_product.application_payment_mode == 'none':
-            return {
-                'required': False,
-                'total_amount': Decimal('0.00'),
-                'convenience_fee': Decimal('0.00'),
-                'premium_amount': Decimal('0.00'),
-                'payment_mode': 'none',
-                'breakdown': 'No payment required at application'
-            }
-        
-        if crm_product.application_payment_mode == 'convenience_only':
-            desc = f"Application fee: KES {breakdown['convenience_fee']:,.2f}"
-        else:
-            desc = f"Application fee: KES {breakdown['convenience_fee']:,.2f} + Premium: KES {breakdown['premium']:,.2f}"
-        
-        return {
-            'required': True,
-            'total_amount': total,
-            'convenience_fee': breakdown['convenience_fee'],
-            'premium_amount': breakdown['premium'],
-            'payment_mode': crm_product.application_payment_mode,
-            'breakdown': desc
-        }
-    
-    def _get_crm_product(self, application):
-        """Try to find matching CRM InsuranceProduct for an application."""
-        try:
-            from apps.crm.models import InsuranceProduct as CRMProduct
-            
-            # Try matching by product code
-            product = application.product
-            if hasattr(product, 'code') and product.code:
-                crm_product = CRMProduct.objects.filter(
-                    code=product.code,
-                    is_active=True
-                ).first()
-                if crm_product:
-                    return crm_product
-            
-            # Try matching by name (fallback)
-            if hasattr(product, 'name') and product.name:
-                crm_product = CRMProduct.objects.filter(
-                    name__icontains=product.name,
-                    is_active=True
-                ).first()
-                if crm_product:
-                    return crm_product
-                    
-        except Exception:
-            pass
-        
-        return None
-    
-    @service_action(audit=True)
+        product = application.product
+        if product.application_payment_mode not in ("none", "convenience_only", "full"):
+            raise ValueError("Unknown application payment configuration.")
+        _, amounts = product.get_application_payment_amount(application.calculated_premium)
+        fee = Decimal(amounts["convenience_fee"]).quantize(Decimal("0.01"))
+        premium = Decimal(amounts["premium"]).quantize(Decimal("0.01"))
+        if min(fee, premium) < 0 or fee + premium >= Decimal("10000000000"):
+            raise ValueError("Invalid application payment configuration.")
+        return {"required": fee + premium > 0, "total_amount": fee + premium,
+                "convenience_fee": fee, "premium_amount": premium,
+                "payment_mode": product.application_payment_mode}
+
+    def _owned_draft(self, application):
+        user = self._current_user
+        if not user or not user.is_authenticated or not user.is_active:
+            raise PermissionDenied
+        app = PolicyApplication.objects.select_for_update().get(pk=application.pk, is_active=True)
+        if app.applicant_id != user.pk:
+            raise PermissionDenied
+        if app.status != "draft":
+            raise ValueError("Only draft applications can be prepared.")
+        return app
+
+    @transaction.atomic
+    def prepare_application(self, application):
+        from apps.policies.services.policy_service import PolicyService
+        app = self._owned_draft(application)
+        product = app.product
+        if not product.is_active or not product.provider.is_active:
+            raise ValueError("Product is no longer available.")
+        if (app.requested_coverage <= 0 or app.requested_coverage < product.min_sum_insured
+                or (product.max_sum_insured is not None and app.requested_coverage > product.max_sum_insured)):
+            raise ValueError("Requested coverage is outside product limits.")
+        if not product.min_term_months <= app.requested_term_months <= product.max_term_months:
+            raise ValueError("Requested term is outside product limits.")
+        if app.payment_frequency not in dict(Policy.PAYMENT_FREQUENCY_CHOICES):
+            raise ValueError("Invalid payment frequency.")
+        premium = PolicyService(user=self._current_user).calculate_premium(app)
+        if (not premium.is_finite() or premium <= 0 or premium >= Decimal("10000000000")
+                or premium < product.min_premium or (product.max_premium is not None and premium > product.max_premium)):
+            raise ValueError("Premium is outside configured limits; contact an agent.")
+        existing = Invoice.objects.filter(application=app).first()
+        if existing:
+            # Freeze quote inputs after invoicing: do not silently reprice a payable invoice.
+            if app.calculated_premium != premium:
+                raise ValueError("Product pricing changed; request reconciliation.")
+        app.calculated_premium = premium
+        info = self.calculate_application_payment(app)
+        if existing and (existing.amount != info["total_amount"] or existing.customer_id != app.applicant_id
+                         or app.convenience_fee_amount != info["convenience_fee"]
+                         or app.premium_amount != info["premium_amount"]):
+            raise ValueError("Application pricing changed; request reconciliation.")
+        if not existing and app.amount_paid:
+            raise ValueError("Historical payment requires reconciliation.")
+        app.convenience_fee_amount = info["convenience_fee"]
+        app.premium_amount = info["premium_amount"]
+        app.total_payment_due = info["total_amount"]
+        app.payment_status = "pending" if info["required"] else "not_required"
+        if info["required"]:
+            existing, _ = Invoice.objects.get_or_create(
+                application=app, defaults={"customer": app.applicant,
+                    "invoice_number": f"APPFEE-{app.pk}", "amount": info["total_amount"],
+                    "due_date": timezone.localdate() + timezone.timedelta(days=14),
+                    "description": f"Application charges: {app.application_number}"})
+            intent = self.verified_intent(app, existing)
+            if intent:
+                app.payment_status = "paid"
+                app.amount_paid = existing.amount
+                app.payment_reference = intent.checkout_id
+                app.paid_at = intent.updated_at
+        app.save(update_fields=["calculated_premium", "convenience_fee_amount", "premium_amount",
+                                "total_payment_due", "payment_status", "amount_paid", "payment_reference", "paid_at", "updated_at"])
+        return app, existing
+
+    def verified_intent(self, app, invoice=None):
+        from apps.payments.services.ifinpay_service import enabled
+        if not enabled():
+            return None
+        invoice = invoice or Invoice.objects.filter(application=app).first()
+        if (not invoice or not invoice.is_active or invoice.customer_id != app.applicant_id
+                or invoice.status != "paid" or invoice.amount != app.total_payment_due
+                or invoice.paid_amount != invoice.amount):
+            return None
+        return InvoiceCheckout.objects.filter(invoice=invoice, state="succeeded",
+            checkout_id__isnull=False, allocation__invoice=invoice, allocation__status="completed",
+            allocation__payment_method="ifinpay", allocation__amount=invoice.amount,
+            amount_minor=int(invoice.amount * 100), currency="KES").first()
+
     def setup_application_payment(self, application):
-        """
-        Set up payment requirements for an application before submission.
-        Updates the application with payment amounts.
-        """
-        payment_info = self.calculate_application_payment(application)
-        
-        application.convenience_fee_amount = payment_info['convenience_fee']
-        application.premium_amount = payment_info['premium_amount']
-        application.total_payment_due = payment_info['total_amount']
-        
-        if not payment_info['required']:
-            application.payment_status = 'not_required'
-        else:
-            application.payment_status = 'pending'
-        
-        application.save(update_fields=[
-            'convenience_fee_amount',
-            'premium_amount', 
-            'total_payment_due',
-            'payment_status'
-        ])
-        
-        return application
-    
-    @service_action(audit=True)
+        return self.prepare_application(application)[0]
+
     def record_payment(self, application, amount, reference=None):
-        """
-        Record a payment against an application.
-        """
-        application.amount_paid += Decimal(str(amount))
-        
-        if reference:
-            application.payment_reference = reference
-        
-        # Update payment status
-        if application.amount_paid >= application.total_payment_due:
-            application.payment_status = 'paid'
-            application.paid_at = timezone.now()
-        elif application.amount_paid > Decimal('0.00'):
-            application.payment_status = 'partial'
-        
-        application.save(update_fields=[
-            'amount_paid',
-            'payment_reference',
-            'payment_status',
-            'paid_at'
-        ])
-        
-        self._log_action('payment_recorded', instance=application, details={'amount': str(amount), 'reference': reference})
-        
-        # Return status message
-        if application.payment_status == 'paid':
-            return True, "Payment received. Application ready for submission."
-        elif application.payment_status == 'partial':
-            remaining = application.total_payment_due - application.amount_paid
-            return True, f"Partial payment received. KES {remaining:,.2f} remaining."
-        
-        return True, "Payment recorded successfully."
-    
+        raise ValueError("Direct payment recording is disabled; use verified invoice checkout.")
+
     def can_submit_application(self, application):
-        """
-        Check if an application can be submitted based on payment status.
-        """
-        if application.payment_status == 'not_required':
-            return True, "No payment required"
-        
-        if application.payment_status == 'paid':
-            return True, "Payment complete"
-        
-        if application.payment_status == 'pending':
-            return False, f"Payment of KES {application.total_payment_due:,.2f} required"
-        
-        if application.payment_status == 'partial':
-            remaining = application.total_payment_due - application.amount_paid
-            return False, f"Remaining payment of KES {remaining:,.2f} required"
-        
-        return False, "Payment status unknown"
-    
+        if application.total_payment_due == 0 and application.payment_status == "not_required":
+            return True, "No payment required."
+        if self.verified_intent(application):
+            return True, "Verified sandbox payment complete."
+        return False, "Verified application payment required."
+
     def get_payment_summary(self, application):
-        """Get a summary of payment status for an application."""
-        return {
-            'convenience_fee': application.convenience_fee_amount,
-            'premium_amount': application.premium_amount,
-            'total_due': application.total_payment_due,
-            'amount_paid': application.amount_paid,
-            'balance': application.total_payment_due - application.amount_paid,
-            'status': application.payment_status,
-            'status_display': application.get_payment_status_display(),
-            'is_paid': application.payment_status == 'paid',
-            'reference': application.payment_reference,
-            'paid_at': application.paid_at,
-        }
+        return {"convenience_fee": application.convenience_fee_amount,
+                "premium_amount": application.premium_amount, "total_due": application.total_payment_due,
+                "amount_paid": application.amount_paid, "balance": application.total_payment_due - application.amount_paid,
+                "status": application.payment_status, "status_display": application.get_payment_status_display(),
+                "is_paid": bool(self.verified_intent(application)), "reference": application.payment_reference,
+                "paid_at": application.paid_at}

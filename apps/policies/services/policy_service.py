@@ -35,22 +35,13 @@ class PolicyService(BaseService):
         """
         Submit a draft application for review.
         """
-        if application.status != 'draft':
-            raise ValueError('Only draft applications can be submitted')
-        
-        # Calculate premium first (needed for payment calculation)
-        application.calculated_premium = self.calculate_premium(application)
-        
-        # Set up payment requirements based on product configuration
         from apps.policies.services import ApplicationPaymentService
         payment_service = ApplicationPaymentService(user=self._current_user)
-        payment_service.setup_application_payment(application)
-        
-        # Check if payment is required and complete
+        application, _ = payment_service.prepare_application(application)
         can_submit, reason = payment_service.can_submit_application(application)
         if not can_submit:
-            raise ValueError(f'Cannot submit application: {reason}')
-        
+            raise ValueError(reason)
+
         # Now submit
         application.status = 'submitted'
         application.submitted_at = timezone.now()
@@ -105,7 +96,7 @@ class PolicyService(BaseService):
             customer=application.applicant,
             product=application.product,
             agent=application.assigned_agent,
-            status='active',
+            status='pending',
             premium_amount=application.calculated_premium,
             coverage_amount=application.requested_coverage,
             payment_frequency=application.payment_frequency,

@@ -99,6 +99,14 @@ class ProductDetailView(StaffRequiredMixin, BaseDetailView):
         return context
 
 
+def _customer_scope(queryset, user):
+    queryset = queryset.filter(is_active=True)
+    return queryset.filter(assigned_agent=user) if user.is_agent and not user.is_superuser else queryset
+
+def _lead_scope(queryset, user):
+    queryset = queryset.filter(is_active=True)
+    return queryset.filter(assigned_to=user) if user.is_agent and not user.is_superuser else queryset
+
 # ============ CUSTOMER VIEWS ============
 
 class CustomerListView(StaffRequiredMixin, BaseListView):
@@ -110,7 +118,7 @@ class CustomerListView(StaffRequiredMixin, BaseListView):
     search_fields = ['first_name', 'last_name', 'company_name', 'email', 'phone', 'customer_number']
     
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = _customer_scope(super().get_queryset(), self.request.user)
         
         # Additional filters
         customer_type = self.request.GET.get('type')
@@ -125,7 +133,7 @@ class CustomerListView(StaffRequiredMixin, BaseListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['total_customers'] = Customer.objects.count()
+        context['total_customers'] = _customer_scope(Customer.objects.all(), self.request.user).count()
         context['stages'] = Customer.LIFECYCLE_STAGES
         context['selected_type'] = self.request.GET.get('type', '')
         context['selected_stage'] = self.request.GET.get('stage', '')
@@ -138,18 +146,23 @@ class CustomerDetailView(StaffRequiredMixin, BaseDetailView):
     template_name = 'crm/customer_detail.html'
     context_object_name = 'customer'
     
+    def get_queryset(self):
+        return _customer_scope(super().get_queryset(), self.request.user)
+
     def get_page_title(self):
-        return f"Customer: {self.object.get_full_name()}"
+        return f"Customer: {self.object}"
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['communications'] = self.object.communications.all()[:20]
-        context['documents'] = self.object.documents.all()
+        from apps.core.storage import REGISTRY, authorized_records
+        entry = next(entry for entry in REGISTRY if entry[0] == 'crm.CustomerDocument')
+        context['documents'] = authorized_records(entry, self.request.user).filter(customer=self.object)
         
         # Get policies if linked user exists
         if self.object.user:
             from apps.policies.models import Policy
-            context['policies'] = Policy.objects.filter(user=self.object.user)[:10]
+            context['policies'] = Policy.objects.filter(customer=self.object.user, is_active=True).filter(agent=self.request.user)[:10] if self.request.user.is_agent and not self.request.user.is_superuser else Policy.objects.filter(customer=self.object.user, is_active=True)[:10]
         
         return context
 
@@ -216,7 +229,7 @@ class LeadListView(StaffRequiredMixin, BaseListView):
     page_title = 'Leads Pipeline'
     
     def get_queryset(self):
-        queryset = super().get_queryset().select_related('interest_category', 'assigned_to')
+        queryset = _lead_scope(super().get_queryset(), self.request.user).select_related('interest_category', 'assigned_to')
         
         # Additional filters
         status = self.request.GET.get('status')
@@ -234,12 +247,12 @@ class LeadListView(StaffRequiredMixin, BaseListView):
         
         # Pipeline counts
         context['pipeline_counts'] = {
-            'new': Lead.objects.filter(status='new').count(),
-            'contacted': Lead.objects.filter(status='contacted').count(),
-            'qualified': Lead.objects.filter(status='qualified').count(),
-            'proposal': Lead.objects.filter(status='proposal').count(),
-            'won': Lead.objects.filter(status='won').count(),
-            'lost': Lead.objects.filter(status='lost').count(),
+            'new': _lead_scope(Lead.objects.all(), self.request.user).filter(status='new').count(),
+            'contacted': _lead_scope(Lead.objects.all(), self.request.user).filter(status='contacted').count(),
+            'qualified': _lead_scope(Lead.objects.all(), self.request.user).filter(status='qualified').count(),
+            'proposal': _lead_scope(Lead.objects.all(), self.request.user).filter(status='proposal').count(),
+            'won': _lead_scope(Lead.objects.all(), self.request.user).filter(status='won').count(),
+            'lost': _lead_scope(Lead.objects.all(), self.request.user).filter(status='lost').count(),
         }
         
         context['status_choices'] = Lead.STATUS_CHOICES
@@ -253,8 +266,11 @@ class LeadDetailView(StaffRequiredMixin, BaseDetailView):
     template_name = 'crm/lead_detail.html'
     context_object_name = 'lead'
     
+    def get_queryset(self):
+        return _lead_scope(super().get_queryset(), self.request.user)
+
     def get_page_title(self):
-        return f"Lead: {self.object.get_full_name()}"
+        return f"Lead: {self.object.name}"
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -289,13 +305,13 @@ class CRMDashboardView(StaffRequiredMixin, BaseTemplateView):
         context['product_count'] = InsuranceProduct.objects.filter(is_active=True).count()
         
         # Recent items
-        context['recent_customers'] = Customer.objects.order_by('-created_at')[:5]
-        context['recent_leads'] = Lead.objects.order_by('-created_at')[:5]
+        context['recent_customers'] = _customer_scope(Customer.objects.all(), self.request.user).order_by('-created_at')[:5]
+        context['recent_leads'] = _lead_scope(Lead.objects.all(), self.request.user).order_by('-created_at')[:5]
         context['featured_products'] = InsuranceProduct.objects.filter(featured=True, is_active=True)[:6]
         
         # Today's follow-ups
         today = timezone.now().date()
-        context['todays_followups'] = Lead.objects.filter(
+        context['todays_followups'] = _lead_scope(Lead.objects.all(), self.request.user).filter(
             follow_up_date=today
         ).select_related('assigned_to')[:10]
         

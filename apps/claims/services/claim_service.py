@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from decimal import Decimal
 from apps.core.services.base import BaseService, service_action
@@ -16,10 +17,27 @@ class ClaimService(BaseService):
             claim=claim,
             old_status=old_status,
             new_status=new_status,
-            changed_by=self._current_user,
+            created_by=self._current_user,
             notes=notes
         )
     
+    def _validate_incident(self, policy, claimant, incident_date, amount):
+        if policy.customer_id != claimant.pk or not policy.is_active or policy.status != "active":
+            raise ValueError("An active policy belonging to the claimant is required.")
+        if not incident_date or not policy.start_date <= incident_date <= min(policy.end_date, timezone.localdate()):
+            raise ValueError("Incident date must be within the policy term and not in the future.")
+        if amount is None or not Decimal(str(amount)).is_finite() or not 0 < Decimal(str(amount)) <= policy.coverage_amount:
+            raise ValueError("Claim amount must be positive and within policy coverage.")
+
+    def _review_lock(self, claim):
+        user = self._current_user
+        if not user or not user.is_authenticated or not user.is_active or not (user.is_superuser or user.is_staff_member or user.is_agent):
+            raise PermissionDenied
+        claim = Claim.objects.select_for_update().get(pk=claim.pk, is_active=True)
+        if claim.claimant_id == user.pk or (not user.is_superuser and claim.assigned_adjuster_id not in (None, user.pk)):
+            raise PermissionDenied
+        return claim
+
     @service_action(audit=True)
     def create_claim(
         self,
@@ -28,13 +46,14 @@ class ClaimService(BaseService):
         incident_date,
         incident_description: str,
         claimed_amount,
-        claim_type: str = 'general',
         incident_location: str = '',
         **extra_fields
     ):
         """
         Create a new draft claim.
         """
+        if not self._current_user or self._current_user.pk != claimant.pk:
+            raise PermissionDenied
         # Validation
         if not policy:
             raise ValueError('Policy is required')
@@ -48,13 +67,13 @@ class ClaimService(BaseService):
         if claimed_amount is None or Decimal(str(claimed_amount)) <= 0:
             raise ValueError('Claimed amount must be positive')
         
+        self._validate_incident(policy, claimant, incident_date, claimed_amount)
         claim = self.create(
             claimant=claimant,
             policy=policy,
             incident_date=incident_date,
             incident_description=incident_description,
             claimed_amount=Decimal(str(claimed_amount)),
-            claim_type=claim_type,
             incident_location=incident_location,
             status='draft',
             **extra_fields
@@ -67,6 +86,10 @@ class ClaimService(BaseService):
         """
         Submit a draft claim for review.
         """
+        claim = Claim.objects.select_for_update().get(pk=claim.pk, is_active=True)
+        if not self._current_user or self._current_user.pk != claim.claimant_id:
+            raise PermissionDenied
+        self._validate_incident(claim.policy, claim.claimant, claim.incident_date, claim.claimed_amount)
         if claim.status != 'draft':
             raise ValueError('Only draft claims can be submitted')
         
@@ -87,6 +110,13 @@ class ClaimService(BaseService):
         """
         Assign an adjuster to a claim.
         """
+        claim = self._review_lock(claim)
+        if claim.status not in ("submitted", "under_review", "investigating"):
+            raise ValueError("Claim is not available for assignment.")
+        if not adjuster.is_active or not (adjuster.is_agent or adjuster.is_staff_member or adjuster.is_superuser) or adjuster.pk == claim.claimant_id:
+            raise ValueError("Invalid adjuster.")
+        if not self._current_user.is_superuser and adjuster.pk != self._current_user.pk:
+            raise PermissionDenied
         old_status = claim.status
         update_data = {'assigned_adjuster': adjuster}
         
@@ -110,10 +140,11 @@ class ClaimService(BaseService):
         """
         Approve a claim.
         """
+        claim = self._review_lock(claim)
         if claim.status not in ['submitted', 'under_review', 'investigating']:
             raise ValueError('Claim cannot be approved in current status')
         
-        if approved_amount <= 0:
+        if not approved_amount.is_finite() or approved_amount <= 0:
             raise ValueError('Approved amount must be positive')
         
         if approved_amount > claim.claimed_amount:
@@ -129,6 +160,7 @@ class ClaimService(BaseService):
             status=new_status,
             approved_amount=approved_amount,
             reviewed_at=timezone.now(),
+            assigned_adjuster=claim.assigned_adjuster or self._current_user,
             reviewed_by=self._current_user,
             adjuster_notes=notes if notes else claim.adjuster_notes
         )
@@ -145,6 +177,7 @@ class ClaimService(BaseService):
         """
         Reject a claim.
         """
+        claim = self._review_lock(claim)
         if claim.status not in ['submitted', 'under_review', 'investigating']:
             raise ValueError('Claim cannot be rejected in current status')
         
@@ -169,24 +202,14 @@ class ClaimService(BaseService):
         """
         Mark claim as paid.
         """
-        if claim.status not in ['approved', 'partially_approved']:
-            raise ValueError('Only approved claims can be marked as paid')
-        
-        old_status = claim.status
-        updated_claim = self.update(claim, status='paid', paid_amount=paid_amount)
-        
-        self._log_status_change(
-            updated_claim, old_status, 'paid',
-            f'Payment recorded: {paid_amount}'
-        )
-        
-        return updated_claim
-    
+        raise ValueError("Claim payouts require verified disbursement; manual settlement is disabled.")
+
     @service_action(audit=True)
     def close_claim(self, claim: Claim, notes: str = '') -> Claim:
         """
         Close a claim.
         """
+        claim = self._review_lock(claim)
         if claim.status not in ['paid', 'rejected']:
             raise ValueError('Only paid or rejected claims can be closed')
         

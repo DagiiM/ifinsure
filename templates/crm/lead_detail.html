@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="breadcrumbs"><a href="{% url 'crm:lead_list' %}">Leads</a><span>/</span>{{ lead.name }}</div><h1>{{ lead.name }}</h1><p>{{ lead.get_status_display }}</p></div>
+<section class="card mb-4"><div class="card-header"><h4>Lead details</h4></div><div class="card-body"><dl><dt>Email</dt><dd>{{ lead.email|default:"Not provided" }}</dd><dt>Phone</dt><dd>{{ lead.phone|default:"Not provided" }}</dd><dt>Assigned to</dt><dd>{{ lead.assigned_to|default:"Unassigned" }}</dd><dt>Follow-up</dt><dd>{{ lead.follow_up_date|date:"M d, Y"|default:"Not scheduled" }}</dd></dl></div></section>
+{% endblock %}

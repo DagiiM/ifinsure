@@ -93,7 +93,7 @@
             {% if application.policy %}
             <div class="alert alert-success mt-4">
                 <strong>Application Approved!</strong> 
-                Your policy number is <a href="{% url 'policies:detail' application.policy.pk %}">{{ application.policy.policy_number }}</a>
+                Your policy is pending activation. Your policy number is <a href="{% url 'policies:detail' application.policy.pk %}">{{ application.policy.policy_number }}</a>
             </div>
             {% endif %}
         </div>
@@ -109,11 +109,11 @@
             <form method="post" class="mb-4">
                 {% csrf_token %}
                 <button type="submit" name="submit" class="btn btn-primary btn-block">
-                    Submit Application
+                    Continue / Submit Application
                 </button>
             </form>
             <p class="text-sm text-muted">
-                Review your application details before submitting.
+                Review your details. If payment is required, you will be directed to a secure checkout before submitting.
             </p>
             {% elif application.status == 'submitted' %}
             <p class="text-sm text-muted">
