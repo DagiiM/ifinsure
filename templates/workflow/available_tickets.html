@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load humanize ui %}
+
+{% block title %}Available tickets - ifinsure{% endblock %}
+
+{% block content %}
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'workflow:agent_dashboard' %}">Dashboard</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">Available tickets</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Agent</p>
+        <h1 class="c-page-head__title">Available tickets</h1>
+        <p class="c-page-head__aside">Tickets you can pick up at your level.</p>
+    </div>
+</header>
+<section class="c-panel" aria-labelledby="tickets-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="tickets-title">Tickets</h2>
+    </div>
+    {% if tickets %}
+    <div class="c-table-wrap">
+            <table class="c-table c-table--dense">
+                <thead><tr><th scope="col">Reference</th><th scope="col">Subject</th><th scope="col">Type</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">SLA</th><th scope="col">Level</th><th scope="col"><span class="u-visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr><td><a href="{% url 'workflow:ticket_detail' reference=ticket.reference %}" class="u-mono">{{ ticket.reference }}</a></td><td>{{ ticket.subject|truncatechars:60 }}</td><td>{{ ticket.get_ticket_type_display }}</td><td><span class="{{ ticket.priority|status_class }}">{{ ticket.get_priority_display }}</span></td><td><span class="{{ ticket.status|status_class }}">{{ ticket.get_status_display }}</span></td><td>{% if ticket.is_overdue %}<span class="c-status c-status--bad">Overdue</span>{% elif ticket.sla_due_at %}{% widthratio ticket.time_to_sla.total_seconds 3600 1 %}h left{% else %}-{% endif %}</td><td>L{{ ticket.required_workclass_level }}</td><td><form action="{% url 'workflow:pick_ticket' reference=ticket.reference %}" method="post" class="c-inline">{% csrf_token %}<button type="submit" class="c-button c-button--primary c-button--sm">Pick</button></form></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% include 'includes/pagination.html' %}
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No tickets are available for pickup</p></div>
+    {% endif %}
+</section>
+{% endblock %}

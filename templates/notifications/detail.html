@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ notification.title }} - ifinsure{% endblock %}
+
+{% block content %}
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'notifications:list' %}">Notifications</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">{{ notification.title }}</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">{{ notification.get_notification_type_display }}</p>
+        <h1 class="c-page-head__title">{{ notification.title }}</h1>
+        <p class="c-page-head__aside">{{ notification.time_since_created }}</p>
+    </div>
+</header>
+<section class="c-panel" aria-labelledby="msg-title">
+    <div class="c-panel__head"><h2 class="c-panel__title" id="msg-title">Message</h2></div>
+    <p class="c-panel__body">{{ notification.message }}</p>
+</section>
+{% endblock %}
