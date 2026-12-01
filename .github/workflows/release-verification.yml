@@ -39,6 +39,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements/development.txt -r requirements/production.txt
+      - run: python -m compileall -q apps config provisioning
       - run: python manage.py check --settings=config.settings.ci
       - run: python manage.py test --settings=config.settings.ci --verbosity=2
   provisioning:
