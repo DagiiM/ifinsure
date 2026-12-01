@@ -1,8 +1,59 @@
 {% extends 'base.html' %}
-{% block title %}Customer {{ customer.customer_number }}{% endblock %}
+{% load humanize ui %}
+
+{% block title %}Customer {{ customer.customer_number }} - ifinsure{% endblock %}
+
 {% block content %}
-<div class="page-header"><div class="breadcrumbs"><a href="{% url 'crm:customer_list' %}">Customers</a><span>/</span>{{ customer.customer_number }}</div><h1>{{ customer }}</h1><p>{{ customer.get_lifecycle_stage_display }} · {{ customer.customer_number }}</p></div>
-<section class="card mb-4"><div class="card-header"><h4>Contact details</h4></div><div class="card-body"><dl><dt>Email</dt><dd>{{ customer.email|default:"Not provided" }}</dd><dt>Phone</dt><dd>{{ customer.phone|default:"Not provided" }}</dd><dt>Assigned agent</dt><dd>{{ customer.assigned_agent|default:"Unassigned" }}</dd></dl></div></section>
-<section class="card mb-4"><div class="card-header"><h4>Policies</h4></div><div class="card-body">{% for policy in policies %}<p><a href="{% url 'policies:detail' policy.pk %}">{{ policy.policy_number }}</a> · {{ policy.get_status_display }}</p>{% empty %}<p class="text-muted">No accessible policies.</p>{% endfor %}</div></section>
-<section class="card"><div class="card-header"><h4>Documents</h4></div><div class="card-body">{% for document in documents %}<p><a href="{% url 'protected_media' document.file.name %}">{{ document.title|default:document.file.name }}</a></p>{% empty %}<p class="text-muted">No accessible documents.</p>{% endfor %}</div></section>
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'crm:customer_list' %}">Customers</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">{{ customer.customer_number }}</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Customer</p>
+        <h1 class="c-page-head__title">{{ customer }}</h1>
+        <p class="c-page-head__aside">{{ customer.get_lifecycle_stage_display }} · {{ customer.customer_number }}</p>
+    </div>
+</header>
+<div class="o-split">
+    <section class="c-panel" aria-labelledby="contact-title">
+        <div class="c-panel__head"><h2 class="c-panel__title" id="contact-title">Contact details</h2></div>
+        <dl class="c-panel__body c-kv">
+        <dt class="c-kv__key">Email</dt><dd class="c-kv__value">{{ customer.email|default:"Not provided" }}</dd>
+        <dt class="c-kv__key">Phone</dt><dd class="c-kv__value">{{ customer.phone|default:"Not provided" }}</dd>
+        <dt class="c-kv__key">Assigned agent</dt><dd class="c-kv__value">{{ customer.assigned_agent|default:"Unassigned" }}</dd>
+    </dl>
+    </section>
+
+    <section class="c-panel" aria-labelledby="policies-title">
+        <div class="c-panel__head"><h2 class="c-panel__title" id="policies-title">Policies</h2></div>
+        {% if policies %}
+        <ul class="c-list" role="list">
+            {% for policy in policies %}
+            <li class="c-list__item">
+                <a class="c-list__main" href="{% url 'policies:detail' policy.pk %}"><span class="c-list__title">{{ policy.policy_number }}</span></a>
+                <span class="{{ policy.status|status_class }}">{{ policy.get_status_display }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="c-empty"><p class="c-empty__title">No accessible policies</p></div>
+        {% endif %}
+    </section>
+</div>
+
+<section class="c-panel" aria-labelledby="documents-title">
+    <div class="c-panel__head"><h2 class="c-panel__title" id="documents-title">Documents</h2></div>
+    {% if documents %}
+    <ul class="c-list" role="list">
+        {% for document in documents %}
+        <li class="c-list__item"><a class="c-list__main" href="{% url 'protected_media' document.file.name %}"><span class="c-list__title">{{ document.title|default:document.file.name }}</span></a></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No accessible documents</p></div>
+    {% endif %}
+</section>
 {% endblock %}

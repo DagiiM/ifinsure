@@ -1,6 +1,29 @@
 {% extends 'base.html' %}
-{% block title %}{{ lead.name }}{% endblock %}
+{% load humanize ui %}
+
+{% block title %}{{ lead.name }} - ifinsure{% endblock %}
+
 {% block content %}
-<div class="page-header"><div class="breadcrumbs"><a href="{% url 'crm:lead_list' %}">Leads</a><span>/</span>{{ lead.name }}</div><h1>{{ lead.name }}</h1><p>{{ lead.get_status_display }}</p></div>
-<section class="card mb-4"><div class="card-header"><h4>Lead details</h4></div><div class="card-body"><dl><dt>Email</dt><dd>{{ lead.email|default:"Not provided" }}</dd><dt>Phone</dt><dd>{{ lead.phone|default:"Not provided" }}</dd><dt>Assigned to</dt><dd>{{ lead.assigned_to|default:"Unassigned" }}</dd><dt>Follow-up</dt><dd>{{ lead.follow_up_date|date:"M d, Y"|default:"Not scheduled" }}</dd></dl></div></section>
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'crm:lead_list' %}">Leads</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">{{ lead.name }}</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Lead</p>
+        <h1 class="c-page-head__title">{{ lead.name }}</h1>
+        <p class="c-page-head__aside"><span class="{{ lead.status|status_class }}">{{ lead.get_status_display }}</span></p>
+    </div>
+</header>
+<section class="c-panel" aria-labelledby="lead-title">
+    <div class="c-panel__head"><h2 class="c-panel__title" id="lead-title">Lead details</h2></div>
+    <dl class="c-panel__body c-kv">
+        <dt class="c-kv__key">Email</dt><dd class="c-kv__value">{{ lead.email|default:"Not provided" }}</dd>
+        <dt class="c-kv__key">Phone</dt><dd class="c-kv__value">{{ lead.phone|default:"Not provided" }}</dd>
+        <dt class="c-kv__key">Assigned to</dt><dd class="c-kv__value">{{ lead.assigned_to|default:"Unassigned" }}</dd>
+        <dt class="c-kv__key">Follow-up</dt><dd class="c-kv__value">{% if lead.follow_up_date %}{{ lead.follow_up_date|date:"M d, Y" }}{% else %}Not scheduled{% endif %}</dd>
+    </dl>
+</section>
 {% endblock %}

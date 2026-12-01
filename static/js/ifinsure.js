@@ -157,4 +157,20 @@
     if (q.length < 2) { seq++; results.innerHTML = initial; loadRecent(); return; }
     timer = setTimeout(function () { run(q); }, 200);
   });
+  /* data-app="customer-type": shows the individual or corporate fieldset of the CRM customer form. */
+  (function () {
+    var form = document.querySelector('[data-app="customer-type"]');
+    if (!form) return;
+    function sync() {
+      var picked = form.querySelector('input[name="customer_type"]:checked');
+      var kind = picked ? picked.value : "individual";
+      form.querySelectorAll("[data-customer-type]").forEach(function (box) {
+        box.hidden = box.getAttribute("data-customer-type") !== kind;
+      });
+    }
+    form.addEventListener("change", function (e) {
+      if (e.target.name === "customer_type") sync();
+    });
+    sync();
+  })();
 })();
