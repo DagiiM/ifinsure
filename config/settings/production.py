@@ -129,3 +129,6 @@ LOGGING = {
 
 # Only enable when the internal Nginx location is installed.
 STORAGE_ACCEL_REDIRECT = os.environ.get('STORAGE_ACCEL_REDIRECT', 'True').lower() == 'true'
+
+# Comma-separated Fernet keys: first encrypts; all keys decrypt.
+INTEGRATION_ENCRYPTION_KEYS = [key.strip() for key in os.environ.get('INTEGRATION_ENCRYPTION_KEYS', '').split(',') if key.strip()]

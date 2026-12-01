@@ -306,7 +306,10 @@ class BaseService:
         for field, value in kwargs.items():
             old_value = getattr(instance, field, None)
             if old_value != value:
-                changes[field] = {'from': old_value, 'to': value}
+                if field.lower() in {'credentials', 'webhook_secret', 'password', 'api_key', 'secret_key', 'token'}:
+                    changes[field] = {'changed': True}
+                else:
+                    changes[field] = {'from': old_value, 'to': value}
                 setattr(instance, field, value)
         
         # Set modified_by if model has it

@@ -61,13 +61,8 @@ class IntegrationConfigAdmin(admin.ModelAdmin):
         ('Status', {
             'fields': ('is_enabled', 'is_primary')
         }),
-        ('Credentials', {
-            'fields': ('credentials',),
-            'classes': ('collapse',),
-            'description': 'Warning: Credentials are sensitive. Handle with care.'
-        }),
         ('Webhooks', {
-            'fields': ('webhook_url', 'webhook_secret'),
+            'fields': ('webhook_url',),
             'classes': ('collapse',)
         }),
         ('Testing', {

@@ -1,5 +1,6 @@
 import json
 from django.db import models
+from apps.integrations.fields import EncryptedJSONField, EncryptedTextField
 from django.utils.text import slugify
 from apps.core.models import BaseModel, SimpleBaseModel
 
@@ -135,15 +136,15 @@ class IntegrationConfig(BaseModel):
         default=Environment.SANDBOX
     )
     
-    # Encrypted credentials (in production, use django-encrypted-model-fields)
-    credentials = models.JSONField(
+    # Encrypted at rest using deployment-managed keys.
+    credentials = EncryptedJSONField(
         default=dict,
         help_text='API credentials and configuration'
     )
     
     # Webhook configuration
     webhook_url = models.URLField(blank=True)
-    webhook_secret = models.CharField(max_length=255, blank=True)
+    webhook_secret = EncryptedTextField(blank=True)
     
     # Testing
     last_tested_at = models.DateTimeField(null=True, blank=True)
@@ -185,7 +186,7 @@ class IntegrationConfig(BaseModel):
         except Exception as e:
             self.last_tested_at = timezone.now()
             self.last_test_status = 'error'
-            self.last_test_message = str(e)
+            self.last_test_message = 'Provider connection failed; check configuration'
             self.save(update_fields=['last_tested_at', 'last_test_status', 'last_test_message'])
             return False
     

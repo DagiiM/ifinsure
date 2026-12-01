@@ -77,16 +77,7 @@
                     <input type="text" class="form-control" readonly value="{{ webhook_url }}" id="webhookUrl">
                     <button type="button" onclick="copyWebhookUrl()" class="btn btn-secondary">Copy</button>
                 </div>
-                {% if config.webhook_secret %}
-                <div class="mt-3.">
-                    <label class="text-sm text-muted">Webhook Secret</label>
-                    <div class="secret-display">
-                        <span class="secret-masked" id="secretMasked"></span>
-                        <span class="secret-revealed" id="secretRevealed" style="display: none;">{{ config.webhook_secret }}</span>
-                        <button type="button" onclick="toggleSecret()" class="btn btn-secondary btn-sm">Show</button>
-                    </div>
-                </div>
-                {% endif %}
+                {% if config.webhook_secret %}<p>Webhook secret configured. It is not displayed.</p>{% endif %}
             </div>
             {% endif %}
         </div>

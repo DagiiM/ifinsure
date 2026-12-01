@@ -36,7 +36,7 @@ class IntegrationConfigForm(forms.ModelForm):
                     })
                     self.fields[f'cred_{field_name}'] = forms.CharField(
                         label=field_config.get('label', field_name),
-                        required=required,
+                        required=required and not (self.instance.pk and self.instance.credentials.get(field_name)),
                         widget=widget,
                         help_text=field_config.get('help_text', '')
                     )
@@ -55,7 +55,7 @@ class IntegrationConfigForm(forms.ModelForm):
         cleaned_data = super().clean()
         
         # Collect credentials
-        credentials = {}
+        credentials = dict(self.instance.credentials or {}) if self.instance.pk else {}
         if self.provider and self.provider.config_schema:
             for field_name in self.provider.config_schema.keys():
                 cred_value = cleaned_data.get(f'cred_{field_name}')

@@ -56,3 +56,8 @@ LOGGING = {
         },
     },
 }
+
+# Development only. Production requires separately managed Fernet keys.
+import base64
+import hashlib
+INTEGRATION_ENCRYPTION_KEYS = [base64.urlsafe_b64encode(hashlib.sha256(SECRET_KEY.encode()).digest()).decode()]
