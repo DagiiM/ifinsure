@@ -25,13 +25,15 @@ dc up -d --wait db redis
 dc run --rm -T app python manage.py migrate --noinput
 dc run --rm -T app python manage.py collectstatic --noinput
 dc run --rm -T app python manage.py shell < provisioning/performance_seed.py
-dc up -d --wait app nginx
+dc up -d --wait app nginx broker notification-worker
 curl -fsS http://127.0.0.1/health/
 docker pull grafana/k6:1.0.0
-profiles="dynamic:25 dynamic:50 dynamic:100 mixed:250 mixed:1000 dynamic:1000 api:1000"
+profiles="dynamic:25 dynamic:50 dynamic:100 mixed:250 mixed:1000 dynamic:1000 api:250 api:500 api:750 api:1000"
+[[ "${PERF_DURATION:-30s}" != 30s ]] || profiles="$profiles write:100"
 case "${PERF_PROFILE:-all}" in
   all) [[ "${PERF_DURATION:-30s}" != 60m ]] || { echo "Choose a single soak profile for 60m"; exit 1; } ;;
-  dynamic:25|dynamic:50|dynamic:100|mixed:250|mixed:1000|dynamic:1000|api:1000) profiles="$PERF_PROFILE" ;;
+  dynamic:25|dynamic:50|dynamic:100|mixed:250|mixed:1000|dynamic:1000|api:250|api:500|api:750|api:1000) profiles="$PERF_PROFILE" ;;
+  write:100) [[ "${PERF_DURATION:-30s}" == 30s ]] || { echo "Write fixture supports 30s only"; exit 1; }; profiles="$PERF_PROFILE" ;;
   *) echo "Invalid profile"; exit 1 ;;
 esac
 for profile in $profiles; do
@@ -58,6 +60,10 @@ for profile in $profiles; do
   kill "$sampler" 2>/dev/null || true
   wait "$sampler" 2>/dev/null || true
   set -e
+  if [[ "$workload" == write && -f "perf-results/$workload-$rate/summary.json" ]]; then
+    expected=$(python -c 'import json,sys; print(int(json.load(open(sys.argv[1]))["claim_submissions"]))' "perf-results/$workload-$rate/summary.json")
+    dc exec -T -e EXPECTED_SUBMISSIONS="$expected" app python manage.py shell < provisioning/load/verify_writes.py || rc=1
+  fi
   printf '%s\n' "$rc" > "perf-results/$workload-$rate/exit-code"
   docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}' > "perf-results/$workload-$rate/resources-after.txt"
 done
@@ -69,6 +75,14 @@ for p in sorted(Path('perf-results').glob('*/exit-code')):
     summary = p.with_name('summary.json')
     if summary.exists():
         print("PERF_RESULT", summary.read_text())
+    from collections import defaultdict
+    samples = defaultdict(list)
+    for line in p.with_name("resources-during.txt").read_text().splitlines():
+        parts = line.split()
+        if len(parts) > 2 and parts[1].endswith("%"):
+            try: samples[parts[0]].append(float(parts[1][:-1]))
+            except ValueError: pass
+    print("PERF_CPU", p.parent.name, json.dumps({k:{"mean_percent":round(sum(v)/len(v),2),"max_percent":max(v)} for k,v in samples.items()}))
     failed |= p.read_text().strip() != '0' or not summary.exists()
 raise SystemExit(int(failed))
 PY

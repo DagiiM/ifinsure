@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { check } from 'k6';
-import { Trend } from 'k6/metrics';
+import { Trend, Counter } from 'k6/metrics';
 import { SharedArray } from 'k6/data';
 import exec from 'k6/execution';
 const sessions = new SharedArray('sessions', () => JSON.parse(open('/fixtures/perf-sessions.json')).sessions);
@@ -9,8 +9,10 @@ const base = __ENV.BASE_URL || 'http://127.0.0.1';
 const rate = Number(__ENV.RATE || 1000);
 const duration = __ENV.DURATION || '30s';
 const apiOnly = __ENV.WORKLOAD === 'api';
-const dynamicOnly = __ENV.WORKLOAD === 'dynamic' || apiOnly;
-const routeMetrics = Object.fromEntries(['landing','dashboard','policies','billing','policy_detail','documents','invoice_detail','static','api_summary','api_policies','api_invoices','api_claims'].map(n=>[n,new Trend('route_'+n,true)]));
+const writeMix = __ENV.WORKLOAD === 'write';
+const submissions = new Counter('claim_submissions');
+const dynamicOnly = __ENV.WORKLOAD === 'dynamic' || apiOnly || writeMix;
+const routeMetrics = Object.fromEntries(['landing','dashboard','policies','billing','policy_detail','documents','invoice_detail','static','api_summary','api_policies','api_invoices','api_claims','claim_submit'].map(n=>[n,new Trend('route_'+n,true)]));
 export const options = {
   discardResponseBodies: false,
   scenarios: { mixed: { executor: 'constant-arrival-rate', rate, timeUnit: '1s',
@@ -26,8 +28,22 @@ export const options = {
 export default function () {
   const i = exec.scenario.iterationInTest;
   const bucket = i % 100;
-  const session = sessions[i % sessions.length];
+  const session = sessions[(i + Math.floor(i / 100)) % sessions.length];
   let path, marker, route, kind = 'dynamic', cookie = true;
+  if (writeMix && i % 10 === 0) {
+    const slot = Math.floor(i / 10);
+    const owner = sessions[slot % sessions.length];
+    const path = owner.claims[Math.floor(slot / sessions.length)];
+    if (!path) { check(null, {'write fixture available': () => false}); return; }
+    http.cookieJar().clear(base);
+    const res = http.post(base + path, {submit:'1'}, {redirects:0,timeout:'5s',
+        tags:{kind:'dynamic',name:'claim_submit'}, cookies:{[cookieName]:owner.cookie,csrftoken:owner.csrf},
+        headers:{'X-CSRFToken':owner.csrf}});
+    routeMetrics.claim_submit.add(res.timings.duration);
+    const ok = check(res, {'claim redirect': r => r.status === 302 && r.headers.Location === path});
+    if (ok) submissions.add(1);
+    return;
+  }
   if (apiOnly) {
     const resource = bucket < 25 ? 'summary' : bucket < 50 ? 'policies' : bucket < 75 ? 'invoices' : 'claims';
     path = '/api/v1/customer/'+resource+'/'; marker = '"resource": "'+resource+'"'; route = 'api_'+resource;
@@ -56,7 +72,7 @@ export default function () {
 export function handleSummary(data) {
   const m = data.metrics;
   const summary = {
-    workload: apiOnly ? 'api' : dynamicOnly ? 'dynamic' : 'mixed', target_rps: rate, duration,
+    workload: writeMix ? 'write' : apiOnly ? 'api' : dynamicOnly ? 'dynamic' : 'mixed', target_rps: rate, duration,
     completed_rps: m.http_reqs?.values?.rate,
     requests: m.http_reqs?.values?.count,
     p95_ms: m.http_req_duration?.values?.['p(95)'],
@@ -64,6 +80,7 @@ export function handleSummary(data) {
     error_rate: m.http_req_failed?.values?.rate,
     check_rate: m.checks?.values?.rate,
     dropped: m.dropped_iterations?.values?.count || 0,
+    claim_submissions: m.claim_submissions?.values?.count || 0,
     routes_p95_ms: Object.fromEntries(Object.entries(m).filter(([k])=>k.startsWith('route_')).map(([k,v])=>[k,v.values?.['p(95)']])),
     thresholds: Object.fromEntries(Object.entries(m).filter(([_,v]) => v.thresholds).map(([k,v])=>[k,v.thresholds])),
   };

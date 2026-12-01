@@ -16,17 +16,21 @@ on:
       size:
         description: 'Approximate target vCPU budget'
         type: choice
-        options: ['2', '4']
-        default: '4'
+        options: ['2', '4', 'both']
+        default: 'both'
       profile:
         description: 'Choose a single profile for a 60-minute soak'
         type: choice
-        options: ['all', 'dynamic:25', 'dynamic:50', 'dynamic:100', 'mixed:250', 'mixed:1000', 'dynamic:1000', 'api:1000']
+        options: ['all', 'dynamic:25', 'dynamic:50', 'dynamic:100', 'mixed:250', 'mixed:1000', 'dynamic:1000', 'api:250', 'api:500', 'api:750', 'api:1000', 'write:100']
         default: 'all'
 permissions:
   contents: read
 jobs:
   budget-vps:
+    strategy:
+      fail-fast: false
+      matrix:
+        size: ${{ fromJSON(inputs.size == '2' && '[2]' || inputs.size == '4' && '[4]' || '[2,4]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 260
     steps:
@@ -35,12 +39,12 @@ jobs:
       - name: Benchmark disposable stack
         env:
           PERF_PROFILE: ${{ inputs.profile || 'all' }}
-          PERF_SIZE: ${{ inputs.size || '4' }}
+          PERF_SIZE: ${{ matrix.size }}
           PERF_DURATION: ${{ inputs.duration || '30s' }}
         run: bash provisioning/load/run.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: performance-results
+          name: performance-results-${{ matrix.size }}vcpu
           path: perf-results/
           if-no-files-found: ignore
