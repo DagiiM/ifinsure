@@ -204,9 +204,10 @@ class StaffClaimDetailView(StaffRequiredMixin, BaseDetailView):
     context_object_name = 'claim'
     
     def get_queryset(self):
-        return Claim.objects.filter(is_active=True).select_related(
-            'policy', 'policy__product', 'claimant', 'assigned_adjuster', 'reviewed_by'
-        )
+        qs = Claim.objects.filter(is_active=True)
+        if not self.request.user.is_superuser:
+            qs = qs.filter(Q(assigned_adjuster=self.request.user) | Q(assigned_adjuster__isnull=True))
+        return qs.select_related('policy', 'policy__product', 'claimant', 'assigned_adjuster', 'reviewed_by')
     
     def get_page_title(self):
         return f"Review Claim: {self.object.claim_number}"

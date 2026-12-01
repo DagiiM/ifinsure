@@ -86,7 +86,7 @@ class RegisterView(BaseContextMixin, MessageMixin, CreateView):
         return response
 
 
-class ProfileView(BaseTemplateView):
+class ProfileView(LoginRequiredMixin, BaseTemplateView):
     """View user profile."""
     template_name = 'accounts/profile.html'
     page_title = 'My Profile'

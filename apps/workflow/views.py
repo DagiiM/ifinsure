@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.utils import timezone
 
@@ -116,7 +117,11 @@ class TicketDetailView(AgentRequiredMixin, BaseDetailView):
     context_object_name = 'ticket'
     
     def get_object(self):
-        return get_object_or_404(Ticket, reference=self.kwargs['reference'])
+        ticket = get_object_or_404(Ticket, reference=self.kwargs['reference'], is_active=True)
+        if ticket.assigned_to_id != self.agent.pk:
+            if ticket.assigned_to_id is not None or ticket.status not in ('open', 'escalated') or not self.agent.can_handle_ticket(ticket):
+                raise PermissionDenied
+        return ticket
     
     def get_page_title(self):
         return f"Ticket: {self.object.reference}"
@@ -178,6 +183,8 @@ class EscalateTicketView(AgentRequiredMixin, BaseView):
     
     def post(self, request, reference):
         ticket = get_object_or_404(Ticket, reference=reference)
+        if ticket.assigned_to_id != self.agent.pk:
+            raise PermissionDenied
         reason = request.POST.get('escalation_reason', 'Escalated by agent')
         
         assignment_service = self.get_service(AssignmentService)
@@ -194,6 +201,8 @@ class AddNoteView(AgentRequiredMixin, BaseView):
     
     def post(self, request, reference):
         ticket = get_object_or_404(Ticket, reference=reference)
+        if ticket.assigned_to_id != self.agent.pk:
+            raise PermissionDenied
         note = request.POST.get('note', '')
         
         if note.strip():

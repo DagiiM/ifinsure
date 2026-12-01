@@ -328,7 +328,7 @@ class PolicyListView(CustomerRequiredMixin, BaseListView):
         return context
 
 
-class PolicyDetailView(BaseDetailView):
+class PolicyDetailView(LoginRequiredMixin, BaseDetailView):
     """View policy details. Customers can only see their own, staff can see all."""
     model = Policy
     template_name = 'policies/detail.html'
@@ -337,12 +337,13 @@ class PolicyDetailView(BaseDetailView):
     def get_queryset(self):
         qs = Policy.objects.select_related('product', 'agent', 'customer')
         
-        # Staff and agents can view all policies
-        if self.request.user.is_staff or getattr(self.request.user, 'user_type', '') == 'agent':
+        user = self.request.user
+        qs = qs.filter(is_active=True)
+        if user.is_superuser or getattr(user, "is_staff_member", False):
             return qs
-        
-        # Customers can only view their own policies
-        return qs.filter(customer=self.request.user)
+        if getattr(user, "is_agent", False):
+            return qs.filter(agent=user)
+        return qs.filter(customer=user)
     
     def get_page_title(self):
         return f"Policy: {self.object.policy_number}"
@@ -508,9 +509,10 @@ class AgentApplicationReviewView(AgentRequiredMixin, BaseDetailView):
     context_object_name = 'application'
     
     def get_queryset(self):
-        return PolicyApplication.objects.filter(
-            is_active=True
-        ).select_related('applicant', 'product')
+        qs = PolicyApplication.objects.filter(is_active=True, status__in=['submitted', 'under_review'])
+        if not self.request.user.is_superuser:
+            qs = qs.filter(Q(assigned_agent=self.request.user) | Q(assigned_agent__isnull=True))
+        return qs.select_related('applicant', 'product')
     
     def get_page_title(self):
         return f"Review: {self.object.application_number}"

@@ -1,5 +1,6 @@
 from typing import Optional, List
 from django.db.models import Q, F
+from django.core.exceptions import PermissionDenied
 
 from apps.core.services.base import BaseService, service_action
 from apps.workflow.models import Ticket, AgentProfile
@@ -73,9 +74,13 @@ class AssignmentService(BaseService):
         """
         Agent picks a ticket for themselves.
         """
-        if not agent.can_handle_ticket(ticket):
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk, is_active=True)
+        agent = AgentProfile.objects.select_for_update().get(pk=agent.pk)
+        if not self._current_user or self._current_user.pk != agent.user_id:
+            raise PermissionDenied
+        if not agent.can_handle_ticket(ticket) or ticket.status not in ('open', 'escalated'):
             return False
-        
+
         if ticket.assigned_to is not None:
             return False
         
@@ -87,6 +92,10 @@ class AssignmentService(BaseService):
         """
         Escalate a ticket to a higher level.
         """
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk, is_active=True)
+        user = self._current_user
+        if not user or (not user.is_superuser and (not ticket.assigned_to_id or ticket.assigned_to.user_id != user.pk)):
+            raise PermissionDenied
         if ticket.required_workclass_level >= 5:
             return False  # Already at max level
         

@@ -2,6 +2,7 @@
 Wallet views for managing user wallet, deposits, and transaction history.
 """
 from django.shortcuts import redirect, get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
 from django.http import JsonResponse
 from django.urls import reverse
@@ -15,7 +16,7 @@ from apps.payments.services import PaymentService
 from apps.wallets.services.wallet_service import WalletService
 
 
-class WalletDashboardView(BaseTemplateView):
+class WalletDashboardView(LoginRequiredMixin, BaseTemplateView):
     """Main wallet dashboard showing balance and recent activity."""
     template_name = 'wallets/wallet.html'
     page_title = 'My iFin Wallet'
@@ -53,7 +54,7 @@ class WalletDashboardView(BaseTemplateView):
         return context
 
 
-class WalletTransactionsView(BaseListView):
+class WalletTransactionsView(LoginRequiredMixin, BaseListView):
     """Full transaction history."""
     template_name = 'wallets/transactions.html'
     context_object_name = 'transactions'
@@ -76,7 +77,7 @@ class WalletTransactionsView(BaseListView):
         return context
 
 
-class WalletDepositView(BaseTemplateView):
+class WalletDepositView(LoginRequiredMixin, BaseTemplateView):
     """Deposit funds into wallet."""
     template_name = 'wallets/deposit.html'
     page_title = 'Deposit Funds'
@@ -162,7 +163,7 @@ class WalletDepositView(BaseTemplateView):
             return redirect('wallets:deposit')
 
 
-class MpesaSTKView(BaseTemplateView):
+class MpesaSTKView(LoginRequiredMixin, BaseTemplateView):
     """M-Pesa STK Push payment page."""
     template_name = 'wallets/mpesa_stk.html'
     page_title = 'M-Pesa Payment'
@@ -209,7 +210,7 @@ class MpesaSTKView(BaseTemplateView):
         return redirect('wallets:mpesa_status', payment_ref=payment_ref)
 
 
-class MpesaStatusView(BaseTemplateView):
+class MpesaStatusView(LoginRequiredMixin, BaseTemplateView):
     """Check M-Pesa payment status."""
     template_name = 'wallets/mpesa_status.html'
     page_title = 'Payment Status'
@@ -227,7 +228,7 @@ class MpesaStatusView(BaseTemplateView):
         return context
 
 
-class DepositProofView(BaseTemplateView):
+class DepositProofView(LoginRequiredMixin, BaseTemplateView):
     """Upload proof of payment for P2P deposits (Bank Transfer)."""
     template_name = 'wallets/deposit_proof.html'
     page_title = 'Upload Payment Proof'
@@ -279,7 +280,7 @@ class DepositProofView(BaseTemplateView):
             return redirect('wallets:deposit_proof', payment_ref=payment_ref)
 
 
-class DepositProcessView(BaseTemplateView):
+class DepositProcessView(LoginRequiredMixin, BaseTemplateView):
     """Process non-proof payments."""
     template_name = 'wallets/deposit_process.html'
     page_title = 'Processing Deposit'

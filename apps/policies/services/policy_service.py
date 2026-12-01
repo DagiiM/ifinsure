@@ -75,7 +75,16 @@ class PolicyService(BaseService):
         Approve application and create policy.
         """
         reviewer = self._current_user
-        
+        application = PolicyApplication.objects.select_for_update().get(pk=application.pk, is_active=True)
+        if not reviewer or not reviewer.is_authenticated:
+            raise PermissionError('Authentication required')
+        if not reviewer.is_superuser and application.assigned_agent_id not in (None, reviewer.pk):
+            raise PermissionError('Application is assigned to another agent')
+        if not reviewer.is_superuser and not (reviewer.is_agent or reviewer.is_staff_member):
+            raise PermissionError('Only authorized reviewers can process applications')
+        if application.assigned_agent_id is None and reviewer.is_agent:
+            application.assigned_agent = reviewer
+
         if application.status not in ['submitted', 'under_review']:
             raise ValueError('Application must be submitted or under review to approve')
         
@@ -84,7 +93,7 @@ class PolicyService(BaseService):
             raise PermissionError('You cannot approve your own application')
         
         # SECURITY: Only staff or agents can approve applications
-        if not (reviewer.is_staff or getattr(reviewer, 'user_type', '') == 'agent'):
+        if not (reviewer.is_superuser or reviewer.is_staff_member or reviewer.is_agent):
             raise PermissionError('Only staff or agents can approve applications')
         
         # Calculate dates
@@ -131,7 +140,16 @@ class PolicyService(BaseService):
         Reject an application.
         """
         reviewer = self._current_user
-        
+        application = PolicyApplication.objects.select_for_update().get(pk=application.pk, is_active=True)
+        if not reviewer or not reviewer.is_authenticated:
+            raise PermissionError('Authentication required')
+        if not reviewer.is_superuser and application.assigned_agent_id not in (None, reviewer.pk):
+            raise PermissionError('Application is assigned to another agent')
+        if not reviewer.is_superuser and not (reviewer.is_agent or reviewer.is_staff_member):
+            raise PermissionError('Only authorized reviewers can process applications')
+        if application.assigned_agent_id is None and reviewer.is_agent:
+            application.assigned_agent = reviewer
+
         if application.status not in ['submitted', 'under_review']:
             raise ValueError('Application must be submitted or under review to reject')
         
@@ -140,7 +158,7 @@ class PolicyService(BaseService):
             raise PermissionError('You cannot reject your own application')
         
         # SECURITY: Only staff or agents can reject applications
-        if not (reviewer.is_staff or getattr(reviewer, 'user_type', '') == 'agent'):
+        if not (reviewer.is_superuser or reviewer.is_staff_member or reviewer.is_agent):
             raise PermissionError('Only staff or agents can reject applications')
         
         if not reason.strip():

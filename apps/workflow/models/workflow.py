@@ -195,7 +195,11 @@ class AgentProfile(BaseModel):
             return False
         if ticket.required_workclass_level > self.max_level:
             return False
-        return True
+        if ticket.required_department_id and ticket.required_department_id != self.department_id:
+            return False
+        if ticket.estimated_amount > self.max_monetary_limit:
+            return False
+        return self.is_active and ticket.is_active
     
     def increment_load(self):
         """Increment the agent's current load."""

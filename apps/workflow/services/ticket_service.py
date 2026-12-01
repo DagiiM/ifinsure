@@ -1,6 +1,7 @@
 from decimal import Decimal
 from typing import List
 from django.db import transaction
+from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
 from datetime import timedelta
@@ -18,6 +19,13 @@ class TicketService(BaseService):
     
     model = Ticket
     
+    def _authorized_assigned_ticket(self, ticket):
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk, is_active=True)
+        user = self._current_user
+        if not user or (not user.is_superuser and (not ticket.assigned_to_id or ticket.assigned_to.user_id != user.pk)):
+            raise PermissionDenied
+        return ticket
+
     # SLA hours by priority
     SLA_HOURS = {
         'urgent': 4,
@@ -105,11 +113,9 @@ class TicketService(BaseService):
         queryset = queryset.filter(required_workclass_level__lte=max_level)
         
         # Filter by department if agent has one
-        if agent.department:
-            queryset = queryset.filter(
-                Q(required_department__isnull=True) |
-                Q(required_department=agent.department)
-            )
+        queryset = queryset.filter(Q(required_department__isnull=True) | Q(required_department=agent.department))
+        queryset = queryset.filter(is_active=True)
+        queryset = [ticket for ticket in queryset if agent.can_handle_ticket(ticket)]
         
         # Order by priority and age
         priority_order = {'urgent': 0, 'high': 1, 'medium': 2, 'low': 3}
@@ -132,6 +138,7 @@ class TicketService(BaseService):
         """
         Add a note to a ticket.
         """
+        ticket = self._authorized_assigned_ticket(ticket)
         activity = TicketActivity.objects.create(
             ticket=ticket,
             activity_type='note',
@@ -146,6 +153,7 @@ class TicketService(BaseService):
         """
         Mark ticket as resolved.
         """
+        ticket = self._authorized_assigned_ticket(ticket)
         ticket.resolve(resolution_notes, self._current_user)
         return ticket
 
