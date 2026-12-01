@@ -31,11 +31,11 @@ dc run --rm -T app python manage.py shell < provisioning/performance_seed.py
 dc up -d --wait app nginx broker notification-worker
 curl -fsS http://127.0.0.1/health/
 docker pull grafana/k6:1.0.0
-profiles="dynamic:25 dynamic:50 dynamic:100 mixed:250 mixed:1000 dynamic:1000 api:250 api:500 api:750 api:1000"
+profiles="dynamic:25 dynamic:50 dynamic:100 mixed:250 mixed:1000 dynamic:1000 api:250 api:500 api:750 api:1000 api_mixed:1000"
 [[ "${PERF_DURATION:-30s}" != 30s ]] || profiles="$profiles write:100"
 case "${PERF_PROFILE:-all}" in
   all) [[ "${PERF_DURATION:-30s}" != 60m ]] || { echo "Choose a single soak profile for 60m"; exit 1; } ;;
-  dynamic:25|dynamic:50|dynamic:100|mixed:250|mixed:1000|dynamic:1000|api:250|api:500|api:750|api:1000) profiles="$PERF_PROFILE" ;;
+  dynamic:25|dynamic:50|dynamic:100|mixed:250|mixed:1000|dynamic:1000|api:250|api:500|api:750|api:1000|api_mixed:1000) profiles="$PERF_PROFILE" ;;
   write:100) [[ "${PERF_DURATION:-30s}" == 30s ]] || { echo "Write fixture supports 30s only"; exit 1; }; profiles="$PERF_PROFILE" ;;
   *) echo "Invalid profile"; exit 1 ;;
 esac

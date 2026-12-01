@@ -58,6 +58,11 @@ class QueryBudgetTests(TestCase):
         self.assertLessEqual(len(queries), 3)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["total_due"], "600.00")
+        self.assertEqual(response.json()["policy_count"], 6)
+        self.assertEqual(response.json()["total_coverage"], "6000.00")
+        Invoice.objects.filter(customer=self.user).update(paid_amount=Decimal('25.00'))
+        self.assertEqual(self.client.get('/api/v1/customer/summary/').json()['total_due'], '450.00')
+        Invoice.objects.filter(customer=self.user).update(paid_amount=Decimal('0.00'))
         self.assertIn("no-store", response["Cache-Control"])
         self.assertEqual(len(self.client.get("/api/v1/customer/invoices/").json()["items"]), 6)
         other = get_user_model().objects.get(email="perf-other@example.test")
@@ -67,6 +72,21 @@ class QueryBudgetTests(TestCase):
         self.assertEqual(self.client.get("/api/v1/customer/policies/?before=invalid").status_code, 400)
         self.client.logout()
         self.assertEqual(self.client.get("/api/v1/customer/summary/").status_code, 401)
+
+    def test_revoked_database_session_cannot_read(self):
+        from django.contrib.sessions.models import Session
+        self.assertEqual(self.client.get("/api/v1/customer/summary/").status_code, 200)
+        Session.objects.filter(session_key=self.client.session.session_key).delete()
+        self.assertEqual(self.client.get("/api/v1/customer/summary/").status_code, 401)
+
+    def test_compact_api_empty_and_archived(self):
+        Invoice.objects.filter(customer=self.user).update(is_active=False)
+        Policy.objects.filter(customer=self.user).update(is_active=False)
+        summary = self.client.get("/api/v1/customer/summary/").json()
+        self.assertEqual(summary["total_due"], "0.00")
+        self.assertEqual(summary["total_coverage"], "0.00")
+        self.assertEqual(summary["policy_count"], 0)
+        self.assertEqual(self.client.get("/api/v1/customer/invoices/").json()["items"], [])
 
     @override_settings(UI_BADGE_CACHE_SECONDS=5)
     def test_badge_cache_isolated_by_recipient(self):

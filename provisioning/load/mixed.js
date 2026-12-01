@@ -9,6 +9,7 @@ const base = __ENV.BASE_URL || 'http://127.0.0.1';
 const rate = Number(__ENV.RATE || 1000);
 const duration = __ENV.DURATION || '30s';
 const apiOnly = __ENV.WORKLOAD === 'api';
+const apiMixed = __ENV.WORKLOAD === 'api_mixed';
 const writeMix = __ENV.WORKLOAD === 'write';
 const submissions = new Counter('claim_submissions');
 const dynamicOnly = __ENV.WORKLOAD === 'dynamic' || apiOnly || writeMix;
@@ -44,8 +45,11 @@ export default function () {
     if (ok) submissions.add(1);
     return;
   }
-  if (apiOnly) {
-    const resource = bucket < 25 ? 'summary' : bucket < 50 ? 'policies' : bucket < 75 ? 'invoices' : 'claims';
+  if (apiMixed && bucket < 60) {
+    path = '/static/css/workspace.css'; marker = '.document-row'; route = 'static'; kind = 'static'; cookie = false;
+  } else if (apiOnly || apiMixed) {
+    const pick = apiOnly ? bucket : (bucket - 60) * 2.5;
+    const resource = pick < 25 ? 'summary' : pick < 50 ? 'policies' : pick < 75 ? 'invoices' : 'claims';
     path = '/api/v1/customer/'+resource+'/'; marker = '"resource": "'+resource+'"'; route = 'api_'+resource;
   } else {
   if (!dynamicOnly && bucket < 60) { path = '/static/css/workspace.css'; marker = '.document-row'; kind = 'static'; cookie = false; }
@@ -72,7 +76,7 @@ export default function () {
 export function handleSummary(data) {
   const m = data.metrics;
   const summary = {
-    workload: writeMix ? 'write' : apiOnly ? 'api' : dynamicOnly ? 'dynamic' : 'mixed', target_rps: rate, duration,
+    workload: writeMix ? 'write' : apiMixed ? 'api_mixed' : apiOnly ? 'api' : dynamicOnly ? 'dynamic' : 'mixed', target_rps: rate, duration,
     completed_rps: m.http_reqs?.values?.rate,
     requests: m.http_reqs?.values?.count,
     p95_ms: m.http_req_duration?.values?.['p(95)'],
