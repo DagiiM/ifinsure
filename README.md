@@ -133,12 +133,11 @@ ifinsure/
 │   ├── urls.py
 │   └── wsgi.py
 ├── static/
+│   ├── ui/                 # ifinsta/ui-skill kit (ui.css, js/, icons/sprite.svg)
 │   ├── css/
-│   │   ├── variables.css
-│   │   ├── base.css
-│   │   └── components.css
+│   │   └── ifinsure.css    # the few app-specific rules on top of the kit
 │   └── js/
-│       └── main.js
+│       └── ifinsure.js     # behaviours behind data-app hooks (no inline scripts)
 ├── templates/
 │   ├── accounts/
 │   ├── policies/

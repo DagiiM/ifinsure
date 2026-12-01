@@ -53,6 +53,14 @@ class IntegrationConfigForm(forms.ModelForm):
     
     def clean(self):
         cleaned_data = super().clean()
+        # A provider can have one configuration per environment; say so instead of failing at the database.
+        environment = cleaned_data.get('environment')
+        if self.provider and environment:
+            clash = IntegrationConfig.objects.filter(provider=self.provider, environment=environment)
+            if self.instance.pk:
+                clash = clash.exclude(pk=self.instance.pk)
+            if clash.exists():
+                self.add_error('environment', 'This provider already has a configuration for that environment. Edit it instead.')
         
         # Collect credentials
         credentials = dict(self.instance.credentials or {}) if self.instance.pk else {}

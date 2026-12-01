@@ -186,7 +186,7 @@ class ConfigDetailView(AdminRequiredMixin, BaseDetailView):
         
         # Usage statistics
         integration_service = self.get_service(IntegrationService)
-        context['stats'] = integration_service.get_config_stats(self.object)
+        context['stats'] = integration_service.get_config_statistics(self.object)
         
         return context
 

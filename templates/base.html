@@ -16,11 +16,11 @@
     <script src="{% static 'js/ifinsure.js' %}" defer></script>
 </head>
 <body>
-    <a class="c-skip-link" href="#main-content">Skip to content</a>
+    <a class="c-skip-link" href="#main">Skip to content</a>
     {% if user.is_authenticated %}
     <div class="c-shell">
         {% include 'includes/sidebar.html' %}
-        <main class="c-shell__main" id="main-content" tabindex="-1">
+        <main class="c-shell__main" id="main" tabindex="-1">
             <div class="c-shell__content">
                 {% include 'includes/messages.html' %}
                 {% block breadcrumbs %}{% endblock %}
@@ -30,7 +30,7 @@
     </div>
     {% include 'includes/header.html' %}
     {% else %}
-    <main class="c-page-center" id="main-content" tabindex="-1">
+    <main class="c-page-center" id="main" tabindex="-1">
         {% include 'includes/messages.html' %}
         {% block auth_content %}{% endblock %}
     </main>

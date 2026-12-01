@@ -16,7 +16,7 @@
     <script src="{% static 'js/ifinsure.js' %}" defer></script>
 </head>
 <body>
-    <a class="c-skip-link" href="#main-content">Skip to content</a>
+    <a class="c-skip-link" href="#main">Skip to content</a>
 
     <header class="c-site-header c-site-header--quiet" data-ui="header">
         <div class="o-container c-site-header__inner">
@@ -51,7 +51,7 @@
         </div>
     </header>
 
-    <main id="main-content" tabindex="-1">
+    <main id="main" tabindex="-1">
         {% include 'includes/messages.html' %}
         {% block public_content %}{% endblock %}
     </main>

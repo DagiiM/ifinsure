@@ -39,7 +39,7 @@
         </div>
     {% include 'includes/pagination.html' %}
     {% else %}
-    <div class="c-empty"><p class="c-empty__title">No policies found</p><p class="c-empty__body">You do not have any policies yet. Start by browsing our products.</p><div class="c-empty__action"><a href="{% url 'policies:products' %}" class="c-button c-button--primary">Browse products</a></div></div>
+    <div class="c-empty"><p class="c-empty__title">No policies found</p><p class="c-empty__body">You do not have any policies yet. Start by browsing our products.</p><div class="c-empty__action"><a href="{% url 'policies:products' %}" class="c-button">Browse products</a></div></div>
     {% endif %}
 </section>
 {% endblock %}
