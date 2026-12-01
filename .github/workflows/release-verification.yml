@@ -42,7 +42,7 @@ jobs:
       - run: python manage.py check --settings=config.settings.ci
       - run: python manage.py test --settings=config.settings.ci --verbosity=2
   provisioning:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
