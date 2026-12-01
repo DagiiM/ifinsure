@@ -36,7 +36,6 @@ class StorageGatewayTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Cache-Control"], "private, no-store")
         self.assertEqual(b"".join(response.streaming_content), b"test-file")
-        response.close()
 
     def test_unregistered_file_denied(self):
         self.client.force_login(self.owner)

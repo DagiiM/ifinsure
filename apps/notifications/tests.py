@@ -101,12 +101,9 @@ class NotificationPreferenceTest(TestCase):
     
     def test_get_enabled_channels(self):
         """Test getting list of enabled channels."""
-        prefs = NotificationPreference.objects.create(
+        prefs, _ = NotificationPreference.objects.update_or_create(
             user=self.user,
-            email_enabled=True,
-            sms_enabled=False,
-            push_enabled=True,
-            in_app_enabled=True
+            defaults=dict(email_enabled=True, sms_enabled=False, push_enabled=True, in_app_enabled=True)
         )
         
         channels = prefs.get_enabled_channels()
