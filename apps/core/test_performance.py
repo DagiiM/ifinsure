@@ -1,0 +1,74 @@
+"""Query budgets and PostgreSQL concurrency invariants (no external funds)."""
+from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+from threading import Barrier
+from django.contrib.auth import get_user_model
+from django.db import connection, connections
+from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
+from apps.billing.models import Invoice, Payment
+from apps.payments.models.checkout import InvoiceCheckout, CheckoutEvent
+from apps.payments.services import ifinpay_service
+from apps.crm.models import InsuranceProvider, InsuranceProduct
+from apps.policies.models import Policy
+
+@override_settings(ALLOWED_HOSTS=["testserver"])
+class QueryBudgetTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(email="perf@example.test")
+        other = get_user_model().objects.create_user(email="perf-other@example.test")
+        provider = InsuranceProvider.objects.create(name="Performance insurer", code="PERF")
+        product = InsuranceProduct.objects.create(provider=provider, name="Synthetic product", code="PERF")
+        today = timezone.localdate()
+        for i in range(6):
+            policy = Policy.objects.create(customer=self.user, product=product,
+                status="active", start_date=today, end_date=today + timezone.timedelta(days=30),
+                premium_amount=100, coverage_amount=1000)
+            Invoice.objects.create(customer=self.user, policy=policy, amount=100, due_date=today)
+        Invoice.objects.create(customer=other, amount=99999, due_date=today)
+        self.client.force_login(self.user)
+
+    def test_customer_dashboard_query_budget(self):
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get("/customer/")
+            self.assertEqual(response.status_code, 200)
+        print("PERF_QUERY dashboard", len(queries))
+        self.assertLessEqual(len(queries), 14)
+        self.assertEqual(response.context["total_due"], Decimal("600"))
+        self.assertEqual(response.context["policy_count"], 6)
+        self.assertEqual(response.context["total_coverage"], Decimal("6000"))
+
+    def test_billing_query_budget(self):
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get("/billing/")
+            self.assertEqual(response.status_code, 200)
+        print("PERF_QUERY billing", len(queries))
+        self.assertLessEqual(len(queries), 12)
+        self.assertEqual(response.context["total_due"], Decimal("600"))
+
+@override_settings(IFINPAY_SANDBOX_ENABLED=True, IFINPAY_SANDBOX_ISOLATED_DATABASE=True)
+class ConcurrentSettlementTests(TransactionTestCase):
+    @skipUnlessDBFeature("has_select_for_update")
+    def test_eight_duplicate_settlement_events_allocate_once(self):
+        user = get_user_model().objects.create_user(email="race@example.test")
+        invoice = Invoice.objects.create(customer=user, amount=Decimal("100.00"), due_date=timezone.localdate())
+        intent = InvoiceCheckout.objects.create(invoice=invoice, amount_minor=10000)
+        data = {"id": "chk_" + "A"*24, "object": "checkout", "reference": intent.reference,
+                "currency": "KES", "amount_minor": 10000, "livemode": False,
+                "amount_refunded_minor": 0, "status": "succeeded"}
+        event = {"id": "evt_" + "B"*24, "type": "checkout.succeeded", "subject": {"sequence": 1}}
+        barrier = Barrier(8)
+        def settle(_):
+            try:
+                barrier.wait(timeout=15)
+                return ifinpay_service._apply(intent.pk, data, event=event).allocation_id
+            finally:
+                connections.close_all()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            allocations = list(pool.map(settle, range(8)))
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.paid_amount, Decimal("100.00"))
+        self.assertEqual(len(set(allocations)), 1)
+        self.assertEqual(Payment.objects.filter(invoice=invoice).count(), 1)
+        self.assertEqual(CheckoutEvent.objects.filter(intent=intent).count(), 1)
