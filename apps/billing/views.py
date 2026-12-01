@@ -1,5 +1,7 @@
 from django.shortcuts import redirect, get_object_or_404
 from django.contrib import messages
+from apps.payments.models.checkout import InvoiceCheckout
+from apps.payments.services.ifinpay_service import enabled, start_checkout, reconcile_invoice
 from django.db.models import Q
 
 from apps.core.views.base import (
@@ -63,34 +65,40 @@ class InvoiceDetailView(CustomerRequiredMixin, BaseDetailView):
         return context
 
 
-class CustomerPaymentView(CustomerRequiredMixin, BaseCreateView):
-    """Record customer payment (simplified for self-service)."""
-    model = Payment
-    form_class = PaymentRecordForm
-    template_name = 'billing/payment.html'
-    page_title = 'Make Payment'
-    
+class CustomerPaymentView(CustomerRequiredMixin, BaseTemplateView):
+    """Hosted checkout; an authenticated engine read establishes settlement."""
+    template_name = 'billing/checkout.html'
+    page_title = 'Invoice payment'
+
     def get_invoice(self):
-        return get_object_or_404(
-            Invoice,
-            pk=self.kwargs['invoice_pk'],
-            customer=self.request.user,
-            status__in=['pending', 'partial', 'overdue']
-        )
-    
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs['invoice'] = self.get_invoice()
-        return kwargs
-    
+        return get_object_or_404(Invoice, pk=self.kwargs['invoice_pk'], customer=self.request.user, is_active=True)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['invoice'] = self.get_invoice()
+        invoice = self.get_invoice()
+        context.update(invoice=invoice, checkout_enabled=enabled(),
+                       intent=InvoiceCheckout.objects.filter(invoice=invoice).first())
         return context
-    
-    def form_valid(self, form):
-        messages.error(self.request, "Online payment is temporarily unavailable. No funds have been collected.")
-        return self.form_invalid(form)
+
+    def post(self, request, *args, **kwargs):
+        invoice = self.get_invoice()
+        try:
+            if request.POST.get("action") == "refresh":
+                intent = reconcile_invoice(invoice.pk, request.user)
+                if intent.allocation_id:
+                    messages.success(request, "Sandbox payment verified.")
+                else:
+                    messages.info(request, "Payment has not been confirmed.")
+            elif request.POST.get("action") == "start":
+                url = start_checkout(invoice.pk, request.user)
+                if url:
+                    return redirect(url)
+                messages.success(request, "Sandbox payment verified.")
+            else:
+                messages.error(request, "Invalid payment action.")
+        except Exception:
+            messages.error(request, "Payment is unavailable or its outcome is uncertain. Check status before retrying.")
+        return redirect("billing:pay", invoice_pk=invoice.pk)
 
 
 # Staff Views

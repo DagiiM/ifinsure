@@ -17,6 +17,7 @@ class Payment(BaseModel):
         ('mpesa', 'M-Pesa'),
         ('card', 'Credit/Debit Card'),
         ('cheque', 'Cheque'),
+        ('ifinpay', 'ifinpay (sandbox)'),
     ]
     
     STATUS_CHOICES = [

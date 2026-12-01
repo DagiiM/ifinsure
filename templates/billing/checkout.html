@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Invoice payment | ifinsure{% endblock %}
+{% block content %}
+<section aria-labelledby="checkout-title">
+  <h1 id="checkout-title">Invoice payment</h1>
+  <p><a href="{% url 'billing:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a></p>
+  <div class="card"><div class="card-body">
+    <p>Outstanding balance</p><h2>KES {{ invoice.balance|floatformat:2|intcomma }}</h2>
+    {% if not checkout_enabled %}
+      <p>Online payments are not available yet. No funds have been collected.</p>
+    {% elif intent.allocation_id %}
+      <p>Sandbox payment verified. This is not a live funds transaction.</p>
+    {% else %}
+      <p><strong>Test environment only.</strong> Use simulated payment methods. The payment engine will confirm the outcome.</p>
+      <form method="post">{% csrf_token %}
+        <button class="btn btn-primary" name="action" value="start" type="submit">{% if intent.checkout_id %}Continue to secure checkout{% else %}Open secure checkout{% endif %}</button>
+        {% if intent %}<button class="btn btn-secondary" name="action" value="refresh" type="submit">Check payment status</button>{% endif %}
+      </form>
+    {% endif %}
+  </div></div>
+  <p><a href="{% url 'billing:invoice_detail' invoice.pk %}">Back to invoice</a></p>
+</section>
+{% endblock %}

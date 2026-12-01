@@ -120,3 +120,15 @@ MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 # Session settings
 SESSION_COOKIE_AGE = 86400  # 24 hours
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+
+import os
+
+# ifinpay integration remains sandbox-only. Enable only on a disposable database.
+IFINPAY_SANDBOX_ENABLED = os.environ.get("IFINPAY_SANDBOX_ENABLED", "").lower() == "true"
+IFINPAY_SANDBOX_ISOLATED_DATABASE = os.environ.get("IFINPAY_SANDBOX_ISOLATED_DATABASE", "").lower() == "true"
+IFINPAY_BASE_URL = os.environ.get("IFINPAY_BASE_URL", "")
+IFINPAY_API_KEY = os.environ.get("IFINPAY_API_KEY", "")
+IFINPAY_ACCOUNT = os.environ.get("IFINPAY_ACCOUNT", "")
+IFINPAY_PARTNER_DELEGATION = os.environ.get("IFINPAY_PARTNER_DELEGATION", "").lower() == "true"
+IFINPAY_RETURN_ORIGIN = os.environ.get("IFINPAY_RETURN_ORIGIN", "")
+IFINPAY_WEBHOOK_SECRETS = [s.strip() for s in os.environ.get("IFINPAY_WEBHOOK_SECRETS", "").split(",") if s.strip()]

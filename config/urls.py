@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from apps.core.views.storage import protected_media, document_library
+from apps.payments.webhooks import ifinpay_webhook
 from django.http import JsonResponse
 
 
@@ -18,6 +19,7 @@ admin.site.site_title = 'ifinsure Admin'
 admin.site.index_title = 'Administration Dashboard'
 
 urlpatterns = [
+    path('payments/ifinpay/webhook/', ifinpay_webhook, name='ifinpay_webhook'),
     path('media/<path:name>', protected_media, name='protected_media'),
     path('documents/', document_library, name='document_library'),
     path('health/', health_check, name='health_check'),

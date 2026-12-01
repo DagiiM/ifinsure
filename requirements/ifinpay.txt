@@ -1,0 +1,2 @@
+# Optional private SDK, pinned. Authenticate Git using a secret-backed credential helper, never embed a token.
+ifinpay-plugin @ git+https://github.com/ifinsta/ifinpay-plugin.git@40238de0e343025e28b6728d571076c635743238#subdirectory=sdk/python
