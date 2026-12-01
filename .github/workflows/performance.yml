@@ -8,6 +8,11 @@ on:
       - '.github/workflows/performance.yml'
   workflow_dispatch:
     inputs:
+      pool:
+        description: 'Database connection strategy'
+        type: choice
+        options: ['persistent', 'pool']
+        default: 'persistent'
       duration:
         description: 'Duration per load profile (30s, 5m or 60m)'
         type: choice
@@ -38,6 +43,7 @@ jobs:
       - run: docker build -f provisioning/Dockerfile -t ifinsure:latest .
       - name: Benchmark disposable stack
         env:
+          PERF_POOL: ${{ inputs.pool == 'pool' && 'true' || 'false' }}
           PERF_PROFILE: ${{ inputs.profile || 'all' }}
           PERF_SIZE: ${{ matrix.size }}
           PERF_DURATION: ${{ inputs.duration || '30s' }}

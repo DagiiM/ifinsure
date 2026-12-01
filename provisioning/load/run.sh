@@ -18,11 +18,14 @@ sed -i "s|^INTEGRATION_ENCRYPTION_KEYS=.*|INTEGRATION_ENCRYPTION_KEYS=$(openssl 
 workers=4
 [[ "${PERF_SIZE:-4}" == 2 ]] && workers=2
 printf '\nIFINSURE_DISPOSABLE_CI=1\nWEB_WORKERS=%s\nWEB_THREADS=4\n' "$workers" >> .env.production
+sed -i "s/^DB_POOL_ENABLED=.*/DB_POOL_ENABLED=${PERF_POOL:-false}/" .env.production
 chmod 600 .env.production
 mkdir -p media staticfiles logs certbot/conf certbot/www perf-results
 sudo chown -R 1000:1000 media staticfiles logs
 dc up -d --wait db redis
+dc run --rm -T app python manage.py release_preflight --allow-http-test --before-migrate
 dc run --rm -T app python manage.py migrate --noinput
+dc run --rm -T app python manage.py release_preflight --allow-http-test
 dc run --rm -T app python manage.py collectstatic --noinput
 dc run --rm -T app python manage.py shell < provisioning/performance_seed.py
 dc up -d --wait app nginx broker notification-worker

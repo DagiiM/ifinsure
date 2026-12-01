@@ -24,6 +24,9 @@ DATABASES = {
     }
 }
 
+from .db_pool import configure_pool
+configure_pool(DATABASES['default'])
+
 # Security middleware settings
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -101,6 +104,8 @@ EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 15
 # Only disposable benchmark environments may discard synthetic email.
 if os.environ.get('IFINSURE_DISPOSABLE_CI') == '1':
+    if SECURE_SSL_REDIRECT or not set(ALLOWED_HOSTS).issubset({'localhost', '127.0.0.1'}):
+        raise RuntimeError('Synthetic CI settings may only run with loopback hosts in an HTTP test.')
     EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')

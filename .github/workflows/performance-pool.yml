@@ -1,0 +1,46 @@
+name: Native pool benchmark
+on:
+  push:
+    branches: [main]
+    paths: ['config/settings/db_pool.py', 'requirements/production.txt', '.github/workflows/performance-pool.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f provisioning/Dockerfile -t ifinsure:latest .
+      - name: Persistent connection reference (same runner)
+        run: |
+          set +e
+          PERF_POOL=false PERF_SIZE=4 PERF_PROFILE=api:500 bash provisioning/load/run.sh
+          rc=$?
+          set -e
+          mv perf-results persistent-results
+          echo "$rc" > persistent-results/run-exit-code
+          sudo rm -rf media staticfiles logs certbot
+      - name: Bounded native pool (same runner)
+        run: |
+          set +e
+          PERF_POOL=true PERF_SIZE=4 PERF_PROFILE=api:500 bash provisioning/load/run.sh
+          rc=$?
+          set -e
+          mv perf-results pooled-results
+          echo "$rc" > pooled-results/run-exit-code
+      - name: Check benchmark evidence
+        run: |
+          test -s persistent-results/api-500/summary.json
+          test -s pooled-results/api-500/summary.json
+          test "$(cat persistent-results/run-exit-code)" = 0
+          test "$(cat pooled-results/run-exit-code)" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pool-comparison
+          path: |
+            persistent-results/
+            pooled-results/
+          if-no-files-found: ignore
