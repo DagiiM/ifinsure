@@ -163,6 +163,12 @@ services:
     networks:
       - ifinsure_network
     command: python manage.py deliver_notifications
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/tmp/ifinsure-notification-heartbeat').st_mtime < 90"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     mem_limit: 256m
     cpus: 0.25
     logging:

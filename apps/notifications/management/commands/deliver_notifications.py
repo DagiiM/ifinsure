@@ -1,4 +1,5 @@
 import time
+from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 from apps.notifications.services.outbox_service import process_one
@@ -11,6 +12,7 @@ class Command(BaseCommand):
         while True:
             close_old_connections()
             worked = process_one()
+            Path('/tmp/ifinsure-notification-heartbeat').touch()
             if options["once"]:
                 return
             if not worked:

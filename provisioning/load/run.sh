@@ -6,10 +6,10 @@ set -euo pipefail
 docker network create ifinsure_network
 dc() { docker compose --env-file .env.production -f provisioning/docker-compose.yml -f "provisioning/load/compose.${PERF_SIZE:-4}.yml" "$@"; }
 cleanup() {
-  dc logs --tail=30 app nginx > perf-results/container-tail.txt 2>&1 || true
+  dc logs --tail=30 app nginx notification-worker broker > perf-results/container-tail.txt 2>&1 || true
   dc down -v --remove-orphans
   docker network rm ifinsure_network || true
-  rm -f media/perf-sessions.json
+  sudo rm -f media/perf-sessions.json
 }
 trap cleanup EXIT
 cp provisioning/.env.production.template .env.production

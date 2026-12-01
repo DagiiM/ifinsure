@@ -22,7 +22,7 @@ dc run --rm -T app python manage.py migrate --noinput
 dc run --rm -T app python manage.py release_preflight --allow-http-test
 dc run --rm -T app python manage.py collectstatic --noinput
 dc run --rm -T app python manage.py shell < provisioning/ci_seed.py
-dc up -d --wait app nginx
+dc up -d --wait app nginx broker notification-worker
 dc exec -T nginx nginx -t
 curl --fail --silent --show-error http://127.0.0.1/health/
 python provisioning/ci_browser_smoke.py
