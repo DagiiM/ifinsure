@@ -122,3 +122,33 @@ class NotificationPreferenceAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
     )
+
+
+from ..models import NotifyOutbox  # noqa: E402
+
+
+@admin.register(NotifyOutbox)
+class NotifyOutboxAdmin(admin.ModelAdmin):
+    """Read-mostly view of what was handed to Notify. Content is never editable here:
+    a changed message is a new event. Requeue only re-sends under the SAME key."""
+
+    list_display = ('event_kind', 'event_id', 'channel', 'status', 'notify_status', 'attempts', 'last_error_code', 'created_at')
+    list_filter = ('status', 'channel', 'notify_status', 'sandbox')
+    search_fields = ('event_kind', 'event_id', 'notify_message_id')
+    readonly_fields = [f.name for f in NotifyOutbox._meta.fields]
+    actions = ['requeue_same_key']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.action(description='Re-send parked or pending rows (same idempotency key)')
+    def requeue_same_key(self, request, queryset):
+        from django.utils import timezone
+        rows = queryset.filter(status__in=[NotifyOutbox.STATUS_PARKED, NotifyOutbox.STATUS_PENDING],
+                               notify_message_id='')
+        count = rows.update(status=NotifyOutbox.STATUS_PENDING, attempts=0, next_attempt_at=timezone.now(),
+                            last_error_code='', last_error='')
+        self.message_user(request, f'{count} row(s) queued again under their original keys.')

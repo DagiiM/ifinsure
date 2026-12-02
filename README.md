@@ -9,6 +9,7 @@ A professional, minimal-dependency Django application for managing insurance ope
 - **Policy Management** - Products, applications, and active policies with workflow
 - **Claims Processing** - Full claims lifecycle from submission to payment
 - **Billing & Payments** - Invoice generation and payment tracking
+- **Notifications** - In-app, email and SMS (SMS through [Notify](docs/notify-integration.md), sandbox-verified, off by default)
 - **Audit Logging** - Comprehensive activity tracking for compliance
 
 ### User Roles
@@ -185,7 +186,8 @@ ifinsure/
 │   ├── design/         # design briefs and the UI redesign evidence receipt
 │   └── images/         # README screenshots
 ├── tools/
-│   └── ui_screenshots.py   # regenerates docs/images
+│   ├── ui_screenshots.py   # regenerates docs/images
+│   └── notify_e2e.sh       # tests against a real Notify stack (sandbox)
 ├── requirements/
 │   ├── base.txt
 │   ├── development.txt
