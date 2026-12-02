@@ -19,6 +19,39 @@ A professional, minimal-dependency Django application for managing insurance ope
 | **Staff** | Process claims, manage billing |
 | **Admin** | Full system access, integrations, reports |
 
+## 🖼️ Screenshots
+
+The interface is built on the [ifinsta/ui-skill](https://github.com/ifinsta/ui-skill) kit, the same one used across the ifinsta product suite, so it looks and behaves like the other products: a quiet sidebar, plain tables, and a status shown as a word on a tint rather than by colour alone. These pictures are of seeded, fictional records in a throw-away test database, not of real data. [`tools/ui_screenshots.py`](tools/ui_screenshots.py) regenerates them.
+
+**CRM dashboard** in light and dark:
+
+| Light | Dark |
+|---|---|
+| ![CRM dashboard in light mode: counts, follow-ups due today, featured products, recent customers and leads](docs/images/ui-crm-light.png) | ![CRM dashboard in dark mode](docs/images/ui-crm-dark.png) |
+
+**Integrations**: a configuration with its connection status, usage and recent activity, then the activity log:
+
+| Configuration (light) | Configuration (dark) |
+|---|---|
+| ![An integration configuration: details, connection status, usage and recent activity](docs/images/ui-integration-light.png) | ![The same configuration in dark mode](docs/images/ui-integration-dark.png) |
+
+| Activity log | Wallet (dark) |
+|---|---|
+| ![Integration activity log with status words and response times](docs/images/ui-logs-light.png) | ![Wallet showing funding as unavailable, with a plain warning](docs/images/ui-wallet-dark.png) |
+
+**On a phone** (390 px wide), the sidebar becomes a scrolling bar and the counts stack:
+
+<img src="docs/images/ui-crm-light-phone.png" alt="The CRM dashboard in a 390 px wide window" width="300">
+
+Regenerate every image with:
+
+```bash
+DJANGO_SETTINGS_MODULE=config.settings.ci python tools/ui_screenshots.py \
+  --shots /path/to/ui-skill/skills/ui/scripts/shots.py
+```
+
+It needs Chrome or Chromium and Pillow, and touches no real database.
+
 ## 📋 Requirements
 
 - Python 3.11+
@@ -148,6 +181,11 @@ ifinsure/
 │   ├── includes/
 │   ├── errors/
 │   └── base.html
+├── docs/
+│   ├── design/         # design briefs and the UI redesign evidence receipt
+│   └── images/         # README screenshots
+├── tools/
+│   └── ui_screenshots.py   # regenerates docs/images
 ├── requirements/
 │   ├── base.txt
 │   ├── development.txt
@@ -158,17 +196,16 @@ ifinsure/
 
 ## 🎨 Design System
 
-The application uses a custom CSS design system with:
-- CSS custom properties for theming
-- Responsive layouts using CSS Grid and Flexbox
-- Component-based styling (buttons, cards, forms, tables)
-- Minimal JavaScript for interactions
+The web interface uses the [ifinsta/ui-skill](https://github.com/ifinsta/ui-skill) kit, vendored in `static/ui/`:
+- BEM components (`c-*`), layout objects (`o-*`) and utilities (`u-*`); the few app-specific rules are in `static/css/ifinsure.css`
+- Themes and density come from `data-theme`, `data-brand` and `data-density` on `<html>`; ifinsure uses the `forest` brand with light and dark modes
+- A strict Content Security Policy: no inline styles, scripts or event handlers, and no gradients (a test enforces this)
+- Status is always a word on a tint (`c-status`), never colour alone
+- Behaviours live in `static/js/ifinsure.js`, wired through `data-app` hooks
 
-### Color Palette
-- **Primary**: #2563eb (Blue)
-- **Success**: #10b981 (Green)
-- **Warning**: #f59e0b (Amber)
-- **Danger**: #ef4444 (Red)
+Emails and PDFs are the exception: they keep inline, solid-colour styles and table layout because mail clients and the PDF renderer ignore external CSS.
+
+See [`docs/design/ui-redesign-evidence.md`](docs/design/ui-redesign-evidence.md) for what has and has not been verified.
 
 ## 📊 Database Models
 
