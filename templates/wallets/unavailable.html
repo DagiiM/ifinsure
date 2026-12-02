@@ -1,6 +1,21 @@
-{% extends "base.html" %}
-{% block title %}Wallet funding unavailable | ifinsure{% endblock %}
+{% extends 'base.html' %}
+
+{% block title %}Wallet funding unavailable - ifinsure{% endblock %}
+
 {% block content %}
-<section class="workspace"><div class="page-header"><h1>Wallet funding unavailable</h1></div>
-<div class="card"><div class="card-body"><p>Funding, transfers and legacy payment proof submissions are suspended pending payment reconciliation. Do not send money or submit additional proof.</p><p>Existing records remain available in your wallet history.</p><a class="btn btn-primary" href="{% url 'wallets:wallet' %}">Return to wallet</a></div></div></section>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Wallet</p>
+        <h1 class="c-page-head__title">Wallet funding unavailable</h1>
+    </div>
+</header>
+<div class="c-alert c-alert--warn" role="status">
+    {% include 'includes/icon.html' with name='alert-triangle' class='c-alert__icon' %}
+    <p class="c-alert__title">Do not send money or submit more proof</p>
+    <p class="c-alert__body">Funding, transfers and legacy payment proof submissions are suspended pending payment reconciliation. Existing records remain available in your wallet history.</p>
+</div>
+<div class="o-cluster">
+    <a class="c-button c-button--primary" href="{% url 'wallets:wallet' %}">Return to wallet</a>
+    <a class="c-button" href="{% url 'wallets:transactions' %}">View history</a>
+</div>
 {% endblock %}

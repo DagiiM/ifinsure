@@ -1,45 +1,40 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-brand="forest" data-density="{% if user.is_authenticated and user.is_staff_member or user.is_agent or user.is_superuser %}compact{% elif user.is_authenticated %}default{% else %}comfortable{% endif %}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ifinsure - Insurance Agency Management System">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="ifinsure: insurance policies, claims and billing in one place.">
+    <meta name="ui-sprite" content="{% static 'ui/icons/sprite.svg' %}">
     <title>{% block title %}ifinsure{% endblock %}</title>
-    
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
-    
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="{% static 'css/variables.css' %}">
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'css/components.css' %}">
-    <link rel="stylesheet" href="{% static 'css/global-resources.css' %}">
-    <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
+    <script src="{% static 'ui/js/theme.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'ui/ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/ifinsure.css' %}">
     {% block extra_css %}{% endblock %}
+    <script src="{% static 'ui/js/ui.js' %}" defer></script>
+    <script src="{% static 'js/ifinsure.js' %}" defer></script>
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="c-skip-link" href="#main">Skip to content</a>
     {% if user.is_authenticated %}
+    <div class="c-shell">
         {% include 'includes/sidebar.html' %}
-        {% include 'includes/header.html' %}
-        
-        <main class="main-content" id="main-content" tabindex="-1">
-            {% include 'includes/messages.html' %}
-            
-            {% block breadcrumbs %}{% endblock %}
-            
-            {% block content %}{% endblock %}
+        <main class="c-shell__main" id="main" tabindex="-1">
+            <div class="c-shell__content">
+                {% include 'includes/messages.html' %}
+                {% block breadcrumbs %}{% endblock %}
+                {% block content %}{% endblock %}
+            </div>
         </main>
+    </div>
+    {% include 'includes/header.html' %}
     {% else %}
-        <main class="auth-layout" id="main-content" tabindex="-1">
-            {% include 'includes/messages.html' %}
-            {% block auth_content %}{% endblock %}
-        </main>
+    <main class="c-page-center" id="main" tabindex="-1">
+        {% include 'includes/messages.html' %}
+        {% block auth_content %}{% endblock %}
+    </main>
     {% endif %}
-    
-    <!-- JavaScript -->
-    <script src="{% static 'js/main.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

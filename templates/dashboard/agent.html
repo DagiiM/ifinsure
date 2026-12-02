@@ -1,160 +1,92 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
-{% block title %}Agent Dashboard - ifinsure{% endblock %}
+{% block title %}Agent dashboard - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Agent Dashboard</h1>
-    <p>Manage your portfolio and process applications</p>
-</div>
-
-<!-- Stats Grid -->
-<div class="grid grid-4 gap-4 mb-6">
-    <div class="stat-card">
-        <div class="stat-card-label">Active Policies</div>
-        <div class="stat-card-value">{{ total_policies }}</div>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Agent</p>
+        <h1 class="c-page-head__title">Agent dashboard</h1>
+        <p class="c-page-head__aside">Your portfolio and the applications waiting for you.</p>
     </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Portfolio Value</div>
-        <div class="stat-card-value">KES {{ policies_value|intcomma }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Pending Applications</div>
-        <div class="stat-card-value {% if pending_app_count > 0 %}text-warning{% endif %}">{{ pending_app_count }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-card-label">Claims to Review</div>
-        <div class="stat-card-value {% if pending_claim_count > 0 %}text-warning{% endif %}">{{ pending_claim_count }}</div>
-    </div>
-</div>
-
-<div class="grid grid-2 gap-6">
-    <!-- Pending Applications -->
-    <div class="card">
-        <div class="card-header flex justify-between items-center">
-            <h4>Pending Applications</h4>
-            <a href="{% url 'policies:agent_applications' %}" class="btn btn-secondary btn-sm">View All</a>
-        </div>
-        <div class="card-body p-0">
-            {% if pending_applications %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Application</th>
-                        <th>Applicant</th>
-                        <th>Product</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for app in pending_applications %}
-                    <tr>
-                        <td>{{ app.application_number }}</td>
-                        <td>{{ app.applicant.get_full_name }}</td>
-                        <td>{{ app.product.name }}</td>
-                        <td>
-                            <a href="{% url 'policies:application_review' app.pk %}" class="btn btn-primary btn-sm">Review</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <div class="empty-state">
-                <p>No pending applications.</p>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-    
-    <!-- Pending Claims -->
-    <div class="card">
-        <div class="card-header flex justify-between items-center">
-            <h4>Claims to Review</h4>
-            <a href="{% url 'claims:staff_list' %}" class="btn btn-secondary btn-sm">View All</a>
-        </div>
-        <div class="card-body p-0">
-            {% if pending_claims %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Claim</th>
-                        <th>Claimant</th>
-                        <th>Amount</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for claim in pending_claims %}
-                    <tr>
-                        <td>{{ claim.claim_number }}</td>
-                        <td>{{ claim.claimant.get_full_name }}</td>
-                        <td>KES {{ claim.claimed_amount|intcomma }}</td>
-                        <td>
-                            <a href="{% url 'claims:staff_detail' claim.pk %}" class="btn btn-primary btn-sm">Review</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <div class="empty-state">
-                <p>No claims pending review.</p>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-    
-    <!-- Recent Policies -->
-    <div class="card" style="grid-column: span 2;">
-        <div class="card-header flex justify-between items-center">
-            <h4>Recent Policies</h4>
-            <a href="{% url 'policies:agent_policies' %}" class="btn btn-secondary btn-sm">View All</a>
-        </div>
-        <div class="card-body p-0">
-            {% if recent_policies %}
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Policy</th>
-                        <th>Customer</th>
-                        <th>Product</th>
-                        <th>Premium</th>
-                        <th>Status</th>
-                        <th>Created</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for policy in recent_policies %}
-                    <tr>
-                        <td>{{ policy.policy_number }}</td>
-                        <td>{{ policy.customer.get_full_name }}</td>
-                        <td>{{ policy.product.name }}</td>
-                        <td>KES {{ policy.premium_amount|intcomma }}</td>
-                        <td>
-                            <span class="badge badge-{% if policy.status == 'active' %}success{% elif policy.status == 'pending' %}warning{% else %}default{% endif %}">
-                                {{ policy.get_status_display }}
-                            </span>
-                        </td>
-                        <td>{{ policy.created_at|date:"M d, Y" }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <div class="empty-state">
-                <p>No policies in your portfolio yet.</p>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-</div>
-
+</header>
 {% if expiring_policies > 0 %}
-<div class="alert alert-warning mt-6">
-    <strong>Attention:</strong> {{ expiring_policies }} polic{{ expiring_policies|pluralize:"y,ies" }} in your portfolio {{ expiring_policies|pluralize:"is,are" }} expiring within 30 days.
-    <a href="{% url 'policies:agent_policies' %}">View details</a>
+<div class="c-alert c-alert--warn" role="status">
+    {% include 'includes/icon.html' with name='alert-triangle' class='c-alert__icon' %}
+    <p class="c-alert__title">Cover ending soon</p>
+    <p class="c-alert__body">{{ expiring_policies }} polic{{ expiring_policies|pluralize:"y,ies" }} in your portfolio {{ expiring_policies|pluralize:"is,are" }} expiring within 30 days. <a href="{% url 'policies:agent_policies' %}">View details</a></p>
 </div>
 {% endif %}
+
+<section class="c-stats" aria-label="Portfolio summary">
+    <div class="c-stats__item"><span class="c-stats__label">Active policies</span><span class="c-stats__value">{{ total_policies }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Portfolio value</span><span class="c-stats__value">KES {{ policies_value|intcomma }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Pending applications</span><span class="c-stats__value">{{ pending_app_count }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Claims to review</span><span class="c-stats__value">{{ pending_claim_count }}</span></div>
+</section>
+
+<div class="o-split o-split--end">
+    <section class="c-panel" aria-labelledby="apps-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="apps-title">Pending applications</h2>
+        <a href="{% url 'policies:agent_applications' %}" class="c-button c-button--quiet c-button--sm">View all</a>
+    </div>
+    {% if pending_applications %}
+    <div class="c-table-wrap">
+            <table class="c-table">
+                <thead><tr><th scope="col">Application</th><th scope="col">Applicant</th><th scope="col">Product</th><th scope="col"><span class="u-visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for app in pending_applications %}
+                    <tr><td>{{ app.application_number }}</td><td>{{ app.applicant.get_full_name }}</td><td>{{ app.product.name }}</td><td><a href="{% url 'policies:application_review' app.pk %}" class="c-button c-button--primary c-button--sm">Review</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No pending applications</p></div>
+    {% endif %}
+</section>
+    <section class="c-panel" aria-labelledby="claims-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="claims-title">Claims to review</h2>
+        <a href="{% url 'claims:staff_list' %}" class="c-button c-button--quiet c-button--sm">View all</a>
+    </div>
+    {% if pending_claims %}
+    <div class="c-table-wrap">
+            <table class="c-table">
+                <thead><tr><th scope="col">Claim</th><th scope="col">Claimant</th><th scope="col" class="c-table__num">Amount</th><th scope="col"><span class="u-visually-hidden">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for claim in pending_claims %}
+                    <tr><td>{{ claim.claim_number }}</td><td>{{ claim.claimant.get_full_name }}</td><td class="c-table__num">KES {{ claim.claimed_amount|intcomma }}</td><td><a href="{% url 'claims:staff_detail' claim.pk %}" class="c-button c-button--primary c-button--sm">Review</a></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No claims pending review</p></div>
+    {% endif %}
+</section>
+</div>
+
+<section class="c-panel" aria-labelledby="policies-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="policies-title">Recent policies</h2>
+        <a href="{% url 'policies:agent_policies' %}" class="c-button c-button--quiet c-button--sm">View all</a>
+    </div>
+    {% if recent_policies %}
+    <div class="c-table-wrap">
+            <table class="c-table">
+                <thead><tr><th scope="col">Policy</th><th scope="col">Customer</th><th scope="col">Product</th><th scope="col" class="c-table__num">Premium</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead>
+                <tbody>
+                    {% for policy in recent_policies %}
+                    <tr><td>{{ policy.policy_number }}</td><td>{{ policy.customer.get_full_name }}</td><td>{{ policy.product.name }}</td><td class="c-table__num">KES {{ policy.premium_amount|intcomma }}</td><td><span class="{{ policy.status|status_class }}">{{ policy.get_status_display }}</span></td><td>{{ policy.created_at|date:"M d, Y" }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No policies in your portfolio yet</p></div>
+    {% endif %}
+</section>
 {% endblock %}

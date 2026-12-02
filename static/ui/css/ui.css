@@ -1,0 +1,41 @@
+/* ==========================================================================
+   ui.css — entry point. Zero dependencies, no build step.
+
+   Cascade layers make the order explicit, so specificity never has to win
+   an argument:  reset < tokens < base < objects < components < utilities
+   < overrides. Product code adds its own rules to `overrides` (or a new
+   layer after it) and never needs !important.
+
+   Development: link this file; the browser follows the @imports.
+   Production:  python3 scripts/bundle.py > dist/ui.css (one request,
+                same layers, comments stripped).
+   ========================================================================== */
+@layer reset, tokens, base, objects, components, utilities, overrides;
+
+@import url("reset.css");
+@import url("tokens.css");
+@import url("themes.css");
+@import url("base.css");
+@import url("objects.css");
+
+@import url("components/button.css");
+@import url("components/field.css");
+@import url("components/surface.css");
+@import url("components/table.css");
+@import url("components/feedback.css");
+@import url("components/navigation.css");
+@import url("components/overlay.css");
+@import url("components/data.css");
+@import url("components/content.css");
+@import url("components/marketing.css");
+@import url("components/terminal.css");
+@import url("components/diagram.css");
+@import url("components/art.css");
+@import url("components/motion.css");
+@import url("components/voice.css");
+@import url("components/workspace.css");
+@import url("components/touch.css");
+@import url("components/agent.css");
+@import url("components/orb.css");
+
+@import url("utilities.css");

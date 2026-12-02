@@ -1,0 +1,139 @@
+/* Motion & 3D: c-reveal, c-stagger, c-tilt, c-flip, c-scene + c-cube,
+   c-marquee, c-orbit, c-canvas-stage, and cross-document view transitions.
+   Rules  Motion explains change (where it came from, where it went). Use
+          transform and opacity only. Everything still works, and still
+          makes sense, with motion reduced: tokens collapse durations and
+          travel, and continuous loops stop.                         */
+@layer components {
+  /* ---- Cross-document view transitions (same-origin navigations) ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+  ::view-transition-old(root) { animation: c-vt-out var(--duration-base) var(--ease-exit) both; }
+  ::view-transition-new(root) { animation: c-vt-in var(--duration-slow) var(--ease-enter) both; }
+  @keyframes c-vt-out { to { opacity: 0; } }
+  @keyframes c-vt-in { from { opacity: 0; translate: 0 var(--motion-distance); } }
+
+  /* ---- Reveal on scroll (scroll-driven; content is visible without it) ---- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .c-reveal {
+        animation: c-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 60%;
+      }
+    }
+  }
+  @keyframes c-reveal { from { opacity: 0; translate: 0 calc(var(--motion-distance) * 3); scale: 0.98; } }
+
+  /* ---- Stagger children on enter (index from position; no inline styles) ---- */
+  .c-stagger > * { animation: c-rise var(--duration-slow) var(--ease-enter) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+  .c-stagger > :nth-child(2) { --i: 1; } .c-stagger > :nth-child(3) { --i: 2; } .c-stagger > :nth-child(4) { --i: 3; }
+  .c-stagger > :nth-child(5) { --i: 4; } .c-stagger > :nth-child(6) { --i: 5; } .c-stagger > :nth-child(7) { --i: 6; }
+  .c-stagger > :nth-child(8) { --i: 7; } .c-stagger > :nth-child(n + 9) { --i: 8; } /* cap: long lists must not wait */
+  @keyframes c-rise { from { opacity: 0; translate: 0 var(--motion-distance); } }
+
+  /* ---- Tilt: pointer-driven 3D card (ui.js writes --rx/--ry/--mx/--my) ---- */
+  .c-tilt {
+    --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transform-style: preserve-3d;
+    transition: transform var(--duration-slow) var(--ease-standard);
+    will-change: transform;
+  }
+  .c-tilt.is-tilting { transition-duration: var(--duration-fast); }
+  /* A 3D tilt communicates depth without simulated lighting or gradients. */
+  .c-tilt__shine { display: none; }
+  .c-tilt__float { transform: translateZ(40px); }
+
+  /* ---- Flip card: a real button flips; both faces stay in the a11y tree
+     only when visible (inert is set by ui.js) ---- */
+  .c-flip { perspective: 1200px; }
+  .c-flip__inner { position: relative; display: grid; transform-style: preserve-3d; transition: transform var(--duration-slower) var(--ease-standard); }
+  .c-flip[data-flipped="true"] .c-flip__inner { transform: rotateY(180deg); }
+  .c-flip__face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .c-flip__face--back { transform: rotateY(180deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .c-flip__inner { transition: none; transform: none !important; } /* literal: swap faces without rotation */
+    .c-flip[data-flipped="true"] .c-flip__face--front, .c-flip:not([data-flipped="true"]) .c-flip__face--back { visibility: hidden; }
+    .c-flip__face--back { transform: none; }
+  }
+
+  /* ---- CSS 3D scene and cube ---- */
+  .c-scene { --scene-size: 10rem; margin-inline: auto; perspective: 800px; perspective-origin: 50% 40%; inline-size: var(--scene-size); block-size: var(--scene-size); }
+  .c-cube {
+    --cube-size: var(--scene-size);
+    --cube-rx: -22deg;
+    --cube-ry: 32deg;
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--cube-rx)) rotateY(var(--cube-ry));
+  }
+  .c-cube--spin { animation: c-cube-spin 18s linear infinite; }
+  .c-cube__face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: var(--border-width) solid var(--color-bg-accent);
+    background-color: color-mix(in srgb, var(--color-bg-selected) 82%, transparent);
+    color: var(--color-fg-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    backface-visibility: visible;
+  }
+  .c-cube__face--front  { transform: translateZ(calc(var(--cube-size) / 2)); }
+  .c-cube__face--back   { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); }
+  .c-cube__face--right  { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); }
+  .c-cube__face--left   { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+  .c-cube__face--top    { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); background-color: color-mix(in srgb, var(--color-bg-accent-wash) 90%, transparent); }
+  .c-cube__face--bottom { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+  @keyframes c-cube-spin { to { transform: rotateX(var(--cube-rx)) rotateY(calc(var(--cube-ry) + 1turn)); } }
+  @media (prefers-reduced-motion: reduce) { .c-cube--spin { animation: none; } }
+
+  /* ---- Canvas stage for WebGL / 2D canvas scenes ---- */
+  .c-canvas-stage {
+    position: relative;
+    border: var(--border-width) solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-surface);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    touch-action: none;
+  }
+  .c-canvas-stage > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .c-canvas-stage:focus-visible { outline-offset: var(--focus-offset); }
+  .c-canvas-stage__hud { position: absolute; inset-block-end: var(--space-3); inset-inline: var(--space-3); display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; align-items: flex-end; pointer-events: none; }
+  .c-canvas-stage__hud > * { pointer-events: auto; }
+  .c-canvas-stage__fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-6); text-align: center; color: var(--color-fg-muted); }
+
+  /* ---- Marquee (logo cloud). Pauses on hover/focus; stops when reduced. ---- */
+  .c-marquee { overflow: hidden; }
+  .c-marquee__track { display: flex; gap: var(--space-12); inline-size: max-content; animation: c-marquee 36s linear infinite; }
+  .c-marquee:hover .c-marquee__track, .c-marquee:focus-within .c-marquee__track { animation-play-state: paused; }
+  @keyframes c-marquee { to { translate: -50% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .c-marquee { -webkit-mask: none; mask: none; }
+    .c-marquee__track { animation: none; flex-wrap: wrap; inline-size: auto; justify-content: center; }
+    .c-marquee__track > [aria-hidden="true"] { display: none; }
+  }
+
+  /* ---- Orbit loader: a small motion graphic built from tokens ---- */
+  .c-orbit { --orbit-size: 3rem; position: relative; inline-size: var(--orbit-size); block-size: var(--orbit-size); }
+  .c-orbit__ring { position: absolute; inset: 0; border: var(--border-width) solid var(--color-border-default); border-radius: var(--radius-round); }
+  .c-orbit__ring--inner { inset: 22%; }
+  .c-orbit__body { position: absolute; inset: 0; animation: c-spin 2.4s var(--ease-standard) infinite; }
+  .c-orbit__body::before { content: ""; position: absolute; inset-block-start: -3px; inset-inline-start: calc(50% - 3px); inline-size: 6px; block-size: 6px; border-radius: var(--radius-round); background-color: var(--color-bg-accent); }
+  .c-orbit__body--inner { inset: 22%; animation-duration: 1.6s; animation-direction: reverse; }
+  .c-orbit__body--inner::before { background-color: var(--color-viz-2); }
+  @media (prefers-reduced-motion: reduce) { .c-orbit__body { animation-duration: 8s; } }
+
+  /* ---- Easing demo track (used by the motion example) ---- */
+  .c-ease { display: grid; gap: var(--space-2); }
+  .c-ease__track { position: relative; block-size: 2rem; border-radius: var(--radius-sm); background-color: var(--color-bg-sunken); }
+  .c-ease__puck { position: absolute; inset-block: 0.375rem; inset-inline-start: 0.375rem; inline-size: 1.25rem; border-radius: var(--radius-xs); background-color: var(--color-bg-accent); transition: inset-inline-start var(--ease-dur, var(--duration-slower)) var(--ease-fn, var(--ease-standard)); }
+  .c-ease.is-run .c-ease__puck { inset-inline-start: calc(100% - 1.625rem); }
+}

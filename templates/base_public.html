@@ -1,0 +1,74 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-brand="forest" data-density="comfortable">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="{% block meta_description %}ifinsure: insurance policies, claims and billing in one place.{% endblock %}">
+    <meta name="ui-sprite" content="{% static 'ui/icons/sprite.svg' %}">
+    <title>{% block title %}ifinsure{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+    <script src="{% static 'ui/js/theme.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'ui/ui.css' %}">
+    <link rel="stylesheet" href="{% static 'css/ifinsure.css' %}">
+    {% block extra_css %}{% endblock %}
+    <script src="{% static 'ui/js/ui.js' %}" defer></script>
+    <script src="{% static 'js/ifinsure.js' %}" defer></script>
+</head>
+<body>
+    <a class="c-skip-link" href="#main">Skip to content</a>
+
+    <header class="c-site-header c-site-header--quiet" data-ui="header">
+        <div class="o-container c-site-header__inner">
+            <a class="c-site-header__brand" href="/">{% include 'includes/mark.html' %}ifinsure</a>
+            <nav class="c-site-header__nav" aria-label="Main">
+                <a class="c-site-header__link" href="{% url 'policies:products' %}">Products</a>
+                <a class="c-site-header__link" href="{% url 'core:sitemap' %}">Sitemap</a>
+            </nav>
+            <div class="o-cluster c-site-header__actions">
+                {% block header_extra %}{% endblock %}
+                {% if user.is_authenticated %}
+                <a class="c-button c-button--primary" href="{% url 'dashboard:home' %}">Dashboard</a>
+                {% else %}
+                <a class="c-button c-button--quiet" href="{% url 'accounts:login' %}">Sign in</a>
+                <a class="c-button c-button--primary" href="{% url 'accounts:register' %}">Get started</a>
+                {% endif %}
+            </div>
+            <details class="c-menu c-site-header__menu" data-ui="menu">
+                <summary class="c-button c-button--icon" aria-label="Menu">{% include 'includes/icon.html' with name='menu' class='c-button__icon' %}</summary>
+                <nav class="c-menu__panel" aria-label="Main, small screens">
+                    <a class="c-menu__item" href="{% url 'policies:products' %}">Products</a>
+                    <a class="c-menu__item" href="{% url 'core:sitemap' %}">Sitemap</a>
+                    <hr class="c-menu__sep">
+                    {% if user.is_authenticated %}
+                    <a class="c-menu__item" href="{% url 'dashboard:home' %}">Dashboard</a>
+                    {% else %}
+                    <a class="c-menu__item" href="{% url 'accounts:login' %}">Sign in</a>
+                    <a class="c-menu__item" href="{% url 'accounts:register' %}">Get started</a>
+                    {% endif %}
+                </nav>
+            </details>
+        </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+        {% include 'includes/messages.html' %}
+        {% block public_content %}{% endblock %}
+    </main>
+
+    <footer class="c-site-footer">
+        <div class="o-container">
+            <div class="c-site-footer__base">
+                <span>© {% now "Y" %} ifinsure</span>
+                <fieldset class="c-segmented" data-ui="theme-picker" hidden>
+                    <legend class="u-visually-hidden">Theme</legend>
+                    <label class="c-segmented__option"><input type="radio" name="theme" value="auto"><span class="c-segmented__label">Auto</span></label>
+                    <label class="c-segmented__option"><input type="radio" name="theme" value="light"><span class="c-segmented__label">Light</span></label>
+                    <label class="c-segmented__option"><input type="radio" name="theme" value="dark"><span class="c-segmented__label">Dark</span></label>
+                </fieldset>
+            </div>
+        </div>
+    </footer>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,71 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}Page Not Found - ifinsure{% endblock %}
+{% block title %}Page not found - ifinsure{% endblock %}
 
 {% block auth_content %}
-<div class="error-page">
-    <h1.>4.04.</h1.>
-    <h2.>Page Not Found</h2.>
-    <p>The page you're looking for doesn't exist or has been moved.</p>
-    <a href="/" class="btn btn-primary">Go Home</a>
+<div class="c-sheet">
+    <div class="c-sheet__section">{% include 'errors/_error.html' with code='404' title='Page not found' icon='search' message="This page does not exist or has moved. Check the address, or go back." %}</div>
 </div>
-
-<style>
-.error-page {
-    text-align: center;
-    padding: var(--spacing-1.2.) var(--spacing-4.);
-}
-
-.error-page h1. {
-    font-size: 6rem;
-    font-weight: var(--font-weight-bold);
-    color: var(--color-gray-3.00);
-    margin-bottom: var(--spacing-2.);
-}
-
-.error-page h2. {
-    font-size: var(--font-size-2.xl);
-    color: var(--color-gray-700);
-    margin-bottom: var(--spacing-4.);
-}
-
-.error-page p {
-    color: var(--color-gray-500);
-    margin-bottom: var(--spacing-6);
-}
-</style>
 {% endblock %}
 
 {% block content %}
-<div class="error-page">
-    <h1.>4.04.</h1.>
-    <h2.>Page Not Found</h2.>
-    <p>The page you're looking for doesn't exist or has been moved.</p>
-    <a href="{% url 'dashboard:home' %}" class="btn btn-primary">Go to Dashboard</a>
-</div>
-
-<style>
-.error-page {
-    text-align: center;
-    padding: var(--spacing-1.2.) var(--spacing-4.);
-}
-
-.error-page h1. {
-    font-size: 6rem;
-    font-weight: var(--font-weight-bold);
-    color: var(--color-gray-3.00);
-    margin-bottom: var(--spacing-2.);
-}
-
-.error-page h2. {
-    font-size: var(--font-size-2.xl);
-    color: var(--color-gray-700);
-    margin-bottom: var(--spacing-4.);
-}
-
-.error-page p {
-    color: var(--color-gray-500);
-    margin-bottom: var(--spacing-6);
-}
-</style>
+{% include 'errors/_error.html' with code='404' title='Page not found' icon='search' message="This page does not exist or has moved. Check the address, or go back." %}
 {% endblock %}

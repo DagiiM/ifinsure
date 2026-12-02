@@ -1,0 +1,9 @@
+<svg class="c-illo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+  <!-- Offline / error: a cloud with a broken link. -->
+  <ellipse class="c-illo__ground" cx="80" cy="104" rx="54" ry="7"/>
+  <path class="c-illo__paper" d="M46 78a18 18 0 0 1 2-36 26 26 0 0 1 50-6 20 20 0 0 1 16 42z"/>
+  <path class="c-illo__line" d="M46 78a18 18 0 0 1 2-36 26 26 0 0 1 50-6 20 20 0 0 1 16 42z"/>
+  <path class="c-illo__bad" d="M70 54l-6 6a6 6 0 0 0 8 8l6-6M90 62l6-6a6 6 0 0 0-8-8l-6 6"/>
+  <path class="c-illo__bad" d="M77 50l-3-6M85 70l3 6M92 64l6 2M68 56l-6-2"/>
+  <path class="c-illo__faint" d="M58 90v8M80 90v10M102 90v8"/>
+</svg>

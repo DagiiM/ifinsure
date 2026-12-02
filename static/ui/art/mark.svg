@@ -1,0 +1,9 @@
+<svg class="c-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <!-- Sample brand mark: a tile with a hairline arc and a signal dot.
+       Replace with the product's own mark; keep the three classes so it
+       recolours with the theme. -->
+  <rect class="c-mark__tile" width="32" height="32" rx="8"/>
+  <path class="c-mark__glyph" d="M9 22.5a11 11 0 0 1 14-14"/>
+  <path class="c-mark__glyph" d="M13 22.5a7 7 0 0 1 9.5-9.5"/>
+  <circle class="c-mark__dot" cx="22" cy="22" r="3"/>
+</svg>

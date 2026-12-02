@@ -1,0 +1,11 @@
+<svg class="c-illo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+  <!-- No results: a lens over an empty list. -->
+  <ellipse class="c-illo__ground" cx="80" cy="104" rx="56" ry="7"/>
+  <rect class="c-illo__paper" x="26" y="20" width="84" height="74" rx="8"/>
+  <rect class="c-illo__line" x="26" y="20" width="84" height="74" rx="8"/>
+  <path class="c-illo__faint" d="M40 38h44M40 52h56M40 66h32M40 80h48"/>
+  <circle class="c-illo__tint" cx="104" cy="66" r="22"/>
+  <circle class="c-illo__accent" cx="104" cy="66" r="22"/>
+  <path class="c-illo__accent" d="m120 82 16 16"/>
+  <path class="c-illo__line" d="M96 66h16"/>
+</svg>

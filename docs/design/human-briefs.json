@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "designs": [
+    {
+      "path": "templates/landing.html",
+      "surface": "marketing",
+      "audience": {
+        "who": "A person or small business in Kenya comparing insurance cover, often on a phone and on mobile data",
+        "job": "Understand what cover exists, what it costs and how to start, without being pushed",
+        "constraints": "Mixed insurance knowledge, limited data, first-time buyers, English and Swahili speakers"
+      },
+      "situation": {
+        "where": "Phone in the evening or at work, with limited time",
+        "stakes": "medium",
+        "initial_uncertainty": "Whether the cover is real, what it costs and who stands behind it"
+      },
+      "intent": {
+        "primary_action": "See cover and start an application",
+        "desired_feeling": "Informed and unhurried",
+        "avoid_feeling": "Pressured, confused by jargon or sold something they do not need"
+      },
+      "content": {
+        "first_use": "State what is covered, for whom, and the price range in plain words before any call to action",
+        "waiting": "Show the application as a short saved process; say that nothing is bought until payment is confirmed",
+        "failure_recovery": "Say what could not be loaded and keep the product they were viewing",
+        "success": "Confirm only what has been submitted and what happens next"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "Accurate product information matters more than stock faces; no real customers or testimonials have been approved for use",
+        "assets": []
+      },
+      "trust": {
+        "claims": "No testimonials, ratings, counts or regulatory claims are shown unless the data is real and sourced",
+        "privacy": "Do not ask for personal details before the person chooses to apply",
+        "uncertainty": "Show a quote as an estimate until underwriting confirms it"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    },
+    {
+      "path": "templates/accounts/login.html",
+      "surface": "transactional",
+      "audience": {
+        "who": "A returning customer, agent or staff member",
+        "job": "Sign in and reach their work, or recover access",
+        "constraints": "Shared devices, password managers, forgotten passwords"
+      },
+      "situation": {
+        "where": "Phone or office desktop",
+        "stakes": "medium",
+        "initial_uncertainty": "Whether the account or password is the problem"
+      },
+      "intent": {
+        "primary_action": "Sign in and reach their own work",
+        "desired_feeling": "Calm and in control",
+        "avoid_feeling": "Locked out or blamed"
+      },
+      "content": {
+        "first_use": "Say what the page is for and who it is for in one line",
+        "waiting": "Disable the button only while submitting and mark it busy",
+        "failure_recovery": "Say what went wrong and what to do next without revealing which half of the credentials failed; keep the typed email",
+        "success": "Go straight to the person's work"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "A sign-in page needs clarity, not imagery",
+        "assets": []
+      },
+      "trust": {
+        "claims": "Never promise account recovery outcomes the system cannot guarantee",
+        "privacy": "Do not display account details before sign-in",
+        "uncertainty": "Say how long to wait when rate-limited"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    },
+    {
+      "path": "templates/claims/create.html",
+      "surface": "transactional",
+      "audience": {
+        "who": "A policyholder who has just suffered a loss, an accident, theft or damage",
+        "job": "Report the loss and know that it was received and what happens next",
+        "constraints": "Stress, urgency, possibly injury, a phone, photos to attach, interrupted attention"
+      },
+      "situation": {
+        "where": "Phone, often away from home, possibly at the scene",
+        "stakes": "high",
+        "initial_uncertainty": "Whether the claim was received and whether cover applies"
+      },
+      "intent": {
+        "primary_action": "Submit the claim with what they have now",
+        "desired_feeling": "Supported, believed and in control",
+        "avoid_feeling": "Interrogated, rushed or falsely reassured"
+      },
+      "content": {
+        "first_use": "Say what is needed now and what can wait; allow saving a draft",
+        "waiting": "Show that a claim is received only when it is; say review time only where the business has stated one",
+        "failure_recovery": "Keep every typed field and attachment; say what failed and offer a safe retry; show the reference once one exists",
+        "success": "Show the claim reference, the status and the next step; never imply the claim is approved"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "A person reporting a loss needs plain language and recoverable steps; decorative faces would be insincere",
+        "assets": []
+      },
+      "trust": {
+        "claims": "Never say a claim is approved, covered or paid before the record says so",
+        "privacy": "Ask for only what the claim needs; say who can see the attachments",
+        "uncertainty": "Distinguish received, under review, needs information, approved and rejected, each in words"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    },
+    {
+      "path": "templates/billing/payment.html",
+      "surface": "transactional",
+      "audience": {
+        "who": "A customer paying an invoice or premium by M-Pesa, card or wallet",
+        "job": "Pay the exact amount due once and have proof",
+        "constraints": "Interrupted payments, shared phones, duplicate-charge fear"
+      },
+      "situation": {
+        "where": "Phone, at home or in transit",
+        "stakes": "high",
+        "initial_uncertainty": "Whether an interrupted payment went through"
+      },
+      "intent": {
+        "primary_action": "Pay or check payment status",
+        "desired_feeling": "Clear about the actual state and in control",
+        "avoid_feeling": "Blamed, pressured or falsely assured of payment"
+      },
+      "content": {
+        "first_use": "Show who is being paid, how much and for what before any method",
+        "waiting": "Explain that the payment may still be processing without inventing a duration",
+        "failure_recovery": "Keep the reference and offer a status check before any retry",
+        "success": "Show the receipt only after the provider confirms"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "Amount, status and recovery matter more than imagery",
+        "assets": []
+      },
+      "trust": {
+        "claims": "Never say funds moved until the provider confirms the final state",
+        "privacy": "Show only the essential transaction data on shared devices",
+        "uncertainty": "Keep pending distinct from failed until a final response is known"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    },
+    {
+      "path": "templates/dashboard/customer.html",
+      "surface": "web",
+      "audience": {
+        "who": "A policyholder checking cover, claims and bills",
+        "job": "See what is active, what needs attention and what is due",
+        "constraints": "Occasional use, little insurance vocabulary"
+      },
+      "situation": {
+        "where": "Phone or laptop",
+        "stakes": "medium",
+        "initial_uncertainty": "Whether anything needs them today"
+      },
+      "intent": {
+        "primary_action": "Open the one item that needs attention",
+        "desired_feeling": "Reassured and oriented",
+        "avoid_feeling": "Alarmed or buried in numbers"
+      },
+      "content": {
+        "first_use": "Lead with what needs attention; if nothing does, say so",
+        "waiting": "Show skeletons only when loading takes more than a second",
+        "failure_recovery": "Say what could not be loaded and show what did load",
+        "success": "Confirm what changed and where to find it"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "Real policy and billing data is the content",
+        "assets": []
+      },
+      "trust": {
+        "claims": "Show only figures that come from the record, with their date",
+        "privacy": "Show no other person's data and mask sensitive identifiers",
+        "uncertainty": "Mark anything unknown as unknown"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    },
+    {
+      "path": "templates/crm/dashboard.html",
+      "surface": "web",
+      "audience": {
+        "who": "An agent or staff member working customers, leads and products all day",
+        "job": "Find a record, act on it and move to the next",
+        "constraints": "Expert, keyboard-first, many records, long sessions"
+      },
+      "situation": {
+        "where": "Office desktop",
+        "stakes": "medium",
+        "initial_uncertainty": "Which record needs action first"
+      },
+      "intent": {
+        "primary_action": "Find and open the next record",
+        "desired_feeling": "Efficient, accurate and in control",
+        "avoid_feeling": "Slowed down by chrome or surprised by a bulk action"
+      },
+      "content": {
+        "first_use": "Lead with the work queue and counts, not a tour",
+        "waiting": "Mark live data and never reorder rows under the cursor",
+        "failure_recovery": "Say what failed beside the cause and keep the filter state",
+        "success": "Confirm the exact change made and offer undo where it is safe"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "Dense data tools earn trust with stable data and clear status, not faces",
+        "assets": []
+      },
+      "trust": {
+        "claims": "Every number carries its period and source",
+        "privacy": "Show customer data only to roles allowed to see it",
+        "uncertainty": "Show unknown or stale data as such"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    },
+    {
+      "path": "templates/workflow/agent_dashboard.html",
+      "surface": "web",
+      "audience": {
+        "who": "A support or claims agent working a queue of tickets",
+        "job": "Pick up, resolve and hand over tickets without losing context",
+        "constraints": "Expert, interruptions, SLAs"
+      },
+      "situation": {
+        "where": "Office desktop",
+        "stakes": "high",
+        "initial_uncertainty": "Which ticket is most urgent and whether it is already taken"
+      },
+      "intent": {
+        "primary_action": "Open and work the next ticket",
+        "desired_feeling": "Focused and accountable",
+        "avoid_feeling": "Hurried into mistakes"
+      },
+      "content": {
+        "first_use": "Lead with what is overdue and what is mine",
+        "waiting": "Show when a ticket is claimed by someone else",
+        "failure_recovery": "Explain why an action was refused and who can do it",
+        "success": "Confirm the status change and show it in the ticket history"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "A work queue needs legible status",
+        "assets": []
+      },
+      "trust": {
+        "claims": "Never show an SLA or count that is not computed",
+        "privacy": "Show ticket data only to authorised roles",
+        "uncertainty": "Mark status in words, not colour alone"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    },
+    {
+      "path": "templates/integrations/dashboard.html",
+      "surface": "web",
+      "audience": {
+        "who": "An administrator connecting payment, messaging and other providers",
+        "job": "Configure an integration safely and know it works",
+        "constraints": "Secrets, test versus live, irreversible changes"
+      },
+      "situation": {
+        "where": "Office desktop",
+        "stakes": "high",
+        "initial_uncertainty": "Whether a change affects live customers"
+      },
+      "intent": {
+        "primary_action": "Configure or test a provider",
+        "desired_feeling": "Careful and in control",
+        "avoid_feeling": "Anxious about breaking live payments"
+      },
+      "content": {
+        "first_use": "Show test versus live mode before any setting",
+        "waiting": "Show test requests as pending until a provider answers",
+        "failure_recovery": "Say what the provider returned and what to check; never print secrets",
+        "success": "Confirm which setting changed and whether it is live"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "Configuration screens need clarity and safety",
+        "assets": []
+      },
+      "trust": {
+        "claims": "Never claim a provider is working without a successful test",
+        "privacy": "Never display stored secrets",
+        "uncertainty": "Distinguish untested, passing and failing"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    },
+    {
+      "path": "templates/emails/base.html",
+      "surface": "system",
+      "audience": {
+        "who": "A customer receiving a notice about a policy, claim or payment",
+        "job": "Understand what changed and what to do, on a phone, possibly without images",
+        "constraints": "Email clients strip styles; images may be blocked"
+      },
+      "situation": {
+        "where": "Mail app on a phone",
+        "stakes": "medium",
+        "initial_uncertainty": "Whether the message is genuine"
+      },
+      "intent": {
+        "primary_action": "Open the linked page or reply",
+        "desired_feeling": "Informed and unhurried",
+        "avoid_feeling": "Alarmed by a notice that looks like phishing"
+      },
+      "content": {
+        "first_use": "State what happened in the first line and what the person should do",
+        "waiting": "Nothing loads in an email; say plainly if a linked page may take a moment to open",
+        "failure_recovery": "Say how to get help if the link does not work",
+        "success": "State the outcome only as recorded"
+      },
+      "visual": {
+        "presence": "none",
+        "reason": "Plain, text-first messages read well in any client",
+        "assets": []
+      },
+      "trust": {
+        "claims": "State only what the record says",
+        "privacy": "Show the minimum detail needed",
+        "uncertainty": "Say what is not yet known"
+      },
+      "evidence": {
+        "research_status": "not_conducted",
+        "research_refs": [],
+        "proofs": []
+      },
+      "review": {
+        "status": "pending",
+        "reviewer": "",
+        "date": "",
+        "scores": {},
+        "artifacts": {},
+        "notes": ""
+      }
+    }
+  ]
+}

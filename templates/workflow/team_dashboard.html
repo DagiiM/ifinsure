@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load humanize ui %}
+
+{% block title %}Team dashboard - ifinsure{% endblock %}
+
+{% block content %}
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'workflow:agent_dashboard' %}">Dashboard</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">Team</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Supervisor</p>
+        <h1 class="c-page-head__title">Team dashboard</h1>
+        <p class="c-page-head__aside">Open work, overdue tickets and the 30-day leaderboard.</p>
+    </div>
+</header>
+<section class="c-stats" aria-label="Team totals">
+    <div class="c-stats__item"><span class="c-stats__label">Open tickets</span><span class="c-stats__value">{{ total_open }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Resolved today</span><span class="c-stats__value">{{ total_resolved_today }}</span></div>
+    <div class="c-stats__item"><span class="c-stats__label">Team members</span><span class="c-stats__value">{{ team_members|length }}</span></div>
+</section>
+
+<section class="c-panel" aria-labelledby="unassigned-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="unassigned-title">Unassigned tickets</h2>
+    </div>
+    {% if unassigned_tickets %}
+    <div class="c-table-wrap">
+            <table class="c-table c-table--dense">
+                <thead><tr><th scope="col">Reference</th><th scope="col">Subject</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">SLA</th></tr></thead>
+                <tbody>
+                    {% for ticket in unassigned_tickets %}
+                    <tr><td><a href="{% url 'workflow:ticket_detail' reference=ticket.reference %}" class="u-mono">{{ ticket.reference }}</a></td><td>{{ ticket.subject|truncatechars:60 }}</td><td><span class="{{ ticket.priority|status_class }}">{{ ticket.get_priority_display }}</span></td><td><span class="{{ ticket.status|status_class }}">{{ ticket.get_status_display }}</span></td><td>{% if ticket.is_overdue %}<span class="c-status c-status--bad">Overdue</span>{% elif ticket.sla_due_at %}{% widthratio ticket.time_to_sla.total_seconds 3600 1 %}h left{% else %}-{% endif %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No unassigned tickets</p></div>
+    {% endif %}
+</section>
+<section class="c-panel" aria-labelledby="overdue-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="overdue-title">Overdue tickets</h2>
+    </div>
+    {% if overdue_tickets %}
+    <div class="c-table-wrap">
+            <table class="c-table c-table--dense">
+                <thead><tr><th scope="col">Reference</th><th scope="col">Subject</th><th scope="col">Assigned to</th><th scope="col">Due</th></tr></thead>
+                <tbody>
+                    {% for ticket in overdue_tickets %}
+                    <tr><td><a href="{% url 'workflow:ticket_detail' reference=ticket.reference %}" class="u-mono">{{ ticket.reference }}</a></td><td>{{ ticket.subject|truncatechars:60 }}</td><td>{{ ticket.assigned_to.user.get_full_name|default:ticket.assigned_to.user.email }}</td><td>{{ ticket.sla_due_at|date:"M d, g:i A" }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">Nothing is overdue</p></div>
+    {% endif %}
+</section>
+<section class="c-panel" aria-labelledby="board-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="board-title">Leaderboard (30 days)</h2>
+    </div>
+    {% if leaderboard %}
+    <div class="c-table-wrap">
+            <table class="c-table c-table--dense">
+                <thead><tr><th scope="col">Agent</th><th scope="col" class="c-table__num">Resolved</th><th scope="col" class="c-table__num">Policies</th><th scope="col" class="c-table__num">Premium value</th></tr></thead>
+                <tbody>
+                    {% for row in leaderboard %}
+                    <tr><td>{% if row.agent__user__first_name %}{{ row.agent__user__first_name }} {{ row.agent__user__last_name }}{% else %}{{ row.agent__user__email }}{% endif %}</td><td class="c-table__num">{{ row.total_resolved|default:0 }}</td><td class="c-table__num">{{ row.total_policies|default:0 }}</td><td class="c-table__num">KES {{ row.total_premium|default:0|floatformat:0|intcomma }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No performance data yet</p></div>
+    {% endif %}
+</section>
+<section class="c-panel" aria-labelledby="team-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="team-title">Team</h2>
+    </div>
+    {% if team_members %}
+    <div class="c-table-wrap">
+            <table class="c-table c-table--dense">
+                <thead><tr><th scope="col">Member</th><th scope="col">Level</th><th scope="col">Workclass</th><th scope="col" class="c-table__num">Load</th></tr></thead>
+                <tbody>
+                    {% for member in team_members %}
+                    <tr><td>{{ member.user.get_full_name|default:member.user.email }}</td><td>L{{ member.max_level }}</td><td>{{ member.primary_workclass|default:"-" }}</td><td class="c-table__num">{{ member.current_load }} / {{ member.daily_capacity }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No team members</p></div>
+    {% endif %}
+</section>
+{% endblock %}

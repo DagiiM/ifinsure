@@ -1,94 +1,57 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
-{% block title %}Apply for Insurance - ifinsure{% endblock %}
+{% block title %}Apply for insurance - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div class="breadcrumbs">
-        <a href="{% url 'policies:products' %}">Products</a>
-        <span>/</span>
-        <span>Apply</span>
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'policies:products' %}">Products</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">Apply</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Application</p>
+        <h1 class="c-page-head__title">Apply for insurance</h1>
+        <p class="c-page-head__aside">Complete the form to submit your application. Nothing is bought until payment is confirmed.</p>
     </div>
-    <h1>Apply for Insurance</h1>
-    <p>Complete the form below to submit your application</p>
-</div>
-
-<form method="post">
+</header>
+<form method="post" class="o-stack" novalidate>
     {% csrf_token %}
-    
-    <div class="grid grid-2 gap-6">
-        <div class="card">
-            <div class="card-header">
-                <h4>Coverage Details</h4>
-            </div>
-            <div class="card-body">
-                <div class="form-group">
-                    <label class="form-label">Product *</label>
-                    {{ form.product }}
-                    {{ form.product.errors }}
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Coverage Amount *</label>
-                    {{ form.requested_coverage }}
-                    <span class="form-hint">Enter the amount of coverage you need</span>
-                    {{ form.requested_coverage.errors }}
-                </div>
-                
-                <div class="grid grid-2 gap-4">
-                    <div class="form-group">
-                        <label class="form-label">Term Length *</label>
-                        {{ form.requested_term_months }}
-                        {{ form.requested_term_months.errors }}
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Payment Frequency *</label>
-                        {{ form.payment_frequency }}
-                        {{ form.payment_frequency.errors }}
-                    </div>
-                </div>
+    {% include 'includes/form_errors.html' %}
+    <div class="o-split">
+    <fieldset class="c-panel c-fieldset">
+        <legend class="c-panel__head c-panel__title">Coverage details</legend>
+        <div class="c-panel__body o-stack">
+            {% include 'includes/field.html' with field=form.product %}
+            {% include 'includes/field.html' with field=form.requested_coverage hint="Enter the amount of cover you need" %}
+            <div class="c-form-grid">
+                {% include 'includes/field.html' with field=form.requested_term_months %}
+                {% include 'includes/field.html' with field=form.payment_frequency %}
             </div>
         </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <h4>Beneficiary (Optional)</h4>
-            </div>
-            <div class="card-body">
-                <div class="form-group">
-                    <label class="form-label">Beneficiary Name</label>
-                    {{ form.beneficiary_name }}
-                </div>
-                
-                <div class="grid grid-2 gap-4">
-                    <div class="form-group">
-                        <label class="form-label">Relationship</label>
-                        {{ form.beneficiary_relationship }}
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Phone</label>
-                        {{ form.beneficiary_phone }}
-                    </div>
-                </div>
+    </fieldset>
+    <fieldset class="c-panel c-fieldset">
+        <legend class="c-panel__head c-panel__title">Beneficiary (optional)</legend>
+        <div class="c-panel__body o-stack">
+            {% include 'includes/field.html' with field=form.beneficiary_name %}
+            <div class="c-form-grid">
+                {% include 'includes/field.html' with field=form.beneficiary_relationship %}
+                {% include 'includes/field.html' with field=form.beneficiary_phone %}
             </div>
         </div>
-        
-        <div class="card" style="grid-column: span 2;">
-            <div class="card-header">
-                <h4>Additional Notes</h4>
-            </div>
-            <div class="card-body">
-                {{ form.notes }}
-            </div>
-        </div>
+    </fieldset>
     </div>
-    
-    <div class="flex gap-3 mt-6">
-        <button type="submit" class="btn btn-primary btn-lg">Submit Application</button>
-        <a href="{% url 'policies:products' %}" class="btn btn-secondary btn-lg">Cancel</a>
+    <fieldset class="c-panel c-fieldset">
+        <legend class="c-panel__head c-panel__title">Additional notes</legend>
+        <div class="c-panel__body o-stack">
+            {% include 'includes/field.html' with field=form.notes %}
+        </div>
+    </fieldset>
+    <div class="o-cluster">
+        <button type="submit" class="c-button c-button--primary c-button--lg">Submit application</button>
+        <a href="{% url 'policies:products' %}" class="c-button">Cancel</a>
     </div>
 </form>
 {% endblock %}

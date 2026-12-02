@@ -1,65 +1,42 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
-{% block title %}Insurance Products - ifinsure{% endblock %}
+{% block title %}Insurance products - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Insurance Products</h1>
-    <p>Browse our range of insurance products and find the right coverage for you</p>
-</div>
-
-<!-- Category Filter -->
-<div class="flex gap-2 mb-6 flex-wrap">
-    <a href="{% url 'policies:products' %}" class="btn {% if not selected_category %}btn-primary{% else %}btn-secondary{% endif %}">
-        All
-    </a>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Products</p>
+        <h1 class="c-page-head__title">Insurance products</h1>
+        <p class="c-page-head__aside">Browse our range and find the cover that fits.</p>
+    </div>
+</header>
+<nav class="o-cluster" aria-label="Product categories">
+    <a href="{% url 'policies:products' %}" class="c-chip"{% if not selected_category %} aria-current="page"{% endif %}>All</a>
     {% for code, name in categories %}
-    <a href="{% url 'policies:products' %}?category={{ code }}" class="btn {% if selected_category == code %}btn-primary{% else %}btn-secondary{% endif %}">
-        {{ name }}
-    </a>
+    <a href="{% url 'policies:products' %}?category={{ code }}" class="c-chip"{% if selected_category == code %} aria-current="page"{% endif %}>{{ name }}</a>
     {% endfor %}
-</div>
+</nav>
 
-<!-- Products Grid -->
 {% if products %}
-<div class="grid grid-3 gap-6">
+<ul class="o-grid o-grid--3" role="list">
     {% for product in products %}
-    <div class="card">
-        <div class="card-header">
-            <span class="badge badge-default mb-2">{{ product.get_category_display }}</span>
-            <h3 class="text-lg mb-0">{{ product.name }}</h3>
+    <li class="c-card">
+        <p class="c-card__eyebrow">{{ product.get_category_display }}</p>
+        <h2 class="c-card__title">{{ product.name }}</h2>
+        <div class="c-card__body o-stack o-stack--sm">
+            <p class="u-muted">{{ product.short_description|default:product.description|truncatechars:100 }}</p>
+            <p><span class="u-muted u-text-sm">Starting from</span><br>{% include 'includes/product_price.html' %}</p>
+            <p class="u-muted u-text-sm">Coverage KES {{ product.min_coverage|intcomma }} to {{ product.max_coverage|intcomma }}</p>
         </div>
-        <div class="card-body">
-            <p class="text-sm text-muted mb-4">
-                {{ product.short_description|default:product.description|truncatechars:100 }}
-            </p>
-            
-            <div class="mb-4">
-                <div class="text-sm text-muted">Starting from</div>
-                <div class="text-xl font-bold text-primary">
-                    KES {{ product.base_premium|intcomma }}<span class="text-sm font-normal text-muted">/year</span>
-                </div>
-            </div>
-            
-            <div class="text-sm text-muted mb-4">
-                Coverage: KES {{ product.min_coverage|intcomma }} - {{ product.max_coverage|intcomma }}
-            </div>
+        <div class="c-card__foot o-cluster">
+            <a href="{% url 'policies:product_detail' product.pk %}" class="c-button">Details</a>
+            <a href="{% url 'policies:apply' %}?product={{ product.pk }}" class="c-button c-button--primary">Apply</a>
         </div>
-        <div class="card-footer flex gap-2">
-            <a href="{% url 'policies:product_detail' product.pk %}" class="btn btn-secondary flex-1">Details</a>
-            <a href="{% url 'policies:apply' %}?product={{ product.pk }}" class="btn btn-primary flex-1">Apply</a>
-        </div>
-    </div>
+    </li>
     {% endfor %}
-</div>
+</ul>
 {% else %}
-<div class="card">
-    <div class="empty-state">
-        <div class="empty-state-icon">📦</div>
-        <h3>No Products Available</h3>
-        <p>No products match your filter criteria.</p>
-    </div>
-</div>
+<section class="c-empty"><p class="c-empty__title">No products available</p><p class="c-empty__body">No products match this category.</p></section>
 {% endif %}
 {% endblock %}

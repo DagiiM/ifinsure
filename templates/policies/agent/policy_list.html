@@ -1,91 +1,43 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
-{% block title %}Policy Portfolio - ifinsure{% endblock %}
+{% block title %}Policy portfolio - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>Policy Portfolio</h1>
-    <p>Manage policies in your portfolio</p>
-</div>
-
-<!-- Filters -->
-<div class="card mb-6">
-    <div class="card-body">
-        <form method="get" class="flex gap-4 items-end flex-wrap">
-            <div class="form-group mb-0" style="min-width: 150px;">
-                <label class="form-label">Status</label>
-                {{ filter_form.status }}
-            </div>
-            <div class="form-group mb-0" style="min-width: 200px;">
-                <label class="form-label">Search</label>
-                {{ filter_form.search }}
-            </div>
-            <button type="submit" class="btn btn-secondary">Filter</button>
-            {% if request.GET %}
-            <a href="{% url 'policies:agent_policies' %}" class="btn btn-secondary">Clear</a>
-            {% endif %}
-        </form>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Agent</p>
+        <h1 class="c-page-head__title">Policy portfolio</h1>
+        <p class="c-page-head__aside">Manage policies in your portfolio.</p>
     </div>
-</div>
+</header>
+<form method="get" class="c-toolbar" aria-label="Filters">
+    <div class="c-field"><label class="c-field__label" for="{{ filter_form.status.id_for_label }}">Status</label>{{ filter_form.status }}</div>
+    <div class="c-field"><label class="c-field__label" for="{{ filter_form.search.id_for_label }}">Search</label>{{ filter_form.search }}</div>
+    <div class="c-toolbar__group">
+        <button type="submit" class="c-button">Apply filters</button>
+        {% if request.GET %}<a href="{% url 'policies:agent_policies' %}" class="c-button c-button--quiet">Clear</a>{% endif %}
+    </div>
+</form>
 
-<!-- Policies Table -->
-<div class="card">
-    <div class="card-body p-0">
-        {% if policies %}
-        <div class="table-container">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Policy #</th>
-                        <th>Customer</th>
-                        <th>Product</th>
-                        <th>Premium</th>
-                        <th>Coverage</th>
-                        <th>Status</th>
-                        <th>Expires</th>
-                        <th></th>
-                    </tr>
-                </thead>
+<section class="c-panel" aria-labelledby="policies-title">
+    <div class="c-panel__head">
+        <h2 class="c-panel__title" id="policies-title">Policies</h2>
+    </div>
+    {% if policies %}
+    <div class="c-table-wrap">
+            <table class="c-table">
+                <thead><tr><th scope="col">Policy</th><th scope="col">Customer</th><th scope="col">Product</th><th scope="col" class="c-table__num">Premium</th><th scope="col" class="c-table__num">Coverage</th><th scope="col">Status</th><th scope="col">Expires</th><th scope="col"><span class="u-visually-hidden">Actions</span></th></tr></thead>
                 <tbody>
                     {% for policy in policies %}
-                    <tr>
-                        <td class="font-medium">{{ policy.policy_number }}</td>
-                        <td>
-                            <div>{{ policy.customer.get_full_name }}</div>
-                            <div class="text-sm text-muted">{{ policy.customer.email }}</div>
-                        </td>
-                        <td>{{ policy.product.name }}</td>
-                        <td>KES {{ policy.premium_amount|intcomma }}</td>
-                        <td>KES {{ policy.coverage_amount|intcomma }}</td>
-                        <td>
-                            <span class="badge badge-{% if policy.status == 'active' %}success{% elif policy.status == 'pending' %}warning{% elif policy.status == 'expired' or policy.status == 'cancelled' %}danger{% else %}default{% endif %}">
-                                {{ policy.get_status_display }}
-                            </span>
-                        </td>
-                        <td>
-                            {{ policy.end_date|date:"M d, Y" }}
-                            {% if policy.is_expiring_soon %}
-                            <span class="badge badge-warning">Soon</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a href="{% url 'policies:detail' policy.pk %}" class="btn btn-secondary btn-sm">View</a>
-                        </td>
-                    </tr>
+                    <tr><td>{{ policy.policy_number }}</td><td>{{ policy.customer.get_full_name }}<br><span class="u-muted u-text-sm">{{ policy.customer.email }}</span></td><td>{{ policy.product.name }}</td><td class="c-table__num">KES {{ policy.premium_amount|intcomma }}</td><td class="c-table__num">KES {{ policy.coverage_amount|intcomma }}</td><td><span class="{{ policy.status|status_class }}">{{ policy.get_status_display }}</span></td><td>{{ policy.end_date|date:"M d, Y" }}{% if policy.is_expiring_soon %} <span class="c-status c-status--warn">Soon</span>{% endif %}</td><td><a href="{% url 'policies:detail' policy.pk %}" class="c-button c-button--sm">View</a></td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        
-        {% include 'includes/pagination.html' %}
-        {% else %}
-        <div class="empty-state">
-            <div class="empty-state-icon">📋</div>
-            <h3>No Policies Found</h3>
-            <p>No policies match your criteria.</p>
-        </div>
-        {% endif %}
-    </div>
-</div>
+    {% include 'includes/pagination.html' %}
+    {% else %}
+    <div class="c-empty"><p class="c-empty__title">No policies found</p><p class="c-empty__body">No policies match your criteria.</p></div>
+    {% endif %}
+</section>
 {% endblock %}

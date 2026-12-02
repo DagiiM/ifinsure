@@ -1,106 +1,25 @@
 {% extends 'base.html' %}
-{% load static %}
 
-{% block title %}Login - ifinsure{% endblock %}
+{% block title %}Sign in - ifinsure{% endblock %}
 
 {% block auth_content %}
-<div class="auth-card">
-    <div class="auth-header">
-        <h1 class="auth-logo">ifinsure</h1>
-        <p class="auth-subtitle">Sign in to your account</p>
+<div class="c-sheet">
+    <div class="c-sheet__section o-stack">
+        <a class="c-sidebar__brand" href="/">{% include 'includes/mark.html' %}<span class="c-sidebar__wordmark">ifinsure</span></a>
+        <header class="o-stack o-stack--xs">
+            <h1 class="c-largetitle">Sign in</h1>
+            <p class="u-muted">Use the email you registered with.</p>
+        </header>
+
+        <form method="post" class="o-stack" novalidate>
+            {% csrf_token %}
+            {% include 'includes/form_errors.html' %}
+            {% include 'includes/field.html' with field=form.username %}
+            {% include 'includes/field.html' with field=form.password %}
+            {% include 'includes/field.html' with field=form.remember_me %}
+            <button type="submit" class="c-button c-button--primary c-button--lg c-button--block">Sign in</button>
+        </form>
     </div>
-    
-    <form method="post" class="auth-form">
-        {% csrf_token %}
-        
-        {% if form.non_field_errors %}
-        <div class="alert alert-danger">
-            {% for error in form.non_field_errors %}
-                {{ error }}
-            {% endfor %}
-        </div>
-        {% endif %}
-        
-        <div class="form-group">
-            <label for="id_username" class="form-label">Email</label>
-            {{ form.username }}
-            {% if form.username.errors %}
-                <ul class="errorlist">
-                {% for error in form.username.errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-                </ul>
-            {% endif %}
-        </div>
-        
-        <div class="form-group">
-            <label for="id_password" class="form-label">Password</label>
-            {{ form.password }}
-            {% if form.password.errors %}
-                <ul class="errorlist">
-                {% for error in form.password.errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-                </ul>
-            {% endif %}
-        </div>
-        
-        <div class="form-group">
-            <div class="form-check">
-                {{ form.remember_me }}
-                <label for="id_remember_me" class="form-check-label">Remember me</label>
-            </div>
-        </div>
-        
-        <button type="submit" class="btn btn-primary btn-block btn-lg">
-            Sign In
-        </button>
-    </form>
-    
-    <div class="auth-footer">
-        <p>Don't have an account? <a href="{% url 'accounts:register' %}">Register</a></p>
-    </div>
+    <div class="c-sheet__foot">New to ifinsure? <a href="{% url 'accounts:register' %}">Create an account</a></div>
 </div>
-
-<style>
-.auth-card {
-    background: var(--color-white);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-lg);
-    padding: var(--spacing-8);
-    width: 100%;
-    max-width: 400px;
-}
-
-.auth-header {
-    text-align: center;
-    margin-bottom: var(--spacing-6);
-}
-
-.auth-logo {
-    font-size: var(--font-size-3xl);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-primary-600);
-    margin-bottom: var(--spacing-2);
-}
-
-.auth-subtitle {
-    color: var(--color-gray-500);
-    margin-bottom: 0;
-}
-
-.auth-form {
-    margin-bottom: var(--spacing-4);
-}
-
-.auth-footer {
-    text-align: center;
-    font-size: var(--font-size-sm);
-    color: var(--color-gray-500);
-}
-
-.auth-footer p {
-    margin: 0;
-}
-</style>
 {% endblock %}

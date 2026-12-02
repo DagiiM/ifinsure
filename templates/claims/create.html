@@ -1,100 +1,57 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
-{% block title %}Submit Claim - ifinsure{% endblock %}
+{% block title %}Submit a claim - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div class="breadcrumbs">
-        <a href="{% url 'claims:list' %}">Claims</a>
-        <span>/</span>
-        <span>Submit New</span>
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'claims:list' %}">Claims</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">New claim</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Claims</p>
+        <h1 class="c-page-head__title">Report a loss</h1>
+        <p class="c-page-head__aside">Tell us what happened. You can save it as a draft, add photos or documents, and submit when you are ready.</p>
     </div>
-    <h1>Submit a Claim</h1>
-    <p>Provide details about your incident to file a claim</p>
-</div>
-
-<form method="post">
+</header>
+<form method="post" class="o-stack" novalidate>
     {% csrf_token %}
-    
-    {% if form.non_field_errors %}
-    <div class="alert alert-danger mb-6">
-        {% for error in form.non_field_errors %}
-            {{ error }}
-        {% endfor %}
-    </div>
-    {% endif %}
-    
-    <div class="grid grid-2 gap-6">
-        <div class="card">
-            <div class="card-header">
-                <h4>Claim Details</h4>
-            </div>
-            <div class="card-body">
-                <div class="form-group">
-                    <label class="form-label">Policy *</label>
-                    {{ form.policy }}
-                    <span class="form-hint">Select the policy this claim is for</span>
-                    {{ form.policy.errors }}
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Claimed Amount *</label>
-                    {{ form.claimed_amount }}
-                    {{ form.claimed_amount.errors }}
-                </div>
-            </div>
+    {% include 'includes/form_errors.html' %}
+    <div class="o-split">
+    <fieldset class="c-panel c-fieldset">
+        <legend class="c-panel__head c-panel__title">What is this claim for?</legend>
+        <div class="c-panel__body o-stack">
+            {% include 'includes/field.html' with field=form.policy hint="Choose the policy this claim is for" %}
+            {% include 'includes/field.html' with field=form.claimed_amount hint="Your best estimate for now. You can change it before you submit." %}
         </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <h4>Incident Information</h4>
+    </fieldset>
+    <fieldset class="c-panel c-fieldset">
+        <legend class="c-panel__head c-panel__title">When and where</legend>
+        <div class="c-panel__body o-stack">
+            <div class="c-form-grid">
+                {% include 'includes/field.html' with field=form.incident_date %}
+                {% include 'includes/field.html' with field=form.incident_time %}
             </div>
-            <div class="card-body">
-                <div class="grid grid-2 gap-4">
-                    <div class="form-group">
-                        <label class="form-label">Incident Date *</label>
-                        {{ form.incident_date }}
-                        {{ form.incident_date.errors }}
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">Incident Time</label>
-                        {{ form.incident_time }}
-                        {{ form.incident_time.errors }}
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Location</label>
-                    {{ form.incident_location }}
-                    {{ form.incident_location.errors }}
-                </div>
-            </div>
+            {% include 'includes/field.html' with field=form.incident_location %}
         </div>
-        
-        <div class="card" style="grid-column: span 2;">
-            <div class="card-header">
-                <h4>Description</h4>
-            </div>
-            <div class="card-body">
-                <div class="form-group mb-0">
-                    <label class="form-label">What happened? *</label>
-                    {{ form.incident_description }}
-                    <span class="form-hint">Provide as much detail as possible about the incident</span>
-                    {{ form.incident_description.errors }}
-                </div>
-            </div>
+    </fieldset>
+    </div>
+    <fieldset class="c-panel c-fieldset">
+        <legend class="c-panel__head c-panel__title">What happened?</legend>
+        <div class="c-panel__body o-stack">
+            {% include 'includes/field.html' with field=form.incident_description hint="Include what you can. You can add more later." %}
         </div>
+    </fieldset>
+    <div class="c-alert c-alert--neutral">
+        {% include 'includes/icon.html' with name='info' class='c-alert__icon' %}
+        <p class="c-alert__body">Saving creates a draft. We have not received your claim until you submit it from the next page, where you can also add supporting documents.</p>
     </div>
-    
-    <div class="flex gap-3 mt-6">
-        <button type="submit" class="btn btn-primary btn-lg">Create Claim</button>
-        <a href="{% url 'claims:list' %}" class="btn btn-secondary btn-lg">Cancel</a>
+    <div class="o-cluster">
+        <button type="submit" class="c-button c-button--primary c-button--lg">Save draft</button>
+        <a href="{% url 'claims:list' %}" class="c-button">Cancel</a>
     </div>
-    
-    <p class="text-sm text-muted mt-4">
-        After creating the claim, you can add supporting documents and then submit for review.
-    </p>
 </form>
 {% endblock %}

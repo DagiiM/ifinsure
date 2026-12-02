@@ -1,0 +1,42 @@
+/* reset.css — a small, modern reset. Removes surprises, adds nothing visual. */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  * { margin: 0; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    hanging-punctuation: first last;
+    interpolate-size: allow-keywords; /* lets height animate to auto where supported */
+  }
+
+  body { min-block-size: 100dvh; }
+
+  img, picture, video, canvas, svg { display: block; max-inline-size: 100%; }
+  img, video { block-size: auto; }
+
+  input, button, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { cursor: pointer; background: none; border: 0; padding: 0; }
+  button:disabled { cursor: not-allowed; }
+
+  p, li, figcaption, dd { text-wrap: pretty; overflow-wrap: break-word; }
+  h1, h2, h3, h4, h5, h6 { text-wrap: balance; overflow-wrap: break-word; font-size: inherit; font-weight: inherit; }
+
+  ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+
+  table { border-collapse: collapse; border-spacing: 0; }
+
+  fieldset { border: 0; padding: 0; min-inline-size: 0; }
+  legend { padding: 0; }
+
+  textarea { resize: vertical; }
+
+  [hidden]:not([hidden="until-found"]) { display: none !important; } /* literal: hidden must always win */
+
+  dialog { padding: 0; border: 0; color: inherit; background: none; max-inline-size: none; max-block-size: none; }
+
+  summary { cursor: pointer; }
+
+  :target { scroll-margin-block: 5rem; }
+}

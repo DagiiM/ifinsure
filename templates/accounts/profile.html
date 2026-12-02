@@ -3,135 +3,54 @@
 {% block title %}Profile - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <h1>My Profile</h1>
-    <p>View and manage your account information</p>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Account</p>
+        <h1 class="c-page-head__title">My profile</h1>
+        <p class="c-page-head__aside">Your details as ifinsure holds them.</p>
+    </div>
+    <div class="c-page-head__actions">
+        <a href="{% url 'accounts:profile_edit' %}" class="c-button c-button--primary">{% include 'includes/icon.html' with name='edit' class='c-button__icon' %}Edit profile</a>
+    </div>
+</header>
+
+<div class="o-split o-split--end">
+    <div class="o-stack">
+        <section class="c-panel" aria-labelledby="personal-title">
+            <div class="c-panel__head"><h2 class="c-panel__title" id="personal-title">Personal information</h2></div>
+            <dl class="c-panel__body c-kv">
+                <dt class="c-kv__key">Full name</dt><dd class="c-kv__value">{{ user.get_full_name }}</dd>
+                <dt class="c-kv__key">Email</dt><dd class="c-kv__value">{{ user.email }}</dd>
+                <dt class="c-kv__key">Phone</dt><dd class="c-kv__value">{{ user.phone|default:"-" }}</dd>
+                <dt class="c-kv__key">Date of birth</dt><dd class="c-kv__value">{{ user.date_of_birth|default:"-" }}</dd>
+                <dt class="c-kv__key">Address</dt><dd class="c-kv__value">{{ user.address|default:"-" }}</dd>
+                <dt class="c-kv__key">City</dt><dd class="c-kv__value">{{ user.city|default:"-" }}</dd>
+            </dl>
+        </section>
+
+        <section class="c-panel" aria-labelledby="extra-title">
+            <div class="c-panel__head"><h2 class="c-panel__title" id="extra-title">Additional information</h2></div>
+            <dl class="c-panel__body c-kv">
+                <dt class="c-kv__key">ID type</dt><dd class="c-kv__value">{{ profile.get_id_type_display|default:"-" }}</dd>
+                <dt class="c-kv__key">ID number</dt><dd class="c-kv__value">{% if profile.id_number %}<span class="u-mono">•••• {{ profile.id_number|slice:"-4:" }}</span>{% else %}-{% endif %}</dd>
+                <dt class="c-kv__key">Occupation</dt><dd class="c-kv__value">{{ profile.occupation|default:"-" }}</dd>
+                <dt class="c-kv__key">Employer</dt><dd class="c-kv__value">{{ profile.employer|default:"-" }}</dd>
+                <dt class="c-kv__key">Emergency contact</dt><dd class="c-kv__value">{{ profile.emergency_contact_name|default:"-" }}</dd>
+                <dt class="c-kv__key">Emergency phone</dt><dd class="c-kv__value">{{ profile.emergency_contact_phone|default:"-" }}</dd>
+            </dl>
+        </section>
+    </div>
+
+    <section class="c-panel" aria-labelledby="account-title">
+        <div class="c-panel__head"><h2 class="c-panel__title" id="account-title">Account</h2></div>
+        <dl class="c-panel__body c-kv">
+                <dt class="c-kv__key">Account type</dt><dd class="c-kv__value"><span class="c-badge">{{ user.get_user_type_display }}</span></dd>
+                <dt class="c-kv__key">Member since</dt><dd class="c-kv__value">{{ user.date_joined|date:"M d, Y" }}</dd>
+                <dt class="c-kv__key">Last sign-in</dt><dd class="c-kv__value">{{ user.last_login|date:"M d, Y H:i"|default:"Never" }}</dd>
+        </dl>
+        <div class="c-panel__foot">
+            <a href="{% url 'accounts:password_change' %}" class="c-button c-button--block">Change password</a>
+        </div>
+    </section>
 </div>
-
-<div class="grid grid-3 gap-6">
-    <!-- Profile Overview -->
-    <div class="card" style="grid-column: span 2;">
-        <div class="card-header flex justify-between items-center">
-            <h4>Personal Information</h4>
-            <a href="{% url 'accounts:profile_edit' %}" class="btn btn-secondary btn-sm">Edit</a>
-        </div>
-        <div class="card-body">
-            <div class="profile-grid">
-                <div class="profile-item">
-                    <span class="profile-label">Full Name</span>
-                    <span class="profile-value">{{ user.get_full_name }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Email</span>
-                    <span class="profile-value">{{ user.email }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Phone</span>
-                    <span class="profile-value">{{ user.phone|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Date of Birth</span>
-                    <span class="profile-value">{{ user.date_of_birth|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Address</span>
-                    <span class="profile-value">{{ user.address|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">City</span>
-                    <span class="profile-value">{{ user.city|default:"-" }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Account Info -->
-    <div class="card">
-        <div class="card-header">
-            <h4>Account</h4>
-        </div>
-        <div class="card-body">
-            <div class="profile-item mb-4">
-                <span class="profile-label">Account Type</span>
-                <span class="profile-value">
-                    <span class="badge badge-primary">{{ user.get_user_type_display }}</span>
-                </span>
-            </div>
-            <div class="profile-item mb-4">
-                <span class="profile-label">Member Since</span>
-                <span class="profile-value">{{ user.date_joined|date:"M d, Y" }}</span>
-            </div>
-            <div class="profile-item">
-                <span class="profile-label">Last Login</span>
-                <span class="profile-value">{{ user.last_login|date:"M d, Y H:i"|default:"Never" }}</span>
-            </div>
-        </div>
-        <div class="card-footer">
-            <a href="{% url 'accounts:password_change' %}" class="btn btn-secondary btn-sm btn-block">
-                Change Password
-            </a>
-        </div>
-    </div>
-    
-    <!-- Extended Profile -->
-    <div class="card" style="grid-column: span 3;">
-        <div class="card-header">
-            <h4>Additional Information</h4>
-        </div>
-        <div class="card-body">
-            <div class="profile-grid">
-                <div class="profile-item">
-                    <span class="profile-label">ID Type</span>
-                    <span class="profile-value">{{ profile.get_id_type_display|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">ID Number</span>
-                    <span class="profile-value">{{ profile.id_number|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Occupation</span>
-                    <span class="profile-value">{{ profile.occupation|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Employer</span>
-                    <span class="profile-value">{{ profile.employer|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Emergency Contact</span>
-                    <span class="profile-value">{{ profile.emergency_contact_name|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Emergency Phone</span>
-                    <span class="profile-value">{{ profile.emergency_contact_phone|default:"-" }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<style>
-.profile-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--spacing-4);
-}
-
-.profile-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-1);
-}
-
-.profile-label {
-    font-size: var(--font-size-xs);
-    color: var(--color-gray-500);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.profile-value {
-    font-size: var(--font-size-base);
-    color: var(--color-gray-900);
-}
-</style>
 {% endblock %}

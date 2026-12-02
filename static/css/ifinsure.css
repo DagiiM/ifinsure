@@ -1,0 +1,27 @@
+/* ifinsure app layer on top of the ui-skill kit (static/ui/ui.css).
+   Only what the kit does not provide. No gradients, no inline-style needs. */
+.c-icon { inline-size: var(--size-icon); block-size: var(--size-icon); flex-shrink: 0; }
+.c-icon--sm { inline-size: var(--size-icon-sm); block-size: var(--size-icon-sm); }
+.c-icon--lg { inline-size: var(--size-icon-lg); block-size: var(--size-icon-lg); }
+
+/* Search dialog results */
+.app-search__input { inline-size: 100%; }
+.app-search__results { display: flex; flex-direction: column; gap: var(--space-3); min-block-size: 6rem; max-block-size: 55dvh; overflow-y: auto; }
+.app-search__group-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-fg-muted); margin-block-end: var(--space-1); }
+.app-search__hit { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: var(--color-fg-default); text-decoration: none; }
+.app-search__hit:hover, .app-search__hit:focus-visible { background-color: var(--color-bg-hover); }
+.app-search__hit-text { display: flex; flex-direction: column; min-inline-size: 0; }
+.app-search__hit-sub { font-size: var(--text-sm); color: var(--color-fg-muted); }
+.app-search__recent { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Sidebar badge sits at the end of the row */
+.c-sidebar__item .c-badge { margin-inline-start: auto; }
+
+/* Native <progress>, so no inline width is needed under a strict CSP. */
+.app-progress { appearance: none; -webkit-appearance: none; inline-size: 100%; block-size: 0.5rem; border: 0; border-radius: var(--radius-round); background-color: var(--color-bg-sunken); overflow: hidden; }
+.app-progress::-webkit-progress-bar { background-color: var(--color-bg-sunken); }
+.app-progress::-webkit-progress-value { background-color: var(--color-bg-accent); border-radius: var(--radius-round); }
+.app-progress::-moz-progress-bar { background-color: var(--color-bg-accent); border-radius: var(--radius-round); }
+
+/* A form that sits inline inside a row of buttons (toggle, test). */
+.c-inline { display: inline; margin: 0; }

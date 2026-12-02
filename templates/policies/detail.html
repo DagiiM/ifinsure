@@ -1,148 +1,60 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize ui %}
 
 {% block title %}{{ policy.policy_number }} - ifinsure{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div class="breadcrumbs">
-        <a href="{% url 'policies:list' %}">Policies</a>
-        <span>/</span>
-        <span>{{ policy.policy_number }}</span>
+<nav class="c-breadcrumb" aria-label="Breadcrumb">
+    <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item"><a href="{% url 'policies:list' %}">Policies</a></li>
+        <li class="c-breadcrumb__item" aria-current="page">{{ policy.policy_number }}</li>
+    </ol>
+</nav>
+<header class="c-page-head">
+    <div class="c-page-head__text">
+        <p class="c-page-head__kicker">Policy</p>
+        <h1 class="c-page-head__title">{{ policy.policy_number }}</h1>
+        <p class="c-page-head__aside">{{ policy.product.name }}</p>
     </div>
-    <h1>{{ policy.policy_number }}</h1>
-    <p>{{ policy.product.name }}</p>
-</div>
-
-<div class="grid grid-3 gap-6">
-    <!-- Policy Info -->
-    <div class="card" style="grid-column: span 2;">
-        <div class="card-header">
-            <h4>Policy Details</h4>
-        </div>
-        <div class="card-body">
-            <div class="profile-grid">
-                <div class="profile-item">
-                    <span class="profile-label">Policy Number</span>
-                    <span class="profile-value">{{ policy.policy_number }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Product</span>
-                    <span class="profile-value">{{ policy.product.name }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Status</span>
-                    <span class="profile-value">
-                        <span class="badge badge-{% if policy.status == 'active' %}success{% elif policy.status == 'pending' %}warning{% else %}default{% endif %}">
-                            {{ policy.get_status_display }}
-                        </span>
-                    </span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Coverage Amount</span>
-                    <span class="profile-value">KES {{ policy.coverage_amount|intcomma }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Premium</span>
-                    <span class="profile-value">KES {{ policy.premium_amount|intcomma }} / {{ policy.get_payment_frequency_display }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Start Date</span>
-                    <span class="profile-value">{{ policy.start_date|date:"M d, Y" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">End Date</span>
-                    <span class="profile-value">{{ policy.end_date|date:"M d, Y" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Days Remaining</span>
-                    <span class="profile-value {% if policy.days_until_expiry <= 30 %}text-warning{% endif %}">
-                        {{ policy.days_until_expiry }} days
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Quick Actions -->
-    <div class="card">
-        <div class="card-header">
-            <h4>Actions</h4>
-        </div>
-        <div class="card-body">
-            <div class="flex flex-col gap-3">
-                <a href="{% url 'claims:create' %}?policy={{ policy.pk }}" class="btn btn-primary btn-block">
-                    Submit Claim
-                </a>
-                <a href="{% url 'billing:invoices' %}" class="btn btn-secondary btn-block">
-                    View Invoices
-                </a>
-            </div>
-        </div>
-        
-        {% if policy.agent %}
-        <div class="card-footer">
-            <span class="text-sm text-muted">Your Agent</span>
-            <div class="flex items-center gap-3 mt-2">
-                <div class="avatar avatar-sm">{{ policy.agent.initials }}</div>
-                <div>
-                    <div class="font-medium">{{ policy.agent.get_full_name }}</div>
-                    <div class="text-sm text-muted">{{ policy.agent.email }}</div>
-                </div>
-            </div>
-        </div>
+</header>
+<div class="o-split o-split--end">
+    <div class="o-stack">
+        <section class="c-panel" aria-labelledby="details-title">
+            <div class="c-panel__head"><h2 class="c-panel__title" id="details-title">Policy details</h2></div>
+            <dl class="c-panel__body c-kv">
+        <dt class="c-kv__key">Policy number</dt><dd class="c-kv__value">{{ policy.policy_number }}</dd>
+        <dt class="c-kv__key">Product</dt><dd class="c-kv__value">{{ policy.product.name }}</dd>
+        <dt class="c-kv__key">Status</dt><dd class="c-kv__value"><span class="{{ policy.status|status_class }}">{{ policy.get_status_display }}</span></dd>
+        <dt class="c-kv__key">Coverage amount</dt><dd class="c-kv__value">KES {{ policy.coverage_amount|intcomma }}</dd>
+        <dt class="c-kv__key">Premium</dt><dd class="c-kv__value">KES {{ policy.premium_amount|intcomma }} / {{ policy.get_payment_frequency_display }}</dd>
+        <dt class="c-kv__key">Start date</dt><dd class="c-kv__value">{{ policy.start_date|date:"M d, Y" }}</dd>
+        <dt class="c-kv__key">End date</dt><dd class="c-kv__value">{{ policy.end_date|date:"M d, Y" }}</dd>
+        <dt class="c-kv__key">Days remaining</dt><dd class="c-kv__value">{{ policy.days_until_expiry }} days{% if policy.days_until_expiry <= 30 %} <span class="c-status c-status--warn">Ending soon</span>{% endif %}</dd>
+    </dl>
+        </section>
+        {% if policy.beneficiary_name %}
+        <section class="c-panel" aria-labelledby="beneficiary-title">
+            <div class="c-panel__head"><h2 class="c-panel__title" id="beneficiary-title">Beneficiary</h2></div>
+            <dl class="c-panel__body c-kv">
+        <dt class="c-kv__key">Name</dt><dd class="c-kv__value">{{ policy.beneficiary_name }}</dd>
+        <dt class="c-kv__key">Relationship</dt><dd class="c-kv__value">{{ policy.beneficiary_relationship|default:"-" }}</dd>
+        <dt class="c-kv__key">Phone</dt><dd class="c-kv__value">{{ policy.beneficiary_phone|default:"-" }}</dd>
+    </dl>
+        </section>
         {% endif %}
     </div>
-    
-    <!-- Beneficiary -->
-    {% if policy.beneficiary_name %}
-    <div class="card" style="grid-column: span 3;">
-        <div class="card-header">
-            <h4>Beneficiary Information</h4>
+    <section class="c-panel" aria-labelledby="actions-title">
+        <div class="c-panel__head"><h2 class="c-panel__title" id="actions-title">Actions</h2></div>
+        <div class="c-panel__body o-stack o-stack--sm">
+            <a href="{% url 'claims:create' %}?policy={{ policy.pk }}" class="c-button c-button--primary c-button--block">Submit a claim</a>
+            <a href="{% url 'billing:invoices' %}" class="c-button c-button--block">View invoices</a>
         </div>
-        <div class="card-body">
-            <div class="profile-grid">
-                <div class="profile-item">
-                    <span class="profile-label">Name</span>
-                    <span class="profile-value">{{ policy.beneficiary_name }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Relationship</span>
-                    <span class="profile-value">{{ policy.beneficiary_relationship|default:"-" }}</span>
-                </div>
-                <div class="profile-item">
-                    <span class="profile-label">Phone</span>
-                    <span class="profile-value">{{ policy.beneficiary_phone|default:"-" }}</span>
-                </div>
-            </div>
+        {% if policy.agent %}
+        <div class="c-panel__foot o-cluster">
+            <span class="c-avatar c-avatar--sm">{{ policy.agent.initials }}</span>
+            <span><span class="u-muted u-text-sm">Your agent</span><br><strong>{{ policy.agent.get_full_name }}</strong><br><span class="u-muted u-text-sm">{{ policy.agent.email }}</span></span>
         </div>
-    </div>
-    {% endif %}
+        {% endif %}
+    </section>
 </div>
-
-<style>
-.profile-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--spacing-4);
-}
-
-.profile-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-1);
-}
-
-.profile-label {
-    font-size: var(--font-size-xs);
-    color: var(--color-gray-500);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.profile-value {
-    font-size: var(--font-size-base);
-    color: var(--color-gray-900);
-}
-</style>
 {% endblock %}

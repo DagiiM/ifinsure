@@ -1,8 +1,9 @@
 {% if messages %}
-<div class="messages">
+<div class="o-stack o-stack--xs" aria-label="Notices">
     {% for message in messages %}
-    <div class="alert alert-{{ message.tags }}" role="alert">
-        {{ message }}
+    <div class="c-alert {% if message.level_tag == 'success' %}c-alert--ok{% elif message.level_tag == 'error' %}c-alert--bad{% elif message.level_tag == 'warning' %}c-alert--warn{% else %}c-alert--neutral{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">
+        {% if message.level_tag == 'success' %}{% include 'includes/icon.html' with name='check-circle' class='c-alert__icon' %}{% elif message.level_tag == 'error' %}{% include 'includes/icon.html' with name='alert-circle' class='c-alert__icon' %}{% elif message.level_tag == 'warning' %}{% include 'includes/icon.html' with name='alert-triangle' class='c-alert__icon' %}{% else %}{% include 'includes/icon.html' with name='info' class='c-alert__icon' %}{% endif %}
+        <p class="c-alert__body">{{ message }}</p>
     </div>
     {% endfor %}
 </div>

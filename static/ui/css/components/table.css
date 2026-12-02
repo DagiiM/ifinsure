@@ -1,0 +1,74 @@
+/* c-table — data tables.
+   Anatomy   .c-table-wrap > table.c-table > thead/tbody > tr > th/td
+   Cells     .c-table__num (right-aligned, tabular mono)  .c-table__mono (ids)
+             .c-table__wrap (prose that may wrap)  .c-table__actions
+   Variants  --dense  --striped  --sticky (sticky head inside a scroller)
+   Rules     Heads are 12/500 muted, no fill. Numbers right-aligned with
+             their unit. The wrapper scrolls; the page never does. Give the
+             wrapper tabindex="0", role="region" and an aria-label when it
+             can overflow so keyboard users can scroll it.            */
+@layer components {
+  .c-table-wrap {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    max-inline-size: 100%;
+    scrollbar-width: thin;
+  }
+  .c-table-wrap:focus-visible { outline-offset: -2px; }
+
+  .c-table {
+    --table-px: var(--density-pad);
+    --table-py: var(--density-row);
+    inline-size: 100%;
+    font-size: var(--density-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .c-table th, .c-table td {
+    padding: var(--table-py) var(--space-3);
+    border-block-end: var(--border-width) solid var(--color-border-default);
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .c-table th:first-child, .c-table td:first-child { padding-inline-start: var(--table-px); }
+  .c-table th:last-child, .c-table td:last-child { padding-inline-end: var(--table-px); }
+  .c-table thead th {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    color: var(--color-fg-muted);
+    padding-block: var(--space-2);
+  }
+  .c-table tbody tr:last-child > * { border-block-end: 0; }
+  .c-table tbody tr { transition: background-color var(--duration-fast) var(--ease-standard); }
+  .c-table tbody tr:hover { background-color: var(--color-bg-hover); }
+  .c-table tbody tr[aria-selected="true"] { background-color: var(--color-bg-selected); }
+
+  /* Cell modifiers are scoped under .c-table so they outrank `th, td`. */
+  .c-table .c-table__num { text-align: end; font-family: var(--font-mono); }
+  .c-table .c-table__mono { font-family: var(--font-mono); font-size: 0.95em; } /* ids never break: the table scrolls */
+  .c-table .c-table__wrap { white-space: normal; min-inline-size: 16rem; }
+  .c-table .c-table__actions { text-align: end; inline-size: 1%; }
+  .c-table__muted { color: var(--color-fg-muted); }
+
+  .c-table th[aria-sort] { cursor: pointer; }
+  .c-table th[aria-sort] > button { display: inline-flex; gap: var(--space-1); align-items: center; font: inherit; color: inherit; }
+  .c-table th[aria-sort="ascending"] > button::after { content: "↑"; }
+  .c-table th[aria-sort="descending"] > button::after { content: "↓"; }
+
+  .c-table--dense { --table-py: var(--space-1-5); }
+  .c-table--striped tbody tr:nth-child(even) { background-color: var(--color-bg-canvas-dense); }
+  .c-table--sticky thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-raised);
+    background-color: var(--color-bg-surface);
+  }
+
+  .c-table-wrap--scroll { max-block-size: min(70dvh, 46rem); overflow: auto; }
+  /* Priority columns: secondary data steps aside before primary data is cut off.
+     Mark cells with __optional (first to go) or __secondary (next). */
+  .c-table-wrap { container-type: inline-size; }
+  @container (max-width: 60rem) { .c-table .c-table__optional { display: none; } }
+  @container (max-width: 44rem) { .c-table .c-table__secondary { display: none; } }
+  .c-table caption { caption-side: bottom; padding: var(--space-3) var(--table-px); color: var(--color-fg-muted); font-size: var(--text-sm); text-align: start; }
+}

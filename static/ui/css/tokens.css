@@ -1,0 +1,354 @@
+/* ==========================================================================
+   tokens.css — the single source of truth for every visual decision.
+
+   Three tiers (see references/architecture.md):
+     1. Primitives  --ref-*      raw values. Never used by components.
+     2. Semantic    --color-*, --space-*, --radius-*, --text-*, --motion-*
+                                 the meaning. Components read only these.
+     3. Component   --button-*, --field-* …  declared inside each component
+                                 file, defaulting to semantic tokens.
+
+   Themes: colour tokens are written once with light-dark(). The active
+   `color-scheme` picks the side, so `data-theme` on <html> OR on any
+   subtree (an always-dark band, a preview card) just works.
+   Dim and Contrast re-point a few tokens in themes.css.
+
+   @contrast lines are read by scripts/contrast.py, which fails the gate if
+   any pair drops below its minimum in any theme. Add a line when you add a
+   text or control colour.
+   ========================================================================== */
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* ---- 1. Primitives ---------------------------------------------------- */
+    --ref-white: #ffffff;
+    --ref-black: #000000;
+
+    /* Cool neutral ramp (light) */
+    --ref-n-25:  #f7f9fc;
+    --ref-n-50:  #f1f4f8;
+    --ref-n-75:  #edf0f5;
+    --ref-n-100: #e9edf3;
+    --ref-n-150: #dfe4eb;
+    --ref-n-200: #d5dbe4;
+    --ref-n-400: #858fa1;
+    --ref-n-500: #5f6773;
+    --ref-n-600: #4b5563;
+    --ref-n-700: #374151;
+    --ref-n-900: #111827;
+
+    /* Cool neutral ramp (dark) */
+    --ref-d-975: #080b10;
+    --ref-d-950: #090c12;
+    --ref-d-925: #0e131b;
+    --ref-d-900: #121822;
+    --ref-d-850: #171e2a;
+    --ref-d-800: #1c2432;
+    --ref-d-700: #283244;
+    --ref-d-500: #5f6b7f;
+    --ref-d-400: #8c97a8;
+    --ref-d-300: #a3adbc;
+    --ref-d-200: #c6cdd8;
+    --ref-d-100: #e8ecf2;
+
+    /* Accent: blue (interactive) */
+    --ref-blue-50:  #f0f4ff;
+    --ref-blue-100: #e8f0fe;
+    --ref-blue-600: #1a56db;
+    --ref-blue-700: #1e4bc2;
+    --ref-blue-800: #1e40af;
+    --ref-blue-300: #8fb2ff;
+    --ref-blue-200: #b3cbff;
+    --ref-blue-950: #13203d;
+    --ref-blue-975: #111a2f;
+
+    /* Brand: navy (identity marks only) */
+    --ref-navy-900: #0f2b5b;
+    --ref-navy-200: #c3d4f5;
+
+    /* Status */
+    --ref-green-700: #047857;  --ref-green-50: #e7f6ef;  --ref-green-300: #5ad6a4;  --ref-green-950: #0c2a20;
+    --ref-amber-700: #b45309;  --ref-amber-50: #fdf3e3;  --ref-amber-300: #f5c25b;  --ref-amber-950: #2e2210;
+    --ref-red-700:   #b91c1c;  --ref-red-50:   #fdecec;  --ref-red-300:   #fb8b8b;  --ref-red-950:   #321515;
+    --ref-sky-800:   #1e40af;  --ref-sky-50:   #e9f0ff;  --ref-sky-300:   #9dbcff;  --ref-sky-950:   #142240;
+
+    /* Data-viz categorical (validated for 3:1 on surface in both schemes) */
+    --ref-viz-1: #2563eb; --ref-viz-1d: #7aa5ff;
+    --ref-viz-2: #0d9488; --ref-viz-2d: #2dd4bf;
+    --ref-viz-3: #c2410c; --ref-viz-3d: #fb923c;
+    --ref-viz-4: #7c3aed; --ref-viz-4d: #b69bff;
+    --ref-viz-5: #be185d; --ref-viz-5d: #f472b6;
+    --ref-viz-6: #4d7c0f; --ref-viz-6d: #a3e635;
+
+    /* ---- 2. Semantic colour ---------------------------------------------- */
+    /* Backgrounds */
+    --color-bg-canvas:        light-dark(var(--ref-n-100), var(--ref-d-950)); /* sparse pages */
+    --color-bg-canvas-dense:  light-dark(var(--ref-n-50),  var(--ref-d-925)); /* app/work pages */
+    --color-bg-surface:       light-dark(var(--ref-white), var(--ref-d-900)); /* cards, inputs */
+    --color-bg-sunken:        light-dark(var(--ref-n-75),  var(--ref-d-975)); /* wells, code */
+    --color-bg-hover:         light-dark(var(--ref-n-50),  var(--ref-d-850));
+    --color-bg-selected:      light-dark(var(--ref-blue-100), var(--ref-blue-950));
+    --color-bg-accent:        light-dark(var(--ref-blue-600), var(--ref-blue-300));
+    --color-bg-accent-hover:  light-dark(var(--ref-blue-800), var(--ref-blue-200));
+    --color-bg-accent-wash:   light-dark(var(--ref-blue-50),  var(--ref-blue-975));
+    --color-bg-inverse:       light-dark(var(--ref-n-900),    var(--ref-d-100));
+    --color-bg-backdrop:      light-dark(rgb(17 24 39 / 0.48), rgb(0 0 0 / 0.64));
+    --color-bg-ok:            light-dark(var(--ref-green-50), var(--ref-green-950));
+    --color-bg-warn:          light-dark(var(--ref-amber-50), var(--ref-amber-950));
+    --color-bg-bad:           light-dark(var(--ref-red-50),   var(--ref-red-950));
+    --color-bg-info:          light-dark(var(--ref-sky-50),   var(--ref-sky-950));
+
+    /* Foregrounds */
+    --color-fg-default:   light-dark(var(--ref-n-900), var(--ref-d-100));
+    --color-fg-soft:      light-dark(var(--ref-n-700), var(--ref-d-200));
+    --color-fg-muted:     light-dark(var(--ref-n-600), var(--ref-d-300));
+    --color-fg-faint:     light-dark(var(--ref-n-500), var(--ref-d-400));
+    --color-fg-accent:    light-dark(var(--ref-blue-600), var(--ref-blue-300));
+    --color-fg-on-accent: light-dark(var(--ref-white), var(--ref-d-975));
+    --color-fg-inverse:   light-dark(var(--ref-white), var(--ref-d-975));
+    --color-fg-brand:     light-dark(var(--ref-navy-900), var(--ref-navy-200));
+    --color-fg-ok:        light-dark(var(--ref-green-700), var(--ref-green-300));
+    --color-fg-warn:      light-dark(var(--ref-amber-700), var(--ref-amber-300));
+    --color-fg-bad:       light-dark(var(--ref-red-700),   var(--ref-red-300));
+    --color-fg-info:      light-dark(var(--ref-sky-800),   var(--ref-sky-300));
+
+    /* Borders */
+    --color-border-default: light-dark(var(--ref-n-200), var(--ref-d-700));
+    --color-border-strong:  light-dark(var(--ref-n-400), var(--ref-d-500)); /* controls: 3:1 */
+    --color-focus:          light-dark(var(--ref-blue-600), var(--ref-blue-300));
+
+    /* Art & data */
+    --color-art:      light-dark(rgb(26 86 219 / 0.42), rgb(143 178 255 / 0.26));
+    --color-art-soft: light-dark(rgb(26 86 219 / 0.14), rgb(143 178 255 / 0.10));
+    --color-viz-1: light-dark(var(--ref-viz-1), var(--ref-viz-1d));
+    --color-viz-2: light-dark(var(--ref-viz-2), var(--ref-viz-2d));
+    --color-viz-3: light-dark(var(--ref-viz-3), var(--ref-viz-3d));
+    --color-viz-4: light-dark(var(--ref-viz-4), var(--ref-viz-4d));
+    --color-viz-5: light-dark(var(--ref-viz-5), var(--ref-viz-5d));
+    --color-viz-6: light-dark(var(--ref-viz-6), var(--ref-viz-6d));
+
+    /* Terminal (always dark-on-light-or-light-on-dark per scheme; ANSI 8) */
+    --color-term-bg:      light-dark(#fbfcfe, #0a0d13);
+    --color-term-fg:      light-dark(#1f2733, #d7dde6);
+    --color-term-dim:     light-dark(#5f6773, #8c97a8);
+    --color-term-red:     light-dark(#b42318, #ff8a80);
+    --color-term-green:   light-dark(#067647, #6ee7a8);
+    --color-term-yellow:  light-dark(#8a5a00, #f7cf6b);
+    --color-term-blue:    light-dark(#1a56db, #8fb2ff);
+    --color-term-magenta: light-dark(#9d2a9e, #f0a3f0);
+    --color-term-cyan:    light-dark(#0b6e79, #67e3ef);
+
+    --color-selection: light-dark(rgb(26 86 219 / 0.18), rgb(143 178 255 / 0.30));
+
+    /* Surface levels: five steps from the ground to the most raised
+       container. Neutral here; the tonal feel tints them with the seed. */
+    --color-surface-1: light-dark(var(--ref-white), var(--ref-d-925));
+    --color-surface-2: light-dark(var(--ref-n-25), var(--ref-d-900));
+    --color-surface-3: light-dark(var(--ref-n-50), var(--ref-d-850));
+    --color-surface-4: light-dark(var(--ref-n-75), var(--ref-d-800));
+    --color-surface-5: light-dark(var(--ref-n-100), var(--ref-d-700));
+
+    /* Seed: one colour that the seed brand and the tonal feel derive from. */
+    --seed: #2f5fe0;
+
+    /* ---- Typography ------------------------------------------------------- */
+    /* System stacks: zero downloads. To brand with a typeface, self-host it
+       (see references/foundations.md) and put its family first. */
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono",
+                 Menlo, Consolas, "Liberation Mono", monospace;
+    --font-display: var(--font-sans);
+
+    --text-2xs: 0.6875rem; /* 11 — legal only */
+    --text-xs:  0.75rem;   /* 12 — overlines, table heads, captions */
+    --text-sm:  0.8125rem; /* 13 */
+    --text-md:  0.875rem;  /* 14 — app body */
+    --text-base: 1rem;     /* 16 — public body */
+    --text-lg:  1.125rem;  /* 18 */
+    --text-xl:  1.25rem;   /* 20 */
+    --text-2xl: 1.375rem;  /* 22 — app page title */
+    --text-3xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    --text-4xl: clamp(1.875rem, 1.3rem + 2.2vw, 2.75rem);
+    --text-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+
+    --leading-tight: 1.15;
+    --leading-snug: 1.3;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.65;
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    --tracking-tight: -0.02em;
+    --tracking-normal: 0;
+    --tracking-wide: 0.04em;
+
+    --measure: 68ch; /* comfortable line length */
+
+    /* ---- Space: a 4 px grid ---------------------------------------------- */
+    --space-0: 0;
+    --space-px: 1px;
+    --space-0-5: 0.125rem; /* 2 */
+    --space-1: 0.25rem;    /* 4 */
+    --space-1-5: 0.375rem; /* 6 */
+    --space-2: 0.5rem;     /* 8 */
+    --space-2-5: 0.625rem; /* 10 */
+    --space-3: 0.75rem;    /* 12 */
+    --space-4: 1rem;       /* 16 */
+    --space-5: 1.25rem;    /* 20 */
+    --space-6: 1.5rem;     /* 24 */
+    --space-8: 2rem;       /* 32 */
+    --space-10: 2.5rem;    /* 40 */
+    --space-12: 3rem;      /* 48 */
+    --space-16: 4rem;      /* 64 */
+    --space-20: 5rem;      /* 80 */
+    --space-24: 6rem;      /* 96 */
+    --space-gutter: clamp(1rem, 0.6rem + 1.8vw, 2rem); /* page side padding */
+    --space-section: clamp(3rem, 2rem + 5vw, 7rem);   /* marketing sections */
+    --space-lead: clamp(2rem, 1.25rem + 2.5vw, 3.5rem); /* from the header to the first content: 32-56 px */
+
+    /* ---- Shape ------------------------------------------------------------ */
+    --border-width: 1px;     /* every edge is a hairline */
+    --radius-2xs: 2px;       /* indicators, bars, marks */
+    --radius-xs: 4px;        /* status words, chips, kbd */
+    --radius-sm: 6px;        /* buttons, inputs, rows */
+    --radius-md: 8px;        /* panels, cards */
+    --radius-lg: 12px;       /* dialogs, sheets */
+    --radius-xl: 16px;       /* marketing feature cards */
+    --radius-round: 999px;   /* avatars, switches, dots — never buttons */
+
+    /* ---- Sizing ----------------------------------------------------------- */
+    --size-control-xs: 1.75rem; /* 28 — compact density */
+    --size-control-sm: 2rem;    /* 32 */
+    --size-control: 2.25rem;    /* 36 — dense apps */
+    --size-control-lg: 2.75rem; /* 44 — public forms, touch */
+    --size-target-min: 1.5rem;  /* 24 — WCAG 2.5.8 floor */
+    --size-icon-sm: 1rem;
+    --size-icon: 1.125rem;
+    --size-icon-lg: 1.5rem;
+    --size-sidebar: 13rem;      /* 208 */
+    --size-rail: 3.25rem;       /* 52 */
+    --size-container: 75rem;    /* 1200 */
+    --size-container-narrow: 45rem;
+    --size-column: 27.5rem;     /* 440 — transactional column */
+
+    /* ---- Depth ------------------------------------------------------------ */
+    /* In-flow surfaces are flat: hairlines and white-on-grey carry depth.
+       Only things that float above the page (menus, dialogs, toasts) cast
+       the one overlay shadow. Focus uses the halo. */
+    --shadow-overlay: 0 12px 32px -12px light-dark(rgb(15 23 42 / 0.22), rgb(0 0 0 / 0.65)),
+                      0 2px 6px -2px light-dark(rgb(15 23 42 / 0.10), rgb(0 0 0 / 0.40));
+    --focus-width: 2px;
+    --focus-offset: 2px;
+
+    /* ---- Layers ----------------------------------------------------------- */
+    --z-base: 0;
+    --z-raised: 1;
+    --z-sticky: 100;
+    --z-dropdown: 200;
+    --z-overlay: 300;
+    --z-modal: 400;
+    --z-toast: 500;
+    --z-tooltip: 600;
+
+    /* ---- Motion ----------------------------------------------------------- */
+    /* Durations: small things move fast, big things move slower. */
+    --duration-instant: 0ms;
+    --duration-fast: 120ms;     /* hover, press, colour */
+    --duration-base: 200ms;     /* small movement: menus, toggles */
+    --duration-slow: 320ms;     /* panels, dialogs, page regions */
+    --duration-slower: 480ms;   /* full-screen, view transitions */
+    --duration-story: 1200ms;   /* motion graphics, hero sequences */
+    --stagger: 40ms;
+
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);       /* most UI */
+    --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);     /* decelerate in */
+    --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);      /* accelerate out */
+    --ease-linear: linear;
+    --ease-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%,
+                          0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%,
+                          1.015 55%, 1.017 63.9%, 1.001 85.8%, 1);
+    --motion-distance: 8px;     /* default travel for enter/exit */
+  }
+
+  /* Derived tokens reference other semantic tokens, so they are re-declared
+     wherever a theme or brand can change their inputs (custom properties
+     resolve var() where they are declared, then inherit the result). */
+  :root, [data-theme], [data-brand] {
+    --focus-halo: 0 0 0 3px color-mix(in srgb, var(--color-focus) 24%, transparent);
+  }
+
+  /* Reduced motion: durations collapse and travel disappears; opacity and
+     colour changes remain so state is still communicated. */
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion="full"]) {
+      --duration-fast: 1ms;
+      --duration-base: 1ms;
+      --duration-slow: 1ms;
+      --duration-slower: 1ms;
+      --duration-story: 1ms;
+      --stagger: 0ms;
+      --motion-distance: 0px;
+    }
+  }
+  :root[data-motion="reduce"] {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-slow: 1ms;
+    --duration-slower: 1ms;
+    --duration-story: 1ms;
+    --stagger: 0ms;
+    --motion-distance: 0px;
+  }
+}
+
+/* ---- Contrast contract (read by scripts/contrast.py) ---------------------
+   @contrast fg-default      bg-surface        4.5
+   @contrast fg-default      bg-canvas         4.5
+   @contrast fg-default      bg-canvas-dense   4.5
+   @contrast fg-default      bg-sunken         4.5
+   @contrast fg-default      surface-3         4.5
+   @contrast fg-default      surface-5         4.5
+   @contrast fg-muted        surface-3         4.5
+   @contrast fg-soft         bg-surface        4.5
+   @contrast fg-muted        bg-surface        4.5
+   @contrast fg-muted        bg-canvas         4.5
+   @contrast fg-faint        bg-surface        4.5
+   @contrast fg-faint        bg-hover          4.5
+   @contrast fg-accent       bg-surface        4.5
+   @contrast fg-accent       bg-canvas         4.5
+   @contrast fg-accent       bg-selected       4.5
+   @contrast fg-on-accent    bg-accent         4.5
+   @contrast fg-on-accent    bg-accent-hover   4.5
+   @contrast fg-inverse      bg-inverse        4.5
+   @contrast fg-brand        bg-surface        4.5
+   @contrast fg-ok           bg-ok             4.5
+   @contrast fg-warn         bg-warn           4.5
+   @contrast fg-bad          bg-bad            4.5
+   @contrast fg-info         bg-info           4.5
+   @contrast fg-ok           bg-surface        4.5
+   @contrast fg-bad          bg-surface        4.5
+   @contrast border-strong   bg-surface        3
+   @contrast focus           bg-surface        3
+   @contrast focus           bg-canvas         3
+   @contrast viz-1           bg-surface        3
+   @contrast viz-2           bg-surface        3
+   @contrast viz-3           bg-surface        3
+   @contrast viz-4           bg-surface        3
+   @contrast viz-5           bg-surface        3
+   @contrast viz-6           bg-surface        3
+   @contrast term-fg         term-bg           7
+   @contrast term-dim        term-bg           4.5
+   @contrast term-red        term-bg           4.5
+   @contrast term-green      term-bg           4.5
+   @contrast term-yellow     term-bg           4.5
+   @contrast term-blue       term-bg           4.5
+   @contrast term-magenta    term-bg           4.5
+   @contrast term-cyan       term-bg           4.5
+   @surface  bg-surface      bg-canvas         1.08
+   ------------------------------------------------------------------------- */

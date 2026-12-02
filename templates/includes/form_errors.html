@@ -1,0 +1,10 @@
+{% if form.errors %}
+<div class="c-alert c-alert--bad" role="alert">
+    {% include 'includes/icon.html' with name='alert-circle' class='c-alert__icon' %}
+    <p class="c-alert__title">Please fix the highlighted {% if form.non_field_errors and form.errors|length == 1 %}problem{% else %}fields{% endif %} and try again.</p>
+    <div class="c-alert__body">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        {% for field in form %}{% if field.errors %}<p><a href="#{{ field.id_for_label }}">{{ field.label }}</a>: {{ field.errors|join:" " }}</p>{% endif %}{% endfor %}
+    </div>
+</div>
+{% endif %}

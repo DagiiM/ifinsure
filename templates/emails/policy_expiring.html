@@ -1,79 +1,21 @@
 {% extends 'emails/base.html' %}
-
-{% block title %}Policy Expiring Soon - ifinsure{% endblock %}
-
+{% load humanize %}
+{% block title %}Policy expiring{% endblock %}
 {% block content %}
-<p class="email-greeting">Your Policy is Expiring Soon</p>
-
-<p class="email-text">
-    Dear {{ user.first_name }},
-</p>
-
-<p class="email-text">
-    This is a friendly reminder that your insurance policy is expiring in <strong>{{ days_until_expiry }} days</strong>. To ensure continuous coverage, please take action before the expiry date.
-</p>
-
-<div class="alert alert-warning">
-    Your coverage will end on {{ policy.end_date|date:"F d, Y" }} unless renewed.
-</div>
-
-<div class="highlight-box">
-    <p class="highlight-box-title">Policy Details</p>
-    <div class="highlight-item">
-        <span class="highlight-label">Policy Number</span>
-        <span class="highlight-value">{{ policy.policy_number }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Product</span>
-        <span class="highlight-value">{{ policy.product.name }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Coverage Amount</span>
-        <span class="highlight-value">KES {{ policy.coverage_amount|floatformat:0|intcomma }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Expiry Date</span>
-        <span class="highlight-value" style="color: #dc2626; font-weight: 700;">{{ policy.end_date|date:"F d, Y" }}</span>
-    </div>
-    <div class="highlight-item">
-        <span class="highlight-label">Days Remaining</span>
-        <span class="highlight-value" style="color: #dc2626;">{{ days_until_expiry }} days</span>
-    </div>
-</div>
-
-<p class="email-text">
-    <strong>Why renew your policy?</strong>
-</p>
-
-<ul style="color: #4b5563; margin: 16px 0 24px 20px;">
-    <li style="margin-bottom: 8px;">Maintain uninterrupted protection</li>
-    <li style="margin-bottom: 8px;">Lock in your current premium rate</li>
-    <li style="margin-bottom: 8px;">Keep your no-claims bonus intact</li>
-    <li style="margin-bottom: 8px;">Hassle-free renewal process</li>
-</ul>
-
-<div class="button-container">
-    <a href="{{ site_url }}/policies/{{ policy.pk }}/renew/" class="button">Renew Now</a>
-</div>
-
-<p class="email-text">
-    <strong>What happens if I don't renew?</strong>
-</p>
-
-<p class="email-text">
-    If your policy expires without renewal, your coverage will end and you will not be protected against any claims arising after the expiry date. Any new policy taken after a gap may be subject to new underwriting requirements.
-</p>
-
-<div class="alert alert-info">
-    <strong>Tip:</strong> Set up auto-renewal to never worry about expiry dates again!
-</div>
-
-<p class="email-text">
-    If you have any questions about your renewal or would like to discuss your coverage options, our team is here to help.
-</p>
-
-<p class="email-text">
-    Best regards,<br>
-    <strong>The ifinsure Team</strong>
-</p>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#1c2420;font-weight:700;">Your policy ends soon</h1>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Your policy ends in <strong>{{ days_until_expiry }} days</strong>.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;"><tr><td bgcolor="#fdf5e4" style="padding:12px 16px;border-left:4px solid #8a5a00;font-size:14px;line-height:1.55;color:#1c2420;">Your cover ends on {{ policy.end_date|date:"F d, Y" }} unless the policy is renewed.</td></tr></table>
+<p style="margin:0 0 8px;font-size:13px;font-weight:700;color:#56615b;text-transform:uppercase;letter-spacing:.04em;">Policy</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;border-top:1px solid #dfe3e0;">
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Policy number</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ policy.policy_number }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Product</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ policy.product.name }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Coverage amount</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">KES {{ policy.coverage_amount|floatformat:0|intcomma }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">End date</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ policy.end_date|date:"F d, Y" }}</td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#56615b;width:40%;">Days remaining</td><td style="padding:10px 0;border-bottom:1px solid #dfe3e0;font-size:14px;color:#1c2420;font-weight:600;" align="right">{{ days_until_expiry }}</td></tr>
+</table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">After the end date your cover stops and claims for later events are not covered.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr><td bgcolor="#0f7a4f" style="border-radius:6px;"><a href="{{ site_url }}{% url 'policies:detail' policy.pk %}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">View policy</a></td></tr></table>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">To talk about renewal or your options, reply to this email.</p>
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#1c2420;">Regards,<br><strong>The ifinsure team</strong></p>
 {% endblock %}

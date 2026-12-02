@@ -16,26 +16,26 @@ class ClaimCreateForm(forms.ModelForm):
             'incident_description', 'claimed_amount'
         ]
         widgets = {
-            'policy': forms.Select(attrs={'class': 'form-select'}),
+            'policy': forms.Select(attrs={'class': 'c-select'}),
             'incident_date': forms.DateInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'type': 'date'
             }),
             'incident_time': forms.TimeInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'type': 'time'
             }),
             'incident_location': forms.TextInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Where did the incident occur?'
             }),
             'incident_description': forms.Textarea(attrs={
-                'class': 'form-input',
+                'class': 'c-textarea',
                 'rows': 4,
                 'placeholder': 'Describe what happened in detail...'
             }),
             'claimed_amount': forms.NumberInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Amount you are claiming',
                 'min': '1',
                 'step': '0.01'
@@ -82,20 +82,20 @@ class ClaimUpdateForm(forms.ModelForm):
         ]
         widgets = {
             'incident_date': forms.DateInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'type': 'date'
             }),
             'incident_time': forms.TimeInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'type': 'time'
             }),
-            'incident_location': forms.TextInput(attrs={'class': 'form-input'}),
+            'incident_location': forms.TextInput(attrs={'class': 'c-input'}),
             'incident_description': forms.Textarea(attrs={
-                'class': 'form-input',
+                'class': 'c-textarea',
                 'rows': 4
             }),
             'claimed_amount': forms.NumberInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'min': '1',
                 'step': '0.01'
             }),
@@ -111,14 +111,14 @@ class ClaimReviewForm(forms.Form):
     
     action = forms.ChoiceField(
         choices=ACTION_CHOICES,
-        widget=forms.RadioSelect(attrs={'class': 'form-radio'})
+        widget=forms.RadioSelect(attrs={'class': 'c-check__input'})
     )
     approved_amount = forms.DecimalField(
         required=False,
         max_digits=15,
         decimal_places=2,
         widget=forms.NumberInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Amount to approve',
             'min': '0.01',
             'step': '0.01'
@@ -127,7 +127,7 @@ class ClaimReviewForm(forms.Form):
     notes = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={
-            'class': 'form-input',
+            'class': 'c-textarea',
             'rows': 3,
             'placeholder': 'Review notes or rejection reason...'
         })
@@ -159,14 +159,14 @@ class ClaimDocumentForm(forms.ModelForm):
         model = ClaimDocument
         fields = ['document_type', 'title', 'file', 'description']
         widgets = {
-            'document_type': forms.Select(attrs={'class': 'form-select'}),
+            'document_type': forms.Select(attrs={'class': 'c-select'}),
             'title': forms.TextInput(attrs={
-                'class': 'form-input',
+                'class': 'c-input',
                 'placeholder': 'Document title'
             }),
-            'file': forms.FileInput(attrs={'class': 'form-input'}),
+            'file': forms.FileInput(attrs={'class': 'c-input'}),
             'description': forms.Textarea(attrs={
-                'class': 'form-input',
+                'class': 'c-textarea',
                 'rows': 2,
                 'placeholder': 'Optional description...'
             }),
@@ -181,11 +181,11 @@ class ClaimNoteForm(forms.ModelForm):
         fields = ['content', 'is_internal']
         widgets = {
             'content': forms.Textarea(attrs={
-                'class': 'form-input',
+                'class': 'c-textarea',
                 'rows': 3,
                 'placeholder': 'Add a note...'
             }),
-            'is_internal': forms.CheckboxInput(attrs={'class': 'form-checkbox'}),
+            'is_internal': forms.CheckboxInput(attrs={'class': 'c-check__input'}),
         }
 
 
@@ -197,17 +197,17 @@ class ClaimFilterForm(forms.Form):
     status = forms.ChoiceField(
         choices=STATUS_CHOICES,
         required=False,
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.Select(attrs={'class': 'c-select'})
     )
     priority = forms.ChoiceField(
         choices=PRIORITY_CHOICES,
         required=False,
-        widget=forms.Select(attrs={'class': 'form-select'})
+        widget=forms.Select(attrs={'class': 'c-select'})
     )
     search = forms.CharField(
         required=False,
         widget=forms.TextInput(attrs={
-            'class': 'form-input',
+            'class': 'c-input',
             'placeholder': 'Search by claim number or policy...'
         })
     )

@@ -1,0 +1,248 @@
+/* Touch: mobile-first patterns and the two feels.
+   c-appbar     > __title (compact title that appears on scroll) + __action
+   c-largetitle  a big page title that hands over to the app bar as you scroll
+   c-group      > __title + __list > __row (> __icon[--accent|--ok|--warn|--bad|--info],
+                  __text > __label + __sub, __value, __chevron) + __note
+                  grouped, inset lists with separators that start after the icon
+   c-tabbar     > __item[aria-current] > __icon + __label   bottom navigation
+   c-fab        --extended (> __label)                     the one floating action
+   c-dialog--sheet > __grabber, data-detent="medium|large" a resting bottom sheet
+   c-ripple     > __wave (added by ui.js)                  press feedback in the tonal feel
+   Feels        data-feel="glass" | "tonal" on <html> or a subtree (themes.css).
+   Rules        One primary floating action. Bottom navigation holds 3 to 5
+                destinations, each with icon AND label. Sheets always have a
+                visible way to close and work with Escape. Targets 44-48 px.   */
+@layer components {
+  /* ---- App bar with a collapsing large title ---- */
+  .c-appbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sticky);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 3rem;
+    padding: env(safe-area-inset-top) var(--space-gutter) 0;
+    background-color: var(--material-regular, var(--color-bg-canvas));
+    backdrop-filter: blur(var(--material-blur, 0px)) saturate(1.6);
+    border-block-end: var(--border-width) solid transparent;
+  }
+  .c-appbar__lead { justify-self: start; display: flex; gap: var(--space-1); }
+  .c-appbar__title { font-size: var(--text-base); font-weight: var(--weight-semibold); opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+  .c-appbar__trail { justify-self: end; display: flex; gap: var(--space-1); }
+  .c-largetitle { padding: var(--space-1) var(--space-gutter) var(--space-3); font-size: var(--text-4xl); font-weight: var(--weight-bold); letter-spacing: -0.025em; line-height: var(--leading-tight); transform-origin: left center; }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .c-largetitle { animation: c-largetitle-out linear both; animation-timeline: scroll(root); animation-range: 0 5rem; }
+      .c-appbar__title { animation: c-appbar-title-in linear both; animation-timeline: scroll(root); animation-range: 3rem 5rem; }
+      .c-appbar { animation: c-appbar-edge linear both; animation-timeline: scroll(root); animation-range: 3rem 5rem; }
+    }
+  }
+  @keyframes c-largetitle-out { to { opacity: 0; scale: 0.92; translate: 0 -0.5rem; } }
+  @keyframes c-appbar-title-in { to { opacity: 1; } }
+  @keyframes c-appbar-edge { to { border-block-end-color: var(--color-border-default); } }
+
+  /* ---- Grouped inset list ---- */
+  .c-group { --group-icon: 1.875rem; display: flex; flex-direction: column; gap: var(--space-1-5); }
+  .c-group__title { padding-inline: var(--space-4); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-fg-muted); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+  .c-group__list { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-lg); background-color: var(--color-bg-surface); overflow: hidden; border: var(--border-width) solid var(--color-border-default); }
+  .c-group__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: max(2.75rem, var(--density-control));
+    padding: var(--space-2) var(--space-4);
+    color: var(--color-fg-default);
+    text-decoration: none;
+    background-color: transparent;
+    inline-size: 100%;
+    text-align: start;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  .c-group__row:focus-visible { outline-offset: -2px; }
+  /* the separator starts after the icon, so rows read as one group */
+  .c-group__list > li + li > .c-group__row::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: calc(var(--space-4) + var(--group-icon) + var(--space-3)) 0;
+    border-block-start: var(--border-width) solid var(--color-border-default);
+  }
+  .c-group__list--plain { --group-icon: calc(-1 * var(--space-3)); }
+  .c-group__icon {
+    --icon-bg: var(--color-bg-selected);
+    --icon-fg: var(--color-fg-accent);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--group-icon);
+    block-size: var(--group-icon);
+    border-radius: var(--radius-sm);
+    background-color: var(--icon-bg);
+    color: var(--icon-fg);
+  }
+  .c-group__icon > svg { inline-size: 1.05rem; block-size: 1.05rem; }
+  .c-group__icon--ok { --icon-bg: var(--color-bg-ok); --icon-fg: var(--color-fg-ok); }
+  .c-group__icon--warn { --icon-bg: var(--color-bg-warn); --icon-fg: var(--color-fg-warn); }
+  .c-group__icon--bad { --icon-bg: var(--color-bg-bad); --icon-fg: var(--color-fg-bad); }
+  .c-group__icon--info { --icon-bg: var(--color-bg-info); --icon-fg: var(--color-fg-info); }
+  .c-group__text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+  .c-group__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-group__sub { font-size: var(--text-sm); color: var(--color-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-group__value { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .c-group__chevron { inline-size: 0.9rem; block-size: 0.9rem; color: var(--color-fg-faint); flex-shrink: 0; }
+  .c-group__chevron:dir(rtl) { scale: -1 1; }
+  .c-group__note { padding-inline: var(--space-4); font-size: var(--text-sm); color: var(--color-fg-muted); }
+  a.c-group__row:hover, button.c-group__row:hover, label.c-group__row:hover { background-color: var(--color-bg-hover); }
+  label.c-group__row { cursor: pointer; }
+
+  /* ---- Bottom tab bar ---- */
+  .c-tabbar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: var(--z-sticky);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
+    border-block-start: var(--border-width) solid var(--color-border-default);
+    background-color: var(--material-regular, var(--color-bg-surface));
+    backdrop-filter: blur(var(--material-blur, 0px)) saturate(1.6);
+  }
+  .c-tabbar__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-block-size: 3rem;
+    padding-block: var(--space-1);
+    color: var(--color-fg-muted);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+  .c-tabbar__icon { position: relative; display: grid; place-items: center; inline-size: 3.5rem; block-size: 1.75rem; border-radius: var(--radius-round); transition: background-color var(--duration-base) var(--ease-standard); }
+  .c-tabbar__icon > svg { inline-size: 1.35rem; block-size: 1.35rem; }
+  .c-tabbar__item[aria-current="page"] { color: var(--color-fg-accent); }
+  [data-feel="tonal"] .c-tabbar__item[aria-current="page"] { color: var(--color-fg-default); }
+  [data-feel="tonal"] .c-tabbar__item[aria-current="page"] .c-tabbar__icon { background-color: var(--color-bg-selected); color: var(--color-fg-accent); }
+  .c-tabbar--column { max-inline-size: var(--size-column); margin-inline: auto; border-inline: var(--border-width) solid var(--color-border-default); }
+  .c-tabbar-spacer { block-size: calc(4rem + env(safe-area-inset-bottom)); }
+
+  /* ---- Floating action ---- */
+  .c-fab {
+    position: fixed;
+    inset-inline-end: var(--space-4);
+    inset-block-end: calc(4.75rem + env(safe-area-inset-bottom));
+    z-index: var(--z-sticky);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-inline-size: 3.5rem;
+    block-size: 3.5rem;
+    padding-inline: var(--space-4);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-accent);
+    color: var(--color-fg-on-accent);
+    font-weight: var(--weight-semibold);
+    box-shadow: var(--shadow-overlay);
+  }
+  .c-fab > svg { inline-size: 1.4rem; block-size: 1.4rem; }
+  .c-fab:hover { background-color: var(--color-bg-accent-hover); }
+  .c-fab--column { inset-inline-end: max(var(--space-4), calc(50vw - var(--size-column) / 2 + var(--space-4))); }
+  .c-fab__label { white-space: nowrap; }
+  [data-feel="tonal"] .c-fab { background-color: var(--color-bg-selected); color: var(--color-fg-accent); border-color: var(--color-border-default); }
+
+  /* ---- Resting bottom sheet (a <dialog>) ---- */
+  .c-dialog--sheet {
+    --sheet-h: 52dvh;
+    inline-size: min(40rem, 100%);
+    max-inline-size: 100%;
+    block-size: var(--sheet-h);
+    max-block-size: 94dvh;
+    margin: auto auto 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-block-end: 0;
+    padding-block-end: env(safe-area-inset-bottom);
+    transition: block-size var(--duration-slow) var(--ease-spring);
+  }
+  .c-dialog--sheet[data-detent="large"] { --sheet-h: 92dvh; }
+  .c-dialog--sheet[open] { animation: c-sheet-in var(--duration-slow) var(--ease-enter); }
+  .c-dialog--sheet.is-dragging { transition: none; }
+  .c-dialog__grabber { display: grid; place-items: center; block-size: 1.5rem; inline-size: 100%; cursor: grab; touch-action: none; }
+  .c-dialog__grabber::before { content: ""; inline-size: 2.25rem; block-size: 0.3rem; border-radius: var(--radius-round); background-color: var(--color-border-strong); }
+  .c-dialog__grabber:focus-visible { outline-offset: -4px; }
+
+  /* ---- Ripple (tonal feel; ui.js adds the wave) ---- */
+  .c-ripple__wave {
+    position: absolute;
+    inset-block-start: var(--ry);
+    inset-inline-start: var(--rx);
+    inline-size: var(--rs);
+    block-size: var(--rs);
+    margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
+    border-radius: var(--radius-round);
+    background-color: currentColor;
+    opacity: 0.16;
+    pointer-events: none;
+    animation: c-ripple var(--duration-slower) var(--ease-standard) forwards;
+  }
+  .c-ripple__wave:dir(rtl) { margin: calc(var(--rs) / -2) calc(var(--rs) / -2) 0 0; }
+  @keyframes c-ripple { from { scale: 0; } 60% { opacity: 0.14; } to { scale: 1; opacity: 0; } }
+
+  /* ---- Feel: state layers (tonal) and quiet press (glass) ---- */
+  [data-feel="tonal"] :is(.c-button, .c-chip, .c-group__row, .c-tabbar__item, .c-sidebar__item, .c-menu__item) { position: relative; overflow: hidden; isolation: isolate; }
+  [data-feel="tonal"] .c-fab { overflow: hidden; isolation: isolate; }   /* stays fixed; still clips its ripple */
+  [data-feel="tonal"] :is(.c-button, .c-chip, .c-group__row, .c-tabbar__item, .c-fab, .c-sidebar__item, .c-menu__item):hover { filter: brightness(0.96); }
+  [data-feel="tonal"] :is(.c-button, .c-chip, .c-group__row, .c-tabbar__item, .c-fab, .c-sidebar__item, .c-menu__item):active { filter: brightness(0.9); }
+  [data-feel="tonal"] :is(.c-button, .c-chip, .c-segmented, .c-segmented__label, .c-search) { border-radius: var(--radius-control, var(--radius-sm)); }
+  [data-feel="tonal"] .c-button:active { transform: none; }
+  [data-feel="glass"] :is(.c-button, .c-group__row, .c-tabbar__item, .c-fab, .c-chip):active { opacity: var(--press-dim); scale: var(--press-scale); transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+  [data-feel="glass"] :is(.c-site-header, .c-appbar, .c-tabbar) { background-color: var(--material-regular); backdrop-filter: blur(var(--material-blur)) saturate(1.8); }
+  [data-feel="glass"] .c-group__list { border-color: transparent; }
+  @supports (corner-shape: squircle) {
+    [data-feel="glass"] :is(.c-card, .c-panel, .c-dialog, .c-fab, .c-group__list, .c-group__icon, .c-button) { corner-shape: squircle; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :is(.c-appbar, .c-tabbar) { backdrop-filter: none; background-color: var(--color-bg-surface); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c-ripple__wave { display: none; }
+    [data-feel="glass"] :is(.c-button, .c-group__row, .c-tabbar__item, .c-fab, .c-chip):active { scale: 1; }
+  }
+  @media (forced-colors: active) {
+    .c-tabbar__item[aria-current="page"] { outline: 2px solid Highlight; }
+    .c-fab { border-color: ButtonText; }
+  }
+}
+
+@layer components {
+  /* A hero that stays a rounded card on phones (inside app columns). */
+  @media (max-width: 47.99rem) {
+    .c-hero.c-hero--card { margin-inline: 0; padding-inline: var(--density-gap); border: var(--border-width) solid var(--color-border-default); border-radius: var(--radius-lg); }
+  }
+  .c-hero--card { border-radius: var(--radius-lg); }
+
+  /* Seed swatch: a round colour well with a visible edge. */
+  .c-seed {
+    inline-size: 2rem;
+    block-size: 2rem;
+    flex-shrink: 0;
+    padding: 0;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-round);
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .c-seed::-webkit-color-swatch-wrapper { padding: 0; }
+  .c-seed::-webkit-color-swatch { border: 0; border-radius: var(--radius-round); }
+  .c-seed::-moz-color-swatch { border: 0; border-radius: var(--radius-round); }
+}

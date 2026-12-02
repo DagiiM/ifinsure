@@ -39,8 +39,7 @@ class WalletDashboardView(LoginRequiredMixin, BaseTemplateView):
         # Pending deposits
         context['pending_deposits'] = payment_service.get_user_payments(
             status='pending', # Or include others if needed
-            limit=5
-        ).filter(purpose='wallet_deposit')
+        ).filter(purpose='wallet_deposit')[:5]
         
         # Stats
         context.update(wallet_service.get_wallet_statistics(wallet))

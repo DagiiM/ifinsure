@@ -1,0 +1,13 @@
+<svg class="c-illo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+  <!-- Empty: an open tray, nothing inside yet. -->
+  <ellipse class="c-illo__ground" cx="80" cy="102" rx="58" ry="8"/>
+  <path class="c-illo__shade" d="M30 62h100l-8 34H38z"/>
+  <path class="c-illo__line" d="M30 62h100l-8 34H38z"/>
+  <path class="c-illo__paper" d="M44 62 52 28h56l8 34"/>
+  <path class="c-illo__line" d="M44 62 52 28h56l8 34"/>
+  <path class="c-illo__line" d="M30 62h28c2 8 8 12 22 12s20-4 22-12h28"/>
+  <path class="c-illo__faint" d="M62 40h36M66 50h28"/>
+  <path class="c-illo__accent" d="M122 16v10M117 21h10"/>
+  <circle class="c-illo__dot" cx="38" cy="22" r="2.5"/>
+  <circle class="c-illo__dot" cx="134" cy="44" r="1.8"/>
+</svg>
