@@ -35,7 +35,7 @@ def process_one():
     if allowed:
         try:
             # SMTP acceptance is not proof of receipt. No retries after ambiguous failure.
-            state = "sent" if DeliveryService().deliver(note, "email") else "uncertain"
+            state = "sent" if DeliveryService().deliver(note, "email", use_notify=False) else "uncertain"
         except Exception:
             state = "uncertain"
     with transaction.atomic():

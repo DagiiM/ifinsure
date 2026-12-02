@@ -243,7 +243,11 @@ class NotificationService:
     
     def _queue_delivery(self, notification, channel):
         """Persist intent in the same transaction as the notification."""
-        if channel == "email":
+        from .notify_outbox_service import NotifyOutboxService
+        if channel in ("email", "sms") and NotifyOutboxService.enabled():
+            from .delivery_service import DeliveryService
+            DeliveryService().deliver(notification, channel)
+        elif channel == "email":
             from .outbox_service import enqueue
             enqueue(notification)
         else:

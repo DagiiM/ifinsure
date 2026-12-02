@@ -64,7 +64,11 @@ class ClaimService(BaseService):
         if policy.customer != claimant:
             raise ValueError('You can only claim against your own policies')
         
-        if claimed_amount is None or Decimal(str(claimed_amount)) <= 0:
+        try:
+            claimed = Decimal(str(claimed_amount)) if claimed_amount is not None else None
+        except ArithmeticError:
+            claimed = None
+        if claimed is None or not claimed.is_finite() or claimed <= 0:
             raise ValueError('Claimed amount must be positive')
         
         self._validate_incident(policy, claimant, incident_date, claimed_amount)
@@ -144,6 +148,10 @@ class ClaimService(BaseService):
         if claim.status not in ['submitted', 'under_review', 'investigating']:
             raise ValueError('Claim cannot be approved in current status')
         
+        try:
+            approved_amount = Decimal(str(approved_amount))
+        except ArithmeticError:
+            raise ValueError('Approved amount must be a number')
         if not approved_amount.is_finite() or approved_amount <= 0:
             raise ValueError('Approved amount must be positive')
         
@@ -181,7 +189,7 @@ class ClaimService(BaseService):
         if claim.status not in ['submitted', 'under_review', 'investigating']:
             raise ValueError('Claim cannot be rejected in current status')
         
-        if not reason:
+        if not (reason or '').strip():
             raise ValueError('Rejection reason is required')
         
         old_status = claim.status

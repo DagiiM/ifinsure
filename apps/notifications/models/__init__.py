@@ -3,6 +3,6 @@ Notification models.
 """
 from .notification import Notification
 from .preferences import NotificationPreference
-from .outbox import DeliveryJob
+from .outbox import DeliveryJob, NotifyOutbox
 
-__all__ = ['Notification', 'NotificationPreference', 'DeliveryJob']
+__all__ = ['Notification', 'NotificationPreference', 'DeliveryJob', 'NotifyOutbox']

@@ -10,18 +10,27 @@ from django.utils import timezone
 logger = logging.getLogger(__name__)
 
 
+class DeliveryNotConfigured(Exception):
+    """A channel has no provider behind it, so nothing was sent."""
+
+
 class DeliveryService:
     """
     Service for delivering notifications through various channels.
     
     Supports:
-    - Email
-    - SMS (placeholder)
-    - Push notifications (placeholder)
+    - Email: through Notify when NOTIFY_ENABLED, otherwise Django's mail backend
+    - SMS: through Notify only; with Notify off it fails honestly instead of
+      pretending to deliver
+    - Push notifications: no provider; fails honestly
     - In-app (handled separately)
+
+    With Notify on, email and SMS go to a durable outbox and the notification stays
+    "pending" until Notify reports on it (see NotifyOutboxService). Accepted is not
+    delivered.
     """
     
-    def deliver(self, notification, channel):
+    def deliver(self, notification, channel, *, use_notify=True):
         """
         Deliver notification through specified channel.
         
@@ -29,6 +38,11 @@ class DeliveryService:
             notification: Notification instance
             channel: Delivery channel ('email', 'sms', 'push')
         """
+        if use_notify and channel in ('email', 'sms'):
+            from .notify_outbox_service import NotifyOutboxService
+            if NotifyOutboxService.enabled():
+                return self._queue_with_notify(notification, channel)
+
         delivery_methods = {
             'email': self._send_email,
             'sms': self._send_sms,
@@ -53,13 +67,51 @@ class DeliveryService:
             notification.save(update_fields=['delivery_status', 'delivered_at'])
             return success
             
-        except Exception as e:
+        except DeliveryNotConfigured as exc:
+            notification.delivery_status = 'failed'
+            notification.delivery_error = str(exc)
+            notification.save(update_fields=['delivery_status', 'delivery_error'])
+            return False
+        except Exception:
             logger.error("Delivery failed for notification %s", notification.id)
             notification.delivery_status = 'failed'
             notification.delivery_error = 'Delivery outcome requires review'
             notification.save(update_fields=['delivery_status', 'delivery_error'])
             return False
     
+    def _queue_with_notify(self, notification, channel):
+        """Hand the message to the Notify outbox. Returns True when it was queued."""
+        from ..notify.contract import ValidationError
+        from .notify_outbox_service import NotifyOutboxService
+
+        recipient = notification.recipient
+        if channel == 'email':
+            address, subject, body = recipient.email, notification.title, notification.message
+            missing = 'No email address on file for this user.'
+        else:
+            address, subject = getattr(recipient, 'phone', ''), None
+            body = f"{notification.title}\n{notification.message}"
+            missing = 'No phone number on file for this user.'
+        if not address:
+            notification.delivery_status = 'failed'
+            notification.delivery_error = missing
+            notification.save(update_fields=['delivery_status', 'delivery_error'])
+            return False
+        try:
+            row = NotifyOutboxService().enqueue(
+                event_kind='notification', event_id=notification.pk, channel=channel,
+                to=address, subject=subject, body=body, notification=notification,
+            )
+        except ValidationError as exc:
+            notification.delivery_status = 'failed'
+            notification.delivery_error = str(exc)[:500]
+            notification.save(update_fields=['delivery_status', 'delivery_error'])
+            return False
+        # Enqueue can reject invalid content immediately or return an existing row.
+        # Do not overwrite an already-reported delivery outcome with pending.
+        NotifyOutboxService._sync_notification(row)
+        return row.status != row.STATUS_REJECTED
+
     def _send_email(self, notification):
         """Send notification via email."""
         recipient = notification.recipient
@@ -105,56 +157,20 @@ class DeliveryService:
             
             return accepted == 1
             
-        except Exception as e:
+        except Exception:
             logger.error("Email send failed for notification %s", notification.id)
             raise
     
     def _send_sms(self, notification):
-        """
-        Send notification via SMS.
-        
-        This is a placeholder - implement with your SMS provider.
-        """
-        recipient = notification.recipient
-        
-        # Get phone number
-        phone = getattr(recipient, 'phone', None)
-        if not phone:
-            logger.warning(f"No phone number for user {recipient.id}")
-            return False
-        
-        # Placeholder for SMS implementation
-        # Example with Twilio:
-        # from twilio.rest import Client
-        # client = Client(settings.TWILIO_SID, settings.TWILIO_TOKEN)
-        # message = client.messages.create(
-        #     body=notification.message,
-        #     from_=settings.TWILIO_PHONE,
-        #     to=phone
-        # )
-        
-        return False
-    
+        """No SMS provider is wired in apart from Notify, so say so rather than pretend."""
+        raise DeliveryNotConfigured(
+            'SMS needs a provider. Enable Notify (NOTIFY_ENABLED) to send SMS; nothing was sent.'
+        )
+
     def _send_push(self, notification):
-        """
-        Send push notification.
-        
-        This is a placeholder - implement with your push provider.
-        """
-        # Placeholder for push notification implementation
-        # Example with Firebase:
-        # from firebase_admin import messaging
-        # message = messaging.Message(
-        #     notification=messaging.Notification(
-        #         title=notification.title,
-        #         body=notification.message,
-        #     ),
-        #     token=recipient.push_token,
-        # )
-        # messaging.send(message)
-        
-        return False
-    
+        """No push provider is configured; nothing was sent."""
+        raise DeliveryNotConfigured('No push provider is configured; nothing was sent.')
+
     def _mark_delivered(self, notification):
         """Mark in-app notification as delivered."""
         # In-app notifications are considered delivered immediately

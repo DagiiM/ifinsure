@@ -1,9 +1,9 @@
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.test import TransactionTestCase, skipUnlessDBFeature
+from django.test import TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.utils import timezone
-from apps.notifications.models import DeliveryJob, Notification, NotificationPreference
+from apps.notifications.models import DeliveryJob, Notification, NotificationPreference, NotifyOutbox
 from apps.notifications.services import NotificationService
 from apps.notifications.services.outbox_service import process_one
 
@@ -44,3 +44,21 @@ class OutboxTests(TransactionTestCase):
             self.assertFalse(process_one())
             send.assert_not_called()
         self.assertEqual(DeliveryJob.objects.get(notification=note).state,"uncertain")
+
+    @override_settings(NOTIFY_ENABLED=True)
+    def test_notify_intent_does_not_enqueue_legacy_smtp_job(self):
+        note = self.create()
+        self.assertFalse(DeliveryJob.objects.filter(notification=note).exists())
+        self.assertTrue(NotifyOutbox.objects.filter(notification=note).exists())
+
+    @skipUnlessDBFeature("has_select_for_update_skip_locked")
+    def test_existing_smtp_job_keeps_its_transport_after_notify_is_enabled(self):
+        note = self.create()
+        with override_settings(NOTIFY_ENABLED=True), patch(
+            "apps.notifications.services.delivery_service.send_mail", return_value=1
+        ) as send:
+            self.assertTrue(process_one())
+            send.assert_called_once()
+        self.assertFalse(NotifyOutbox.objects.filter(notification=note).exists())
+        note.refresh_from_db()
+        self.assertEqual(note.delivery_status, "sent")

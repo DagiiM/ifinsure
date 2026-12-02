@@ -1,0 +1,2860 @@
+{
+ "$comment": "Golden vectors for notify/1. Every implementation (notify-core, notify-plugin) must give the same valid/invalid answer for every entry. {\"$repeat\":[s,n]} expands to s repeated n times. Parsing failure counts as invalid. 'fingerprint' is SHA-256 of the canonical serialization.",
+ "contract": "notify/1",
+ "vocabulary": {
+  "channels": [
+   "email",
+   "sms",
+   "whatsapp",
+   "in_app"
+  ],
+  "outcomes": [
+   "sent",
+   "delivered",
+   "retryable",
+   "failed",
+   "unknown"
+  ],
+  "outcome_status": {
+   "sent": "sent",
+   "delivered": "delivered",
+   "retryable": "retry_wait",
+   "failed": "failed",
+   "unknown": "unknown"
+  }
+ },
+ "identifier": [
+  {
+   "value": "ntf_abc-123",
+   "limit": 100,
+   "valid": true
+  },
+  {
+   "value": "",
+   "limit": 100,
+   "valid": false
+  },
+  {
+   "value": "a b",
+   "limit": 100,
+   "valid": false
+  },
+  {
+   "value": "x/../y",
+   "limit": 100,
+   "valid": false
+  },
+  {
+   "value": {
+    "$repeat": [
+     "a",
+     100
+    ]
+   },
+   "limit": 100,
+   "valid": true
+  },
+  {
+   "value": {
+    "$repeat": [
+     "a",
+     101
+    ]
+   },
+   "limit": 100,
+   "valid": false
+  },
+  {
+   "value": "\u00e9",
+   "limit": 100,
+   "valid": false
+  },
+  {
+   "value": "x\r\ny",
+   "limit": 100,
+   "valid": false
+  },
+  {
+   "value": "UPPER_lower-09",
+   "limit": 100,
+   "valid": true
+  }
+ ],
+ "endpoint": [
+  {
+   "value": "https://notify.example.com",
+   "valid": true
+  },
+  {
+   "value": "https://notify.example.com/",
+   "valid": true
+  },
+  {
+   "value": "http://127.0.0.1:7700",
+   "valid": true
+  },
+  {
+   "value": "http://localhost:7700",
+   "valid": true
+  },
+  {
+   "value": "http://[::1]:7700",
+   "valid": true
+  },
+  {
+   "value": "http://example.com",
+   "valid": false
+  },
+  {
+   "value": "https://u:p@example.com",
+   "valid": false
+  },
+  {
+   "value": "https://example.com/path",
+   "valid": false
+  },
+  {
+   "value": "https://example.com/?x=1",
+   "valid": false
+  },
+  {
+   "value": "https://example.com/#f",
+   "valid": false
+  },
+  {
+   "value": "ftp://127.0.0.1",
+   "valid": false
+  },
+  {
+   "value": "not a url",
+   "valid": false
+  }
+ ],
+ "notification": [
+  {
+   "name": "email ok",
+   "value": {
+    "channel": "email",
+    "to": "a@example.com",
+    "subject": "Receipt",
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "3d27da18439c69462ede51c62cf6112f043c95b0cc148612ac4bacca6a920ebb"
+  },
+  {
+   "name": "email missing subject",
+   "value": {
+    "channel": "email",
+    "to": "a@example.com",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "email blank subject",
+   "value": {
+    "channel": "email",
+    "to": "a@example.com",
+    "subject": "   ",
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "email header injection",
+   "value": {
+    "channel": "email",
+    "to": "a\r\nBcc:x@example.com",
+    "subject": "Receipt",
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "email domain without dot",
+   "value": {
+    "channel": "email",
+    "to": "a@example",
+    "subject": "Receipt",
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "email two at signs",
+   "value": {
+    "channel": "email",
+    "to": "a@b@example.com",
+    "subject": "Receipt",
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "email leading space",
+   "value": {
+    "channel": "email",
+    "to": " a@example.com",
+    "subject": "Receipt",
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "email empty domain label",
+   "value": {
+    "channel": "email",
+    "to": "a@example..com",
+    "subject": "Receipt",
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "email empty local part",
+   "value": {
+    "channel": "email",
+    "to": "@example.com",
+    "subject": "Receipt",
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "sms ok",
+   "value": {
+    "channel": "sms",
+    "to": "+254712345678",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "e2ae6da316d437021e013af4768129859e23006b8f9b20234457a7092d24c15d"
+  },
+  {
+   "name": "sms without plus",
+   "value": {
+    "channel": "sms",
+    "to": "0712345678",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "sms zero after plus",
+   "value": {
+    "channel": "sms",
+    "to": "+0712345678",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "sms 7 digits",
+   "value": {
+    "channel": "sms",
+    "to": "+1234567",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "sms 8 digits",
+   "value": {
+    "channel": "sms",
+    "to": "+12345678",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "4d96fa1f8811db58b4837673d7040e6ff9ff724a495f66379b8387f1576a245f"
+  },
+  {
+   "name": "sms 15 digits",
+   "value": {
+    "channel": "sms",
+    "to": "+123456789012345",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "394f82c302a7f6a4e562d0213e0e2d9834061b3a8938e40488a1468b19f28be6"
+  },
+  {
+   "name": "sms 16 digits",
+   "value": {
+    "channel": "sms",
+    "to": "+1234567890123456",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "sms letter in number",
+   "value": {
+    "channel": "sms",
+    "to": "+25471234567a",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "whatsapp ok",
+   "value": {
+    "channel": "whatsapp",
+    "to": "+254712345678",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "9dc104188b9a8aa7f398f1bd139891d8686e4f0a513f39a5f7a0231f227042b1"
+  },
+  {
+   "name": "whatsapp bad number",
+   "value": {
+    "channel": "whatsapp",
+    "to": "254712345678",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "in_app ok",
+   "value": {
+    "channel": "in_app",
+    "to": "user_amina",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "4d459a88a3d561e0c605471af07780f237b650e2626c698e890ad4beb120da1c"
+  },
+  {
+   "name": "in_app with subject",
+   "value": {
+    "channel": "in_app",
+    "to": "user_amina",
+    "subject": "Rent due",
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "c644e5b84abf1f9adf8891de9a3fca72b888198b6ade98b71fd24a586f3d5afb"
+  },
+  {
+   "name": "in_app recipient with inner space",
+   "value": {
+    "channel": "in_app",
+    "to": "a b",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "6c8a1b722d2639bf6fd1e9935d28b976ea4c070ac2ec3cdd15ca643c0a55a18b"
+  },
+  {
+   "name": "in_app recipient with tab",
+   "value": {
+    "channel": "in_app",
+    "to": "a\tb",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "in_app recipient trailing space",
+   "value": {
+    "channel": "in_app",
+    "to": "user ",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "in_app recipient 254 bytes",
+   "value": {
+    "channel": "in_app",
+    "to": {
+     "$repeat": [
+      "u",
+      254
+     ]
+    },
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "5057924a763a4b060fcb18db96691148a1beee0732833d913a07bb6bf7ff81e5"
+  },
+  {
+   "name": "in_app recipient 255 bytes",
+   "value": {
+    "channel": "in_app",
+    "to": {
+     "$repeat": [
+      "u",
+      255
+     ]
+    },
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "empty recipient",
+   "value": {
+    "channel": "in_app",
+    "to": "",
+    "subject": null,
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "body whitespace only",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": null,
+    "body": " \n\t"
+   },
+   "valid": false
+  },
+  {
+   "name": "body with NUL",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": null,
+    "body": "NUL\u0000text"
+   },
+   "valid": false
+  },
+  {
+   "name": "body 32768 bytes",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": null,
+    "body": {
+     "$repeat": [
+      "x",
+      32768
+     ]
+    }
+   },
+   "valid": true,
+   "fingerprint": "4be968b3e6d7b822a2ec3bf3680b523e559485403c2bccd333a02f0af6715a8a"
+  },
+  {
+   "name": "body 32769 bytes",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": null,
+    "body": {
+     "$repeat": [
+      "x",
+      32769
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "subject 200 bytes",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": {
+     "$repeat": [
+      "s",
+      200
+     ]
+    },
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "69bae586dbde3033aa170c3794b2f0b02be40270cdd68b62f2cfa8527bba4c74"
+  },
+  {
+   "name": "subject 201 bytes",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": {
+     "$repeat": [
+      "s",
+      201
+     ]
+    },
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "subject with control character",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": "Hi\u0001there",
+    "body": "Hello"
+   },
+   "valid": false
+  },
+  {
+   "name": "escaped body 10600 control chars",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": null,
+    "body": {
+     "$repeat": [
+      "\u0001",
+      10600
+     ]
+    }
+   },
+   "valid": true,
+   "fingerprint": "6fd4623a94a8236f3efaf30ea25f931a183efef34ee8b00d3cda86b97e738635"
+  },
+  {
+   "name": "escaped body 11000 control chars",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": null,
+    "body": {
+     "$repeat": [
+      "\u0001",
+      11000
+     ]
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "multibyte body",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": null,
+    "body": "h\u00e9llo \u2713"
+   },
+   "valid": true,
+   "fingerprint": "483a132dc80fa7fc74b26027a42d1fd89795d1e00b305fc6a9b15913c3d21583"
+  },
+  {
+   "name": "subject 66 three-byte chars (198 bytes)",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": {
+     "$repeat": [
+      "\u2713",
+      66
+     ]
+    },
+    "body": "Hello"
+   },
+   "valid": true,
+   "fingerprint": "727a873fdc0e724f2d4c83a52a89d54618ef736053e16676f4b3e8fc3b0ea38a"
+  },
+  {
+   "name": "subject 100 three-byte chars (300 bytes)",
+   "value": {
+    "channel": "in_app",
+    "to": "u",
+    "subject": {
+     "$repeat": [
+      "\u2713",
+      100
+     ]
+    },
+    "body": "Hello"
+   },
+   "valid": false
+  }
+ ],
+ "delivery": [
+  {
+   "name": "email delivery",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": true,
+   "fingerprint": "3a7568b90ce3cdf79c8af7804cf8cc4520a8af8eca97263b7a8ac9d3ac96e510"
+  },
+  {
+   "name": "sms delivery",
+   "channel": "sms",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "sms",
+     "to": "+254712345678",
+     "subject": null,
+     "body": "Hello"
+    }
+   },
+   "valid": true,
+   "fingerprint": "4340855caf2b629b5ddc551f9cd0cb06a18cee3f87cda39bdb14e63762aa6887"
+  },
+  {
+   "name": "wrong contract",
+   "channel": "email",
+   "value": {
+    "contract": "notify/999",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "channel not served",
+   "channel": "sms",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "id with slash",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "x/../y",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "id empty",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "id 100 chars",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": {
+     "$repeat": [
+      "i",
+      100
+     ]
+    },
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": true,
+   "fingerprint": "72a4e424fe63779f3ed44df67de90047c40460d2af8991b155c1e6f79a7c3f3d"
+  },
+  {
+   "name": "id 101 chars",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": {
+     "$repeat": [
+      "i",
+      101
+     ]
+    },
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "tenant with CRLF",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "x\r\ny",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "tenant 200 chars",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": {
+     "$repeat": [
+      "t",
+      200
+     ]
+    },
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": true,
+   "fingerprint": "fe2b010d08ea66736eedae1791d3ca73a59effffe319a08fdf8deacf74580f55"
+  },
+  {
+   "name": "tenant 201 chars",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": {
+     "$repeat": [
+      "t",
+      201
+     ]
+    },
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "unknown top-level field",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    },
+    "unexpected": "field"
+   },
+   "valid": false
+  },
+  {
+   "name": "unknown notification field",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello",
+     "unexpected": true
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "invalid notification inside",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": null,
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "sandbox as string",
+   "channel": "email",
+   "value": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": "false",
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "valid": false
+  }
+ ],
+ "receipt": [
+  {
+   "name": "matching receipt",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": true
+  },
+  {
+   "name": "null provider_id",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": null,
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": true
+  },
+  {
+   "name": "delivery id differs",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_2",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": false
+  },
+  {
+   "name": "sandbox differs",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": false,
+    "code": "sandbox_simulated"
+   },
+   "valid": false
+  },
+  {
+   "name": "wrong contract",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/2",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": false
+  },
+  {
+   "name": "empty provider",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": false
+  },
+  {
+   "name": "provider 100 chars",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": {
+     "$repeat": [
+      "p",
+      100
+     ]
+    },
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": true
+  },
+  {
+   "name": "provider 101 chars",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": {
+     "$repeat": [
+      "p",
+      101
+     ]
+    },
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": false
+  },
+  {
+   "name": "empty code",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": ""
+   },
+   "valid": false
+  },
+  {
+   "name": "provider_id 200 chars",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": {
+     "$repeat": [
+      "p",
+      200
+     ]
+    },
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": true
+  },
+  {
+   "name": "provider_id 201 chars",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": {
+     "$repeat": [
+      "p",
+      201
+     ]
+    },
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": false
+  },
+  {
+   "name": "unknown outcome",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "pending",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": false
+  },
+  {
+   "name": "unknown field",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "delivered",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated",
+    "extra": 1
+   },
+   "valid": false
+  },
+  {
+   "name": "retryable outcome",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "retryable",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": true
+  },
+  {
+   "name": "unknown outcome value unknown",
+   "delivery": {
+    "contract": "notify/1",
+    "id": "ntf_1",
+    "tenant": "workspace_1",
+    "sandbox": true,
+    "notification": {
+     "channel": "email",
+     "to": "a@example.com",
+     "subject": "Receipt",
+     "body": "Hello"
+    }
+   },
+   "value": {
+    "contract": "notify/1",
+    "delivery_id": "ntf_1",
+    "outcome": "unknown",
+    "provider": "sandbox-email",
+    "provider_id": "sim_ntf_1",
+    "sandbox": true,
+    "code": "sandbox_simulated"
+   },
+   "valid": true
+  }
+ ],
+ "manifest": [
+  {
+   "name": "valid manifest",
+   "value": {
+    "contract": "notify/1",
+    "id": "ifinmail-plugin",
+    "channel": "email",
+    "version": "1.0.0",
+    "idempotent": true,
+    "query": true
+   },
+   "valid": true
+  },
+  {
+   "name": "not idempotent",
+   "value": {
+    "contract": "notify/1",
+    "id": "ifinmail-plugin",
+    "channel": "email",
+    "version": "1.0.0",
+    "idempotent": false,
+    "query": true
+   },
+   "valid": false
+  },
+  {
+   "name": "no query",
+   "value": {
+    "contract": "notify/1",
+    "id": "ifinmail-plugin",
+    "channel": "email",
+    "version": "1.0.0",
+    "idempotent": true,
+    "query": false
+   },
+   "valid": false
+  },
+  {
+   "name": "wrong contract",
+   "value": {
+    "contract": "notify/2",
+    "id": "ifinmail-plugin",
+    "channel": "email",
+    "version": "1.0.0",
+    "idempotent": true,
+    "query": true
+   },
+   "valid": false
+  },
+  {
+   "name": "empty version",
+   "value": {
+    "contract": "notify/1",
+    "id": "ifinmail-plugin",
+    "channel": "email",
+    "version": "",
+    "idempotent": true,
+    "query": true
+   },
+   "valid": false
+  },
+  {
+   "name": "empty id",
+   "value": {
+    "contract": "notify/1",
+    "id": "",
+    "channel": "email",
+    "version": "1.0.0",
+    "idempotent": true,
+    "query": true
+   },
+   "valid": false
+  },
+  {
+   "name": "id 100 chars",
+   "value": {
+    "contract": "notify/1",
+    "id": {
+     "$repeat": [
+      "p",
+      100
+     ]
+    },
+    "channel": "email",
+    "version": "1.0.0",
+    "idempotent": true,
+    "query": true
+   },
+   "valid": true
+  },
+  {
+   "name": "id 101 chars",
+   "value": {
+    "contract": "notify/1",
+    "id": {
+     "$repeat": [
+      "p",
+      101
+     ]
+    },
+    "channel": "email",
+    "version": "1.0.0",
+    "idempotent": true,
+    "query": true
+   },
+   "valid": false
+  },
+  {
+   "name": "unknown channel",
+   "value": {
+    "contract": "notify/1",
+    "id": "ifinmail-plugin",
+    "channel": "pager",
+    "version": "1.0.0",
+    "idempotent": true,
+    "query": true
+   },
+   "valid": false
+  },
+  {
+   "name": "unknown field",
+   "value": {
+    "contract": "notify/1",
+    "id": "ifinmail-plugin",
+    "channel": "email",
+    "version": "1.0.0",
+    "idempotent": true,
+    "query": true,
+    "extra": 1
+   },
+   "valid": false
+  }
+ ],
+ "inbox_page": [
+  {
+   "name": "two items, no continuation",
+   "value": {
+    "data": [
+     {
+      "id": "n-2",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": true
+  },
+  {
+   "name": "empty page",
+   "value": {
+    "data": [],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": true
+  },
+  {
+   "name": "limit must be 100",
+   "value": {
+    "data": [
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 99,
+    "next_cursor": null
+   },
+   "valid": false
+  },
+  {
+   "name": "duplicate ids",
+   "value": {
+    "data": [
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": false
+  },
+  {
+   "name": "cursor equals last item",
+   "value": {
+    "data": [
+     {
+      "id": "n-2",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": "n-1"
+   },
+   "valid": true
+  },
+  {
+   "name": "cursor is not last item",
+   "value": {
+    "data": [
+     {
+      "id": "n-2",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": "n-2"
+   },
+   "valid": false
+  },
+  {
+   "name": "cursor on empty page",
+   "value": {
+    "data": [],
+    "limit": 100,
+    "next_cursor": "n-1"
+   },
+   "valid": false
+  },
+  {
+   "name": "item id unsafe",
+   "value": {
+    "data": [
+     {
+      "id": "n 1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": false
+  },
+  {
+   "name": "item body 32769 bytes",
+   "value": {
+    "data": [
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": {
+       "$repeat": [
+        "x",
+        32769
+       ]
+      }
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": false
+  },
+  {
+   "name": "item subject 201 bytes",
+   "value": {
+    "data": [
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": {
+       "$repeat": [
+        "s",
+        201
+       ]
+      },
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": false
+  },
+  {
+   "name": "item unknown field",
+   "value": {
+    "data": [
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi",
+      "read": true
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": false
+  },
+  {
+   "name": "page unknown field",
+   "value": {
+    "data": [
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null,
+    "total": 1
+   },
+   "valid": false
+  },
+  {
+   "name": "101 items",
+   "value": {
+    "data": [
+     {
+      "id": "n-0",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-2",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-3",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-4",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-5",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-6",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-7",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-8",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-9",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-10",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-11",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-12",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-13",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-14",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-15",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-16",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-17",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-18",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-19",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-20",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-21",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-22",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-23",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-24",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-25",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-26",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-27",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-28",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-29",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-30",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-31",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-32",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-33",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-34",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-35",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-36",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-37",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-38",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-39",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-40",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-41",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-42",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-43",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-44",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-45",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-46",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-47",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-48",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-49",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-50",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-51",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-52",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-53",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-54",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-55",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-56",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-57",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-58",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-59",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-60",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-61",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-62",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-63",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-64",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-65",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-66",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-67",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-68",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-69",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-70",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-71",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-72",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-73",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-74",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-75",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-76",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-77",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-78",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-79",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-80",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-81",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-82",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-83",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-84",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-85",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-86",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-87",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-88",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-89",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-90",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-91",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-92",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-93",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-94",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-95",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-96",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-97",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-98",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-99",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-100",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": false
+  },
+  {
+   "name": "100 items",
+   "value": {
+    "data": [
+     {
+      "id": "n-0",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-2",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-3",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-4",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-5",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-6",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-7",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-8",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-9",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-10",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-11",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-12",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-13",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-14",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-15",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-16",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-17",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-18",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-19",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-20",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-21",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-22",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-23",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-24",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-25",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-26",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-27",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-28",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-29",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-30",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-31",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-32",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-33",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-34",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-35",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-36",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-37",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-38",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-39",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-40",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-41",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-42",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-43",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-44",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-45",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-46",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-47",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-48",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-49",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-50",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-51",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-52",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-53",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-54",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-55",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-56",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-57",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-58",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-59",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-60",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-61",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-62",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-63",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-64",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-65",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-66",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-67",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-68",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-69",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-70",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-71",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-72",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-73",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-74",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-75",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-76",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-77",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-78",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-79",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-80",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-81",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-82",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-83",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-84",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-85",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-86",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-87",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-88",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-89",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-90",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-91",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-92",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-93",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-94",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-95",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-96",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-97",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-98",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     },
+     {
+      "id": "n-99",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100,
+    "next_cursor": null
+   },
+   "valid": true
+  },
+  {
+   "name": "missing next_cursor",
+   "value": {
+    "data": [
+     {
+      "id": "n-1",
+      "sandbox": true,
+      "subject": null,
+      "body": "Hi"
+     }
+    ],
+    "limit": 100
+   },
+   "valid": true
+  }
+ ]
+}
